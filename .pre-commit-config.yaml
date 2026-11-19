@@ -1,0 +1,40 @@
+# Install: `uvx pre-commit install` (runs on every commit). Run all: `uvx pre-commit run -a`.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        exclude: ^pnpm-lock\.yaml$
+      - id: check-json
+        exclude: ^(web|packages/ui|e2e|docs-site)/tsconfig\.json$|^tsconfig\.base\.json$
+      - id: end-of-file-fixer
+        exclude: ^LICENSES?/|/LICENSE$|^LICENSE$
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+      - id: detect-private-key
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/fsfe/reuse-tool
+    rev: v6.3.0
+    hooks:
+      - id: reuse-lint-file
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: pnpm exec prettier --write --ignore-unknown
+        language: system
+        types: [text]
+        exclude: ^(LICENSES?/|docs/)
+      - id: eslint
+        name: eslint (web)
+        entry: pnpm -C web exec eslint --fix
+        language: system
+        files: ^web/.*\.(ts|tsx)$
+        pass_filenames: false
