@@ -1,0 +1,255 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Capability router (MD-3, MD-4, MD-8): the only path from features to provider plugins.
+
+For a capability it walks the provider chain (user priority → defaults → declared
+quality), skipping providers whose circuit is open or whose budget is spent, and falls
+back on errors, rate limits and timeouts. Successful responses are cached.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import AsyncIterator, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+import httpx
+from pydantic import TypeAdapter, ValidationError
+
+from cerno.plugin_sdk import (
+    AuthError,
+    Capability,
+    Clock,
+    Latency,
+    NotFoundError,
+    Provider,
+    ProviderError,
+    RateLimitedError,
+    SystemClock,
+)
+from cerno.plugin_sdk.schemas import Model
+from cerno.providers.budget import BudgetManager
+from cerno.providers.cache import ResponseCache
+from cerno.providers.circuit import CircuitBreaker
+from cerno.providers.registry import ProviderRegistry
+
+log = logging.getLogger(__name__)
+
+C = Capability
+# Smart defaults by data quality; user order from Settings wins (MD-3).
+DEFAULT_PRIORITIES: dict[Capability, tuple[str, ...]] = {
+    C.QUOTES_SNAPSHOT: ("polygon", "alpaca", "finnhub", "fmp", "tiingo", "twelvedata", "demo"),
+    C.QUOTES_STREAM: ("polygon", "alpaca", "finnhub", "demo"),
+    C.BARS_DAILY: ("polygon", "tiingo", "fmp", "finnhub", "alphavantage", "twelvedata", "demo"),
+    C.BARS_INTRADAY: ("polygon", "alpaca", "twelvedata", "finnhub", "demo"),
+    C.FUNDAMENTALS_STATEMENTS: ("fmp", "alphavantage", "finnhub", "sec_edgar", "demo"),
+    C.FUNDAMENTALS_FACTS_ASREPORTED: ("sec_edgar", "demo"),
+    C.FILINGS_LIST: ("sec_edgar", "demo"),
+    C.FILINGS_DOCUMENT: ("sec_edgar", "demo"),
+    C.OWNERSHIP_INSIDERS: ("sec_edgar", "finnhub", "fmp", "demo"),
+    C.OWNERSHIP_INSTITUTIONS: ("sec_edgar", "fmp", "demo"),
+    C.NEWS_HEADLINES: ("finnhub", "alpaca", "fmp", "marketaux", "tiingo", "polygon", "demo"),
+    C.MACRO_SERIES: ("fred", "demo"),
+    C.LLM_CHAT: ("ollama", "anthropic", "openai"),
+    C.LLM_EMBED: ("ollama", "openai"),
+}
+
+
+class Outcome(StrEnum):
+    OK = "ok"
+    NOT_FOUND = "not_found"
+    RATE_LIMITED = "rate_limited"
+    AUTH_ERROR = "auth_error"
+    ERROR = "error"
+    TIMEOUT = "timeout"
+    INVALID_RESPONSE = "invalid_response"
+    CIRCUIT_OPEN = "circuit_open"
+    NO_BUDGET = "no_budget"
+
+
+@dataclass(frozen=True, slots=True)
+class Attempt:
+    provider: str
+    outcome: Outcome
+    detail: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Routed[T]:
+    data: T
+    provider: str
+    fetched_at: datetime
+    delayed: bool
+    cached: bool
+    attempts: tuple[Attempt, ...] = field(default_factory=tuple)
+
+    def meta(self) -> dict[str, Any]:
+        """Fields for the response envelope's `meta` (MD-8)."""
+        return {"provider": self.provider, "fetched_at": self.fetched_at, "delayed": self.delayed}
+
+
+class MissingCapabilityError(LookupError):
+    """No configured provider offers this capability."""
+
+    def __init__(self, capability: Capability) -> None:
+        super().__init__(f"no configured provider offers {capability.value}")
+        self.capability = capability
+
+
+class AllProvidersFailedError(RuntimeError):
+    def __init__(self, capability: Capability, attempts: Sequence[Attempt]) -> None:
+        summary = ", ".join(f"{a.provider}={a.outcome.value}" for a in attempts)
+        super().__init__(f"{capability.value}: all providers failed ({summary})")
+        self.capability = capability
+        self.attempts = tuple(attempts)
+
+
+class CapabilityRouter:
+    def __init__(
+        self,
+        registry: ProviderRegistry,
+        budgets: BudgetManager,
+        breaker: CircuitBreaker,
+        cache: ResponseCache,
+        priorities: Mapping[Capability, Sequence[str]] | None = None,
+        timeout: float = 15.0,
+        clock: Clock | None = None,
+    ) -> None:
+        self.registry = registry
+        self.budgets = budgets
+        self.breaker = breaker
+        self.cache = cache
+        self.priorities = dict(priorities or {})
+        self.timeout = timeout
+        self._clock = clock or SystemClock()
+        self._adapters: dict[Capability, TypeAdapter[Any]] = {}
+        for provider in registry.instances.values():
+            budgets.register(provider.id, type(provider).rate_limits)
+
+    def chain(self, capability: Capability) -> list[Provider]:
+        """Configured providers for `capability`, best first."""
+        candidates = {p.id: p for p in self.registry.supporting(capability)}
+        ordered: list[Provider] = []
+        for source in (self.priorities.get(capability, ()), DEFAULT_PRIORITIES.get(capability, ())):
+            for pid in source:
+                if pid in candidates and candidates[pid] not in ordered:
+                    ordered.append(candidates[pid])
+        rest = sorted(
+            (p for p in candidates.values() if p not in ordered),
+            key=lambda p: (-type(p).capabilities[capability].quality, p.id),
+        )
+        return ordered + rest
+
+    def missing(self, capabilities: Sequence[Capability]) -> list[str]:
+        """Capabilities with no configured provider, for `meta.missing_capabilities`."""
+        return [c.value for c in capabilities if not self.registry.supporting(c)]
+
+    async def call(
+        self, capability: Capability, request: Model, *, use_cache: bool = True
+    ) -> Routed[Any]:
+        signature = capability.signature
+        if signature.streaming:
+            raise TypeError(f"{capability.value} is a stream; use CapabilityRouter.stream()")
+        if not isinstance(request, signature.request):
+            raise TypeError(
+                f"{capability.value} expects {signature.request.__name__}, "
+                f"got {type(request).__name__}"
+            )
+        if use_cache and (hit := self.cache.get(capability, request)) is not None:
+            delayed = self._delayed(hit.provider, capability)
+            return Routed(hit.value, hit.provider, hit.fetched_at, delayed, cached=True)
+
+        chain = self.chain(capability)
+        if not chain:
+            raise MissingCapabilityError(capability)
+
+        attempts: list[Attempt] = []
+        for provider in chain:
+            attempt, value = await self._try(provider, capability, request)
+            attempts.append(attempt)
+            if attempt.outcome is Outcome.OK:
+                self.cache.set(capability, request, provider.id, value)
+                return Routed(
+                    value,
+                    provider.id,
+                    self._clock.now(),
+                    self._delayed(provider.id, capability),
+                    cached=False,
+                    attempts=tuple(attempts),
+                )
+        if all(a.outcome is Outcome.NOT_FOUND for a in attempts):
+            raise NotFoundError(f"{capability.value}: no provider has data for this request")
+        raise AllProvidersFailedError(capability, attempts)
+
+    async def stream(
+        self, capability: Capability, request: Model
+    ) -> tuple[Provider, AsyncIterator[Any]]:
+        """Open a stream on the best available provider (fallback is the caller's job)."""
+        if not capability.signature.streaming:
+            raise TypeError(f"{capability.value} is not a stream")
+        for provider in self.chain(capability):
+            if self.breaker.allow(provider.id):
+                method = getattr(provider, capability.method_name)
+                return provider, method(request)
+        raise MissingCapabilityError(capability)
+
+    async def _try(
+        self, provider: Provider, capability: Capability, request: Model
+    ) -> tuple[Attempt, Any]:
+        pid = provider.id
+        if not self.breaker.allow(pid):
+            return Attempt(pid, Outcome.CIRCUIT_OPEN), None
+        spec = type(provider).capabilities[capability]
+        if not self.budgets.try_spend(pid, spec.cost):
+            return Attempt(pid, Outcome.NO_BUDGET), None
+        method = getattr(provider, capability.method_name)
+        try:
+            async with asyncio.timeout(self.timeout):
+                raw = await method(request)
+            value = self._adapter(capability).validate_python(raw)
+        except NotFoundError as exc:
+            return Attempt(pid, Outcome.NOT_FOUND, str(exc)), None
+        except RateLimitedError as exc:
+            self.budgets.exhaust(pid)
+            return Attempt(pid, Outcome.RATE_LIMITED, str(exc)), None
+        except AuthError as exc:
+            self.breaker.trip(pid)
+            return Attempt(pid, Outcome.AUTH_ERROR, str(exc)), None
+        except TimeoutError:
+            self.breaker.failure(pid)
+            return Attempt(pid, Outcome.TIMEOUT), None
+        except ValidationError as exc:
+            log.warning("%s returned invalid %s data: %s", pid, capability.value, exc)
+            self.breaker.failure(pid)
+            return Attempt(pid, Outcome.INVALID_RESPONSE, "response failed schema validation"), None
+        except (ProviderError, httpx.HTTPError) as exc:
+            self.breaker.failure(pid)
+            return Attempt(pid, Outcome.ERROR, f"{type(exc).__name__}: {exc}"), None
+        except Exception as exc:  # a bug in the plugin must not take the feature down
+            log.exception("Unexpected error in provider %s (%s)", pid, capability.value)
+            self.breaker.failure(pid)
+            return Attempt(pid, Outcome.ERROR, f"{type(exc).__name__}"), None
+        self.breaker.success(pid)
+        return Attempt(pid, Outcome.OK), value
+
+    def _adapter(self, capability: Capability) -> TypeAdapter[Any]:
+        if capability not in self._adapters:
+            self._adapters[capability] = TypeAdapter(capability.signature.response)
+        return self._adapters[capability]
+
+    def _delayed(self, provider_id: str, capability: Capability) -> bool:
+        cls = self.registry.classes.get(provider_id)
+        spec = cls.capabilities.get(capability) if cls else None
+        return (
+            spec is not None
+            and spec.latency is not Latency.REALTIME
+            and capability
+            in {
+                C.QUOTES_SNAPSHOT,
+                C.QUOTES_STREAM,
+                C.BARS_INTRADAY,
+            }
+        )

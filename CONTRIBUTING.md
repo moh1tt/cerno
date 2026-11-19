@@ -47,7 +47,7 @@ DuckDB (market data) uses ordered SQL files in `src/cerno/storage/duckdb_migrati
 
 ## How to add…
 
-- **A provider:** `uv run cerno plugin new provider --name <id>` (available from P0-04), implement the capability methods, record fixtures, pass the contract kit. Never call vendor APIs outside `src/cerno/providers/`.
+- **A provider:** follow [`plugins-template/README.md`](plugins-template/README.md): implement the capability methods, record fixtures, pass the contract kit (`cerno.plugin_sdk.testing.ProviderContract`). Never call vendor APIs outside `src/cerno/providers/`.
 - **A factor:** implement it once in `src/cerno/quant`, register it in the metric registry, add hand-computed fixture tests. Formulas follow `docs/05-quant-methodology.md`.
 - **A chart or UI component:** use design tokens only; reusable components go in `packages/ui` with a story.
 - **Graph edges:** use the _Graph edge_ issue form or edit `data/graph/*.jsonl`. Every edge needs a public evidence URL.

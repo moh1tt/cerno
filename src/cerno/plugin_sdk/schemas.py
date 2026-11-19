@@ -1,0 +1,341 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Normalized request/response models for every capability (03-architecture §5.1).
+
+Plugins return these models only — never vendor-shaped dicts. All timestamps are
+timezone-aware UTC; dates are exchange-local calendar dates. Fields a provider
+can't supply stay `None`.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Any, Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+# --- Requests -------------------------------------------------------------------------
+
+
+class SymbolRequest(Model):
+    symbol: str = Field(min_length=1, max_length=20)
+
+
+class SearchRequest(Model):
+    query: str = Field(min_length=1, max_length=100)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
+class UniverseRequest(Model):
+    security_types: list[str] = Field(default_factory=list, description="Empty = all types.")
+
+
+class QuotesRequest(Model):
+    symbols: list[str] = Field(min_length=1, max_length=500)
+
+
+class Adjustment(StrEnum):
+    RAW = "raw"
+    SPLIT = "split"
+    TOTAL = "total"
+
+
+class BarsRequest(Model):
+    symbol: str
+    start: date
+    end: date
+    adjust: Adjustment = Adjustment.SPLIT
+
+
+class IntradayBarsRequest(Model):
+    symbol: str
+    start: AwareDatetime
+    end: AwareDatetime
+    interval_minutes: Literal[1, 5, 15, 30, 60] = 1
+
+
+class PeriodType(StrEnum):
+    ANNUAL = "annual"
+    QUARTERLY = "quarterly"
+    TTM = "ttm"
+    INSTANT = "instant"
+
+
+class FundamentalsRequest(Model):
+    symbol: str
+    period: PeriodType | None = None
+    concepts: list[str] = Field(default_factory=list, description="Empty = all available.")
+
+
+class DateRangeRequest(Model):
+    start: date
+    end: date
+    symbols: list[str] = Field(default_factory=list, description="Empty = whole market.")
+
+
+class SymbolRangeRequest(Model):
+    symbol: str
+    start: date | None = None
+    end: date | None = None
+
+
+class NewsRequest(Model):
+    symbols: list[str] = Field(default_factory=list, description="Empty = general market news.")
+    since: AwareDatetime | None = None
+    limit: int = Field(default=50, ge=1, le=500)
+
+
+class StreamRequest(Model):
+    symbols: list[str] = Field(min_length=1)
+
+
+class FilingsRequest(Model):
+    symbol: str
+    forms: list[str] = Field(default_factory=list, description='e.g. ["10-K", "8-K"]')
+    since: date | None = None
+    limit: int = Field(default=100, ge=1, le=1000)
+
+
+class FilingDocumentRequest(Model):
+    url: str
+
+
+class TranscriptRequest(Model):
+    symbol: str
+    fiscal_year: int
+    fiscal_quarter: int = Field(ge=1, le=4)
+
+
+class SocialRequest(Model):
+    symbol: str
+    since: AwareDatetime | None = None
+    limit: int = Field(default=100, ge=1, le=1000)
+
+
+class MacroRequest(Model):
+    series_id: str
+    start: date | None = None
+    end: date | None = None
+
+
+class ChatMessage(Model):
+    role: Literal["system", "user", "assistant", "tool"]
+    content: str
+
+
+class ChatRequest(Model):
+    messages: list[ChatMessage] = Field(min_length=1)
+    model: str | None = None
+    temperature: float = Field(default=0.0, ge=0, le=2)
+    max_tokens: int = Field(default=1024, ge=1)
+    json_schema: dict[str, Any] | None = None
+
+
+class EmbedRequest(Model):
+    texts: list[str] = Field(min_length=1)
+    model: str | None = None
+
+
+# --- Responses ------------------------------------------------------------------------
+
+
+class SecurityRef(Model):
+    symbol: str
+    name: str
+    exchange: str | None = None
+    security_type: str | None = Field(default=None, description='"common", "etf", "adr", …')
+    cik: str | None = None
+    figi: str | None = None
+    active: bool = True
+
+
+class Profile(Model):
+    symbol: str
+    name: str
+    cik: str | None = None
+    exchange: str | None = None
+    country: str | None = None
+    currency: str | None = None
+    sic: str | None = None
+    sector: str | None = None
+    industry: str | None = None
+    description: str | None = None
+    website: str | None = None
+    employees: int | None = None
+    ipo_date: date | None = None
+
+
+class Quote(Model):
+    symbol: str
+    ts: AwareDatetime
+    last: float
+    bid: float | None = None
+    ask: float | None = None
+    open: float | None = None
+    high: float | None = None
+    low: float | None = None
+    prev_close: float | None = None
+    volume: float | None = None
+    venue: str | None = Field(default=None, description='e.g. "IEX" for single-venue feeds.')
+
+
+class Bar(Model):
+    ts: datetime = Field(
+        description="Session date at 00:00 UTC for daily bars; bar open time for intraday."
+    )
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+    adj_close: float | None = None
+
+
+class FundamentalFact(Model):
+    concept: str = Field(description='Standardized concept or XBRL tag, e.g. "us-gaap:Revenues".')
+    value: float
+    unit: str
+    period_type: PeriodType
+    period_start: date | None = None
+    period_end: date
+    fiscal_year: int | None = None
+    fiscal_period: str | None = None
+    filed_at: AwareDatetime = Field(description="When the value became public (point-in-time).")
+    form: str | None = None
+    accession: str | None = None
+
+
+class SharesOutstanding(Model):
+    as_of: date
+    shares: float
+    filed_at: AwareDatetime | None = None
+
+
+class EstimateConsensus(Model):
+    fiscal_period_end: date
+    period_type: PeriodType
+    metric: Literal["eps", "revenue", "ebitda"]
+    mean: float | None = None
+    high: float | None = None
+    low: float | None = None
+    analysts: int | None = None
+    as_of: date
+
+
+class EarningsSurprise(Model):
+    fiscal_period_end: date
+    reported_at: AwareDatetime | None = None
+    eps_actual: float | None = None
+    eps_estimate: float | None = None
+    revenue_actual: float | None = None
+    revenue_estimate: float | None = None
+
+
+class Split(Model):
+    ex_date: date
+    numerator: float
+    denominator: float
+
+
+class Dividend(Model):
+    ex_date: date
+    amount: float
+    currency: str = "USD"
+    pay_date: date | None = None
+    record_date: date | None = None
+
+
+class EarningsEvent(Model):
+    symbol: str
+    report_date: date
+    time: Literal["bmo", "amc", "dmh", "unknown"] = "unknown"
+    fiscal_period_end: date | None = None
+    eps_estimate: float | None = None
+    estimated: bool = Field(default=False, description="True when the date is inferred.")
+
+
+class InsiderTransaction(Model):
+    insider_name: str
+    title: str | None = None
+    transaction_date: date
+    code: str = Field(description="SEC Form 4 transaction code, e.g. P (buy), S (sale).")
+    shares: float
+    price: float | None = None
+    shares_after: float | None = None
+    filed_at: AwareDatetime | None = None
+    accession: str | None = None
+
+
+class InstitutionalHolding(Model):
+    holder_name: str
+    holder_cik: str | None = None
+    report_date: date
+    shares: float
+    value_usd: float | None = None
+    filed_at: AwareDatetime | None = None
+
+
+class NewsItem(Model):
+    id: str = Field(description="Provider-stable id (or URL hash).")
+    title: str
+    url: str
+    published_at: AwareDatetime
+    source: str | None = None
+    summary: str | None = None
+    symbols: list[str] = Field(default_factory=list)
+    provider_sentiment: float | None = Field(default=None, ge=-1, le=1)
+
+
+class Filing(Model):
+    accession: str
+    form: str
+    filed_at: AwareDatetime
+    period_of_report: date | None = None
+    url: str
+    description: str | None = None
+
+
+class FilingDocument(Model):
+    url: str
+    content_type: str
+    text: str
+
+
+class Transcript(Model):
+    symbol: str
+    fiscal_year: int
+    fiscal_quarter: int
+    held_at: AwareDatetime | None = None
+    text: str
+
+
+class SocialPost(Model):
+    id: str
+    platform: str
+    created_at: AwareDatetime
+    text: str
+    url: str | None = None
+    score: float | None = None
+    label: Literal["bullish", "bearish"] | None = None
+
+
+class MacroObservation(Model):
+    date: date
+    value: float | None
+
+
+class ChatResponse(Model):
+    content: str
+    model: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
+class EmbedResponse(Model):
+    vectors: list[list[float]]
+    model: str

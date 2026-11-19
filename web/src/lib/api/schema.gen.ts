@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  "/api/v1/capabilities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Capabilities
+     * @description Active provider chain per capability; capabilities with none are listed as missing.
+     */
+    get: operations["getCapabilities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -28,9 +48,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** CapabilityRoute */
+    CapabilityRoute: {
+      /** Capability */
+      capability: string;
+      /**
+       * Providers
+       * @description Configured providers, in the order they're tried.
+       */
+      providers: string[];
+    };
     /** Envelope[Health] */
     Envelope_Health_: {
       data: components["schemas"]["Health"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[CapabilityRoute]] */
+    Envelope_list_CapabilityRoute__: {
+      /** Data */
+      data: components["schemas"]["CapabilityRoute"][];
       meta?: components["schemas"]["Meta"];
     };
     /** Health */
@@ -91,6 +127,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getCapabilities: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_CapabilityRoute__"];
+        };
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;

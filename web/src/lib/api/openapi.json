@@ -1,6 +1,25 @@
 {
   "components": {
     "schemas": {
+      "CapabilityRoute": {
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "providers": {
+            "description": "Configured providers, in the order they're tried.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": ["capability", "providers"],
+        "title": "CapabilityRoute",
+        "type": "object"
+      },
       "Envelope_Health_": {
         "properties": {
           "data": {
@@ -12,6 +31,23 @@
         },
         "required": ["data"],
         "title": "Envelope[Health]",
+        "type": "object"
+      },
+      "Envelope_list_CapabilityRoute__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityRoute"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[CapabilityRoute]]",
         "type": "object"
       },
       "Health": {
@@ -114,6 +150,26 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/capabilities": {
+      "get": {
+        "description": "Active provider chain per capability; capabilities with none are listed as missing.",
+        "operationId": "getCapabilities",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_CapabilityRoute__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Capabilities",
+        "tags": ["providers"]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Liveness and basic configuration. Open even when a password is set.",

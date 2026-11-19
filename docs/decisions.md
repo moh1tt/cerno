@@ -19,3 +19,11 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-19 | P0-03 | SQLite app-state tables start with minimal columns; features extend them via new Alembic revisions | `03-architecture §6` lists table names only |
 | 2026-11-19 | P0-03 | DuckDB uses a small built-in SQL migration runner (`schema_migrations` table) instead of Alembic | Alembic/SQLAlchemy support for DuckDB is third-party and immature |
 | 2026-11-19 | P0-03 | Health `mode` is `demo` unless a market-data or LLM key is configured (an SEC User-Agent alone stays `demo`) | SEC-only setups still rely on demo prices |
+| 2026-11-19 | P0-04 | `Provider` is a base class (not a `Protocol`) | Gives plugin authors defaults (`implements`, `describe`, safe `__repr__`) and makes contract checks simpler |
+| 2026-11-19 | P0-04 | Provider config is read from env vars named `<PROVIDER_ID>_<FIELD>` (or a field's `validation_alias`); `.env` is merged under real env vars | One rule for built-in and third-party plugins; matches `.env.example` names. Encrypted wizard storage arrives in P1-02 |
+| 2026-11-19 | P0-04 | Rate-limit windows are fixed and UTC-aligned (minute/hour/day/month); minute+ windows persist in `provider_budget` | Simple, restart-safe; providers' own windows may differ slightly, so declared limits should be conservative |
+| 2026-11-19 | P0-04 | `NotFoundError` falls back without counting toward the circuit breaker; `AuthError` opens it immediately; a 429 marks the shortest window full | MD-4; an unknown symbol isn't a provider outage |
+| 2026-11-19 | P0-04 | Response cache = in-memory LRU + `response_cache` SQLite table; daily-bar TTL ends at the next weekday 17:00 New York (holidays later, MD-24) | Re-opening a ticker after restart costs zero calls |
+| 2026-11-19 | P0-04 | `meta.delayed` is set only for quote-like capabilities (snapshot, stream, intraday) from non-real-time providers | "Delayed" is meaningless for fundamentals or filings |
+| 2026-11-19 | P0-04 | `cerno plugin new provider` scaffold deferred to P1-01 (alongside the first real HTTP plugins); `plugins-template/README.md` documents the manual steps | Keeps P0-04 focused on the SDK and router |
+| 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |
