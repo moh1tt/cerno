@@ -8,7 +8,7 @@ Prerequisites: Node ≥ 22 with pnpm, Python 3.12 with [uv](https://docs.astral.
 
 ```bash
 pnpm install && uv sync
-pnpm dev                 # web UI on http://localhost:5173 (./cerno dev runs web + API once P0-03 lands)
+uv run cerno dev         # API on :8000 (auto-reload) + web UI on http://localhost:5173 (HMR)
 uv run pytest && pnpm test
 ```
 
@@ -35,7 +35,15 @@ Install the git hooks once (ruff, prettier, eslint, SPDX headers): `uvx pre-comm
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
 uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+pnpm gen:api             # after any API change: regenerates the typed TS client (CI checks it)
 ```
+
+Useful: `uv run cerno doctor` diagnoses your environment; `uv run cerno up` runs the production-style server on :3000.
+
+Database changes: SQLite (app state) uses Alembic — edit `src/cerno/storage/models.py`, then
+`uv run alembic -c src/cerno/storage/alembic.ini revision --autogenerate -m "..."`.
+DuckDB (market data) uses ordered SQL files in `src/cerno/storage/duckdb_migrations/` — add a new
+`NNNN_name.sql`; never edit an applied one.
 
 ## How to add…
 

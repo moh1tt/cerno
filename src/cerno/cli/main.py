@@ -1,9 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""`cerno` command-line entry point. Subcommands land in P0-03 (up, dev, doctor)."""
+"""`cerno` command-line entry point."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
 from cerno import __version__
+from cerno.cli.doctor import Status, run_checks
+from cerno.core.settings import Settings, describe_config_error
 
 app = typer.Typer(
     name="cerno",
@@ -11,6 +27,31 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEV_API_PORT = 8000
+DEV_WEB_PORT = 5173
+
+
+def _load_settings(**overrides: object) -> Settings:
+    try:
+        return Settings(**{k: v for k, v in overrides.items() if v is not None})  # type: ignore[arg-type]
+    except (ValidationError, ValueError) as exc:
+        typer.secho(
+            f"Configuration error: {describe_config_error(exc)}", fg=typer.colors.RED, err=True
+        )
+        raise typer.Exit(2) from exc
+
+
+def _open_when_ready(url: str, health_url: str, timeout: float = 30.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(health_url, timeout=1):  # noqa: S310 - local URL
+                webbrowser.open(url)
+                return
+        except OSError:
+            time.sleep(0.3)
 
 
 @app.callback()
@@ -22,3 +63,108 @@ def main() -> None:
 def version() -> None:
     """Print the installed Cerno version."""
     typer.echo(__version__)
+
+
+@app.command()
+def up(
+    host: Annotated[str | None, typer.Option(help="Bind address (env: CERNO_HOST).")] = None,
+    port: Annotated[int | None, typer.Option(help="Port (env: CERNO_PORT).")] = None,
+    data_dir: Annotated[
+        Path | None, typer.Option(help="Data directory (env: CERNO_DATA_DIR).")
+    ] = None,
+    open_browser: Annotated[bool, typer.Option("--open/--no-open")] = True,
+) -> None:
+    """Start Cerno and open it in the browser."""
+    import uvicorn
+
+    from cerno.app.main import create_app
+
+    settings = _load_settings(cerno_host=host, cerno_port=port, cerno_data_dir=data_dir)
+    shown_host = "localhost" if settings.cerno_host in {"127.0.0.1", "::1"} else settings.cerno_host
+    url = f"http://{shown_host}:{settings.cerno_port}"
+    typer.secho(f"Cerno {__version__} → {url}", fg=typer.colors.GREEN, bold=True)
+    typer.echo(f"Data: {settings.data_dir}   (Ctrl+C to stop)")
+    if open_browser:
+        health = f"http://127.0.0.1:{settings.cerno_port}/api/v1/health"
+        threading.Thread(target=_open_when_ready, args=(url, health), daemon=True).start()
+    uvicorn.run(
+        create_app(settings),
+        host=settings.cerno_host,
+        port=settings.cerno_port,
+        log_level="info",
+        proxy_headers=False,
+    )
+
+
+@app.command()
+def dev() -> None:
+    """Run the API with auto-reload (:8000) and the Vite dev server with HMR (:5173)."""
+    web_dir = REPO_ROOT / "web"
+    if not (web_dir / "package.json").is_file():
+        typer.secho("`cerno dev` needs a source checkout of the repo.", fg=typer.colors.RED)
+        raise typer.Exit(2)
+    pnpm = shutil.which("pnpm")
+    if pnpm is None:
+        typer.secho("pnpm not found — run `corepack enable`.", fg=typer.colors.RED)
+        raise typer.Exit(2)
+    _load_settings()  # fail fast on bad config
+
+    typer.secho(
+        f"API http://localhost:{DEV_API_PORT}  ·  UI http://localhost:{DEV_WEB_PORT}",
+        fg=typer.colors.GREEN,
+        bold=True,
+    )
+    web = subprocess.Popen([pnpm, "-C", str(web_dir), "dev"])  # noqa: S603 - fixed argv
+    api_cmd = [
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "cerno.app.main:create_app_from_env",
+        "--factory",
+        "--reload",
+        "--reload-dir",
+        str(REPO_ROOT / "src"),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(DEV_API_PORT),
+    ]
+    api = subprocess.Popen(api_cmd, env=os.environ.copy())  # noqa: S603 - fixed argv
+    try:
+        while web.poll() is None and api.poll() is None:
+            time.sleep(0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        for proc in (web, api):
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in (web, api):
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
+_SYMBOL = {
+    Status.OK: ("✓", typer.colors.GREEN),
+    Status.WARN: ("!", typer.colors.YELLOW),
+    Status.FAIL: ("✗", typer.colors.RED),
+}
+
+
+@app.command()
+def doctor() -> None:
+    """Check the environment and print fixes for anything wrong."""
+    checks = run_checks()
+    width = max(len(c.name) for c in checks)
+    for check in checks:
+        symbol, color = _SYMBOL[check.status]
+        typer.secho(f" {symbol} {check.name:<{width}}  {check.detail}", fg=color)
+        if check.fix and check.status is not Status.OK:
+            typer.echo(f"   {'':<{width}}  → {check.fix}")
+    failed = sum(c.status is Status.FAIL for c in checks)
+    warned = sum(c.status is Status.WARN for c in checks)
+    typer.echo(f"\n{len(checks)} checks · {failed} failed · {warned} warnings")
+    if failed:
+        raise typer.Exit(1)

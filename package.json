@@ -14,7 +14,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e": "pnpm -C e2e e2e"
+    "e2e": "pnpm -C e2e e2e",
+    "gen:api": "uv run python -m cerno.app.openapi web/src/lib/api/openapi.json && pnpm -C web exec openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.gen.ts && prettier --write web/src/lib/api/schema.gen.ts web/src/lib/api/openapi.json"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

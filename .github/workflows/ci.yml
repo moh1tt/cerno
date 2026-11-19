@@ -56,6 +56,25 @@ jobs:
           path: web/dist
           retention-days: 7
 
+  api-client:
+    name: API client is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: uv sync --locked
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gen:api
+      - name: Fail if the generated client differs from the committed one
+        run: git diff --exit-code -- web/src/lib/api || (echo "::error::Run 'pnpm gen:api' and commit the result" && exit 1)
+
   e2e:
     name: E2E · demo smoke (Chromium)
     runs-on: ubuntu-latest

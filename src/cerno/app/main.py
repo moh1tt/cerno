@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""FastAPI application factory."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from cerno import __version__
+from cerno.app import routes_health, spa, ws
+from cerno.app.auth import PasswordMiddleware
+from cerno.core.paths import DataDir
+from cerno.core.settings import Settings, get_settings
+from cerno.storage import open_storage
+
+
+def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        storage = open_storage(DataDir(settings.data_dir))
+        app.state.storage = storage
+        try:
+            yield
+        finally:
+            storage.close()
+
+    app = FastAPI(
+        title="Cerno API",
+        version=__version__,
+        summary="Local API of the Cerno research terminal.",
+        lifespan=lifespan,
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+    app.state.settings = settings
+    app.state.hub = ws.Hub()
+
+    app.include_router(routes_health.router)
+    app.include_router(ws.router)
+    if serve_spa:
+        # Registered last: its catch-all route must not shadow the API.
+        app.include_router(spa.build_router(spa.find_dist(settings.cerno_web_dist)))
+
+    if settings.password:
+        app.add_middleware(PasswordMiddleware, password=settings.password)
+    return app
+
+
+def create_app_from_env() -> FastAPI:
+    """Uvicorn factory entry point (`cerno.app.main:create_app_from_env`)."""
+    return create_app()
