@@ -1,4 +1,4 @@
-# Synced to the repo with `gh label` / a label-sync action (P0-02).
+# Synced to the repo by .github/workflows/labels.yml.
 - { name: "good first issue", color: "7057ff", description: "Good for newcomers" }
 - { name: "help wanted", color: "008672", description: "Extra attention is needed" }
 - { name: "provider", color: "1d76db", description: "Data provider plugins" }

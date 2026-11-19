@@ -14,7 +14,7 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e": "pnpm -C e2e test"
+    "e2e": "pnpm -C e2e e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
