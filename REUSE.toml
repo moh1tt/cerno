@@ -1,0 +1,20 @@
+# Licensing map for `reuse lint` (https://reuse.software). Source files also carry SPDX headers.
+version = 1
+
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Cerno contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["src/cerno/plugin_sdk/**", "plugins-template/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Cerno contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["data/graph/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Cerno contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

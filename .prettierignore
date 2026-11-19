@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+uv.lock
+LICENSE
+LICENSES/
+CODE_OF_CONDUCT.md
+docs/
+web/src/routeTree.gen.ts
+**/dist/
+docs-site/.astro/
+CLAUDE.md

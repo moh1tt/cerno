@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.parquet binary
+*.duckdb binary
+*.sqlite binary
+*.png binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+web/src/routeTree.gen.ts linguist-generated=true
+pnpm-lock.yaml linguist-generated=true -diff
+uv.lock linguist-generated=true -diff

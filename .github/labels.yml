@@ -1,0 +1,10 @@
+# Synced to the repo with `gh label` / a label-sync action (P0-02).
+- { name: "good first issue", color: "7057ff", description: "Good for newcomers" }
+- { name: "help wanted", color: "008672", description: "Extra attention is needed" }
+- { name: "provider", color: "1d76db", description: "Data provider plugins" }
+- { name: "graph-data", color: "0e8a16", description: "Relationship dataset" }
+- { name: "ui", color: "c5def5", description: "Web UI and design system" }
+- { name: "quant", color: "5319e7", description: "Factors, risk, valuation, backtests" }
+- { name: "bug", color: "d73a4a", description: "Something isn't working" }
+- { name: "needs-triage", color: "fbca04", description: "Awaiting maintainer triage" }
+- { name: "breaking", color: "b60205", description: "Breaking change" }
