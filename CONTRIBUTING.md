@@ -55,6 +55,7 @@ git commit -s -m "feat(providers): add tiingo daily bars (MD-1)"
 Reference requirement IDs from the PRDs (e.g. `MD-5`, `EQ-30`) where relevant.
 
 <!-- REUSE-IgnoreStart -->
+
 New source files need an SPDX header (`# SPDX-License-Identifier: AGPL-3.0-or-later`, or `Apache-2.0` in the plugin SDK). CI runs `reuse lint`.
 <!-- REUSE-IgnoreEnd -->
 
