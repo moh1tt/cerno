@@ -23,6 +23,9 @@ dependencies = [
   "pydantic-settings>=2.6",
   "httpx>=0.28",
   "typer>=0.15",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "duckdb>=1.1",
 ]
 
 [project.optional-dependencies]

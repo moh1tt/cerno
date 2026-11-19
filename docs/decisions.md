@@ -14,3 +14,8 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-19 | P0-02 | CodeQL and Scorecard workflows skip while the repo is private | Code scanning needs a public repo or GHAS; they activate automatically at Gate G1 |
 | 2026-11-19 | P0-02 | CI branch is `master` (docs say `main`) | Matches the repo's default branch |
 | 2026-11-19 | P0-02 | `release-please.yml` only opens release PRs; publishing is `release.yml` in P3-08 | Keeps P0-02 within scope |
+| 2026-11-19 | P0-03 | LAN password uses HTTP Basic (any username) and then a signed `HttpOnly; SameSite=Strict` session cookie; `/api/v1/health` stays open | Browsers can't send Basic auth on WebSockets reliably; health must stay probe-able for Docker healthchecks. A styled login page can replace the Basic prompt later |
+| 2026-11-19 | P0-03 | `cerno up` defaults to port 3000 (same as Docker); `cerno dev` uses API :8000 + Vite :5173 | Matches CLAUDE.md commands |
+| 2026-11-19 | P0-03 | SQLite app-state tables start with minimal columns; features extend them via new Alembic revisions | `03-architecture §6` lists table names only |
+| 2026-11-19 | P0-03 | DuckDB uses a small built-in SQL migration runner (`schema_migrations` table) instead of Alembic | Alembic/SQLAlchemy support for DuckDB is third-party and immature |
+| 2026-11-19 | P0-03 | Health `mode` is `demo` unless a market-data or LLM key is configured (an SEC User-Agent alone stays `demo`) | SEC-only setups still rely on demo prices |
