@@ -1,0 +1,36 @@
+# Secrets & local data
+.env
+.env.*
+!.env.example
+data/local/
+/.cerno/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# JS
+node_modules/
+web/dist/
+docs-site/dist/
+docs-site/.astro/
+*.tsbuildinfo
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

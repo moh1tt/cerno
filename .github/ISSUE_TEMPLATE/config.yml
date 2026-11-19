@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & ideas
+    url: https://github.com/moh1tt/cerno/discussions
+    about: Ask usage questions and share ideas in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/moh1tt/cerno/security/advisories/new
+    about: Report security issues privately.

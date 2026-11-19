@@ -1,0 +1,39 @@
+name: Graph edge
+description: Add or correct a supplier / customer / competitor relationship
+labels: ["graph-data", "needs-triage"]
+body:
+  - type: input
+    id: src
+    attributes:
+      label: Source company (ticker)
+      placeholder: "TSM"
+    validations:
+      required: true
+  - type: input
+    id: dst
+    attributes:
+      label: Target company (ticker)
+      placeholder: "NVDA"
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Relation (source → target)
+      options: ["supplies", "customer_of", "competes_with", "partner_of", "other"]
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence URL
+      description: A public source (10-K, earnings call, press release). Required.
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Evidence quote
+      description: The sentence(s) that support the relationship, and exposure % if disclosed.
+    validations:
+      required: true

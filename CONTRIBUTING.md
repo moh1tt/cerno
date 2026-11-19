@@ -1,0 +1,64 @@
+# Contributing to Cerno
+
+Thanks for helping build Cerno! Providers, factors, charts, and supply-chain graph edges are all welcome.
+
+## Dev setup (3 commands)
+
+Prerequisites: Node ≥ 22 with pnpm, Python 3.12 with [uv](https://docs.astral.sh/uv/). Or open the repo in the devcontainer / Codespaces.
+
+```bash
+pnpm install && uv sync
+pnpm dev                 # web UI on http://localhost:5173 (./cerno dev runs web + API once P0-03 lands)
+uv run pytest && pnpm test
+```
+
+## Repo map
+
+| Path                    | What lives there                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `web/`                  | React SPA (Vite, TanStack Router)                                                  |
+| `packages/ui/`          | Design system: tokens, components, Ladle stories                                   |
+| `src/cerno/`            | Python app: API, providers, storage, jobs, quant, nlp, graph, alerts, copilot, CLI |
+| `src/cerno/plugin_sdk/` | Public plugin SDK (Apache-2.0)                                                     |
+| `data/graph/`           | Open relationship dataset (CC BY 4.0)                                              |
+| `data/demo/`            | Bundled demo dataset (public-domain / synthetic only)                              |
+| `docs/`                 | PRDs, architecture, design system, methodology, roadmap                            |
+| `docs-site/`            | User docs (Astro Starlight)                                                        |
+| `e2e/`                  | Playwright tests on demo data                                                      |
+
+Read [`CLAUDE.md`](CLAUDE.md) for architecture and UI rules — they apply to human contributors too.
+
+## Checks before you push
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test
+uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+```
+
+## How to add…
+
+- **A provider:** `uv run cerno plugin new provider --name <id>` (available from P0-04), implement the capability methods, record fixtures, pass the contract kit. Never call vendor APIs outside `src/cerno/providers/`.
+- **A factor:** implement it once in `src/cerno/quant`, register it in the metric registry, add hand-computed fixture tests. Formulas follow `docs/05-quant-methodology.md`.
+- **A chart or UI component:** use design tokens only; reusable components go in `packages/ui` with a story.
+- **Graph edges:** use the _Graph edge_ issue form or edit `data/graph/*.jsonl`. Every edge needs a public evidence URL.
+
+## Commits & DCO
+
+We use [Conventional Commits](https://www.conventionalcommits.org) and the [Developer Certificate of Origin](https://developercertificate.org). Sign off every commit:
+
+```bash
+git commit -s -m "feat(providers): add tiingo daily bars (MD-1)"
+```
+
+Reference requirement IDs from the PRDs (e.g. `MD-5`, `EQ-30`) where relevant.
+
+## Pull requests
+
+- Keep PRs focused (≈ ≤ 800 changed lines).
+- Fill in the PR template; include screenshots for UI changes (dark and light).
+- Update docs in the same PR as behavior changes.
+- A maintainer aims to give a first review within 7 days.
+
+## Licensing of contributions
+
+By contributing you agree your work is licensed under the license of the area you touch: AGPL-3.0-or-later (app), Apache-2.0 (`src/cerno/plugin_sdk/`, `plugins-template/`), CC BY 4.0 (`data/graph/`).

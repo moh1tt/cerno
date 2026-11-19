@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import starlight from "@astrojs/starlight";
+import { defineConfig } from "astro/config";
+
+// Placeholder docs site. Full structure per docs/08-open-source-playbook.md §6 lands in P3-07.
+export default defineConfig({
+  site: "https://moh1tt.github.io",
+  base: "/cerno",
+  integrations: [
+    starlight({
+      title: "Cerno",
+      description: "Open-source, self-hosted investment research terminal.",
+      social: [{ icon: "github", label: "GitHub", href: "https://github.com/moh1tt/cerno" }],
+      sidebar: [{ label: "Start here", items: [{ label: "Introduction", slug: "index" }] }],
+    }),
+  ],
+});

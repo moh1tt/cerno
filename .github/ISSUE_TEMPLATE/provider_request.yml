@@ -1,0 +1,39 @@
+name: Provider request
+description: Request a new data provider plugin
+labels: ["provider", "needs-triage"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Provider name
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: API documentation link
+    validations:
+      required: true
+  - type: textarea
+    id: free_tier
+    attributes:
+      label: Free tier
+      description: Limits (calls/min, calls/day, symbols) and licence terms for personal use.
+  - type: checkboxes
+    id: capabilities
+    attributes:
+      label: Capabilities it could provide
+      options:
+        - label: Real-time quotes
+        - label: Daily / intraday bars
+        - label: Fundamentals
+        - label: Estimates
+        - label: News / social
+        - label: Macro series
+        - label: Non-US markets
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I'm willing to implement this plugin
