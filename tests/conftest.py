@@ -16,7 +16,7 @@ from cerno.core.settings import PROVIDER_KEY_FIELDS, Settings
 def isolated_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Keep tests independent of the developer's env vars, .env file and ~/.cerno."""
     for name in list(os.environ):
-        if name.startswith("CERNO_"):
+        if name.startswith("CERNO_") and name != "CERNO_RECORD":  # keep cassette re-recording
             monkeypatch.delenv(name)
     for fields in PROVIDER_KEY_FIELDS.values():
         for field in fields:

@@ -1,0 +1,1189 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-11-17</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-11-17</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2398</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>352.77</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>25200</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-11-19</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Thu, 19 Nov 2026 23:30:48 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - 628kTV+IRltaUriOPcz09LEp+LCk0+hQ+83zl8gKoKwe45WwsQzxhelGSTs6WB5VnOmOWcIFeP951B1Icj3hjMB39rC/g16U
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - PENDING
+      x-amz-request-id:
+      - 490DBWYTAD37TG3G
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - hGISm9vDDmllCnhojTKDG32.p07zDXDH
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126044773/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-11-16</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001214128</rptOwnerCik>\n
+        \           <rptOwnerName>LEVINSON ARTHUR D</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>true</isDirector>\n
+        \           <isOfficer>false</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>false</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-11-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>36792</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>352.26</value>\n
+        \                   <footnoteId id=\"F1\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>3662784</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \           </securityTitle>\n            <transactionDate>\n                <value>2026-11-16</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>53208</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>353.43</value>\n
+        \                   <footnoteId id=\"F2\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>3609576</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \           </securityTitle>\n            <transactionDate>\n                <value>2026-11-16</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>G</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>50000</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>0</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>3559576</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeHolding>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \           </securityTitle>\n            <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>56000</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>I</value>\n                </directOrIndirectOwnership>\n
+        \               <natureOfOwnership>\n                    <value>By Spouse</value>\n
+        \               </natureOfOwnership>\n            </ownershipNature>\n        </nonDerivativeHolding>\n
+        \   </nonDerivativeTable>\n\n    <footnotes>\n        <footnote id=\"F1\">This
+        transaction was executed in multiple trades at prices ranging from $351.86
+        to $352.85; the price reported above reflects the weighted average sale price.
+        The reporting person hereby undertakes to provide full information regarding
+        the number of shares and prices at which the transactions were effected upon
+        request to the SEC staff, Apple, or a security holder of Apple.</footnote>\n
+        \       <footnote id=\"F2\">This transaction was executed in multiple trades
+        at prices ranging from $352.86 to $353.835; the price reported above reflects
+        the weighted average sale price. The reporting person hereby undertakes to
+        provide full information regarding the number of shares and prices at which
+        the transactions were effected upon request to the SEC staff, Apple, or a
+        security holder of Apple.</footnote>\n    </footnotes>\n\n    <ownerSignature>\n
+        \       <signatureName>/s/ Sam Whittington, Attorney-in-Fact for Arthur D.
+        Levinson</signatureName>\n        <signatureDate>2026-11-18</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '7375'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Wed, 18 Nov 2026 23:30:36 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - AeJRnmBjQwIUwE6nuH3AncvVKg5r9TbgtS7X4pdgs+ZVYs6cSqGu7qrsy39Utc0ETH1XEMAlHZ7adIij9zLzdPDnq+qmBNSJ
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - PENDING
+      x-amz-request-id:
+      - CVDN5NV2HQ6NPY5J
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - B3poOuveeurZMPQFrSj6S7TQLnnu8Hz5
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126043484/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-11-10</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-11-10</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2399</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>351.36</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>27598</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-11-12</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Thu, 12 Nov 2026 23:58:42 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - QaLEqEExlSp0qTggxJRt+7md8p5EmsAkFk905ujUBWA/zRbrUM3Bod4pb2VdwEGqv6XftXOu9dr60PmbM3XwgC79R85SJYdY
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - PX30ANWAGRES7KA1
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - s_TUAuVWRhwmLsNSzumDgIl29V4SB2FW
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126042149/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-11-03</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-11-03</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2399</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>325.75</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>29997</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-11-05</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Thu, 05 Nov 2026 23:30:35 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - vGZ1GbKFLtld+Cboy5/RSL1mCB197OiKihNQ4L7oK0Fd3JY4GnupDSgiwfuMEQJhHm0qVnwt0owcg8YjelvNsXLwQZm5J/pA
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - 1MQ9QWZYZ9G1QYDH
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - J31AxX63iMEnYjcMx8g3AQfldXOtsO4w
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126041201/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-10-27</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-10-27</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2399</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>343.36</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>32396</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-10-29</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Thu, 29 Oct 2026 22:30:39 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - wGMrHqBuyQ6QP3vVaQ3iaeO+wuZ3Gd711cAUW3TB8HtP3CZcYF875pP9eit1egzodvM/HZ5ieo4=
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - H01FXCN0X0R2GBC3
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - fLZkzC5_9S0ZI3sOvB5iw8CCr5ZNVluy
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126040540/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-10-20</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-10-20</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2399</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>339.62</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>34795</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-10-22</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Thu, 22 Oct 2026 22:32:46 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - JIW+K0+HOqLOFQEy1ebxiIcvz4G7KPcpmx+8hxFMTvPoFNGnzcIYuT6yN0NUb/XqgPjdM8ILh8RGULdxOI1/5XyRWsbANg8U
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - ZYM4Z9BCGSFTE5GK
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - afbVIRAOnU_KADOx9mSnPQxfifGfz4DN
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126040127/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-10-15</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0002100523</rptOwnerCik>\n
+        \           <rptOwnerName>Borders Ben</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>Principal
+        Accounting Officer</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>1714</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>A</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>40451</value>\n
+        \                   <footnoteId id=\"F2\"/>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>F</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>883</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>342.00</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>39568</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F4\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>151</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>343.08</value>\n
+        \                   <footnoteId id=\"F5\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>39417</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F4\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>80</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>344.18</value>\n
+        \                   <footnoteId id=\"F6\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>39337</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F4\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>969</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>345.74</value>\n
+        \                   <footnoteId id=\"F7\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>38368</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F4\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>40</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>346.22</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>38328</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F4\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>40</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>347.43</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>38288</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <derivativeTable>\n        <derivativeTransaction>\n            <securityTitle>\n
+        \               <value>Restricted Stock Unit</value>\n            </securityTitle>\n
+        \           <conversionOrExercisePrice>\n                <footnoteId id=\"F1\"/>\n
+        \           </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>540</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F8\"/>\n            </exerciseDate>\n            <expirationDate>\n                <footnoteId
+        id=\"F8\"/>\n            </expirationDate>\n            <underlyingSecurity>\n
+        \               <underlyingSecurityTitle>\n                    <value>Common
+        Stock</value>\n                </underlyingSecurityTitle>\n                <underlyingSecurityShares>\n
+        \                   <value>540</value>\n                </underlyingSecurityShares>\n
+        \           </underlyingSecurity>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>0</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n        <derivativeTransaction>\n
+        \           <securityTitle>\n                <value>Restricted Stock Unit</value>\n
+        \           </securityTitle>\n            <conversionOrExercisePrice>\n                <footnoteId
+        id=\"F1\"/>\n            </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>474</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F9\"/>\n            </exerciseDate>\n            <expirationDate>\n                <footnoteId
+        id=\"F9\"/>\n            </expirationDate>\n            <underlyingSecurity>\n
+        \               <underlyingSecurityTitle>\n                    <value>Common
+        Stock</value>\n                </underlyingSecurityTitle>\n                <underlyingSecurityShares>\n
+        \                   <value>474</value>\n                </underlyingSecurityShares>\n
+        \           </underlyingSecurity>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>949</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n        <derivativeTransaction>\n
+        \           <securityTitle>\n                <value>Restricted Stock Unit</value>\n
+        \           </securityTitle>\n            <conversionOrExercisePrice>\n                <footnoteId
+        id=\"F1\"/>\n            </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>370</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F10\"/>\n            </exerciseDate>\n            <expirationDate>\n
+        \               <footnoteId id=\"F10\"/>\n            </expirationDate>\n
+        \           <underlyingSecurity>\n                <underlyingSecurityTitle>\n
+        \                   <value>Common Stock</value>\n                </underlyingSecurityTitle>\n
+        \               <underlyingSecurityShares>\n                    <value>370</value>\n
+        \               </underlyingSecurityShares>\n            </underlyingSecurity>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>1482</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n        <derivativeTransaction>\n
+        \           <securityTitle>\n                <value>Restricted Stock Unit</value>\n
+        \           </securityTitle>\n            <conversionOrExercisePrice>\n                <footnoteId
+        id=\"F1\"/>\n            </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>330</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F11\"/>\n            </exerciseDate>\n            <expirationDate>\n
+        \               <footnoteId id=\"F11\"/>\n            </expirationDate>\n
+        \           <underlyingSecurity>\n                <underlyingSecurityTitle>\n
+        \                   <value>Common Stock</value>\n                </underlyingSecurityTitle>\n
+        \               <underlyingSecurityShares>\n                    <value>330</value>\n
+        \               </underlyingSecurityShares>\n            </underlyingSecurity>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>1982</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n    </derivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">Each restricted stock unit (&quot;RSU&quot;)
+        represents the right to receive, at settlement, one share of common stock.
+        This transaction represents the settlement of RSUs in shares of common stock
+        on their scheduled vesting date.</footnote>\n        <footnote id=\"F2\">The
+        number of securities reported reflects the acquisition on July 31, 2026 of
+        24 shares of Apple Inc.'s common stock pursuant to the Apple Inc. Employee
+        Stock Purchase Plan (&quot;ESPP&quot;) for the ESPP purchase period of February
+        2, 2026 through July 31, 2026.</footnote>\n        <footnote id=\"F3\">Shares
+        withheld by Apple to satisfy tax withholding requirements on vesting of RSUs.</footnote>\n
+        \       <footnote id=\"F4\">This transaction was made pursuant to a Rule 10b5-1
+        trading plan adopted by the reporting person on February 6, 2026.</footnote>\n
+        \       <footnote id=\"F5\">This transaction was executed in multiple trades
+        at prices ranging from $342.69 to $343.49; the price reported above reflects
+        the weighted average sale price. The reporting person hereby undertakes to
+        provide full information regarding the number of shares and prices at which
+        the transactions were effected upon request to the SEC staff, Apple, or a
+        security holder of Apple.</footnote>\n        <footnote id=\"F6\">This transaction
+        was executed in multiple trades at prices ranging from $344.09 to $344.26;
+        the price reported above reflects the weighted average sale price. The reporting
+        person hereby undertakes to provide full information regarding the number
+        of shares and prices at which the transactions were effected upon request
+        to the SEC staff, Apple, or a security holder of Apple.</footnote>\n        <footnote
+        id=\"F7\">This transaction was executed in multiple trades at prices ranging
+        from $345.12 to $346.00; the price reported above reflects the weighted average
+        sale price. The reporting person hereby undertakes to provide full information
+        regarding the number of shares and prices at which the transactions were effected
+        upon request to the SEC staff, Apple, or a security holder of Apple.</footnote>\n
+        \       <footnote id=\"F8\">This award was granted on September 25, 2022.
+        12.5% of the award vested on April 15, 2023 and the remaining RSUs vested
+        12.5% in semi-annual installments over the four-year period ended October
+        15, 2026.</footnote>\n        <footnote id=\"F9\">This award was granted on
+        October 1, 2023. 12.5% of the award vested on April 15, 2024 and the remaining
+        RSUs vest 12.5% in semi-annual installments over the four-year period ending
+        October 15, 2027, subject to the terms and conditions of the underlying award
+        agreement.</footnote>\n        <footnote id=\"F10\">This award was granted
+        September 29, 2024. 12.5% of the award vested on April 15, 2025 and the remaining
+        RSUs vest 12.5% in semi-annual installments over the four-year period ending
+        October 15, 2028, subject to the terms and conditions of the underlying award
+        agreement.</footnote>\n        <footnote id=\"F11\">This award was granted
+        September 28, 2025. 12.5% of the award vested on April 15, 2026 and the remaining
+        RSUs vest 12.5% in semi-annual installments over the four-year period ending
+        October 15, 2029, subject to the terms and conditions of the underlying award
+        agreement.</footnote>\n    </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/
+        Sam Whittington, Attorney-in-Fact for Ben Borders</signatureName>\n        <signatureDate>2026-10-19</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '23004'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Mon, 19 Oct 2026 22:33:14 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - rnVgZP0HBKcvuervOy0GOJFu6O1jpaI9n6krxKHM31UDayQMwmhitbJVk1AYOh1PSDkv2hDRBrY=
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - 32300G214QYS2RXK
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - hDtM4eTGKkWePbgBeMbVtWawGfdh.3t0
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126040126/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-10-15</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0002050912</rptOwnerCik>\n
+        \           <rptOwnerName>Parekh Kevan</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>Senior Vice
+        President,  CFO</officerTitle>\n        </reportingOwnerRelationship>\n    </reportingOwner>\n\n
+        \   <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \           </securityTitle>\n            <transactionDate>\n                <value>2026-10-15</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>10926</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>A</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>24292</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F2\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>F</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>5361</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>342.00</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>18931</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>200</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>342.66</value>\n
+        \                   <footnoteId id=\"F4\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>18731</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>192</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>343.68</value>\n
+        \                   <footnoteId id=\"F5\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>18539</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>880</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>345.66</value>\n
+        \                   <footnoteId id=\"F6\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>17659</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>80</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>346.47</value>\n
+        \                   <footnoteId id=\"F7\"/>\n                </transactionPricePerShare>\n
+        \               <transactionAcquiredDisposedCode>\n                    <value>D</value>\n
+        \               </transactionAcquiredDisposedCode>\n            </transactionAmounts>\n
+        \           <postTransactionAmounts>\n                <sharesOwnedFollowingTransaction>\n
+        \                   <value>17579</value>\n                </sharesOwnedFollowingTransaction>\n
+        \           </postTransactionAmounts>\n            <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n        <nonDerivativeTransaction>\n
+        \           <securityTitle>\n                <value>Common Stock</value>\n
+        \               <footnoteId id=\"F3\"/>\n            </securityTitle>\n            <transactionDate>\n
+        \               <value>2026-10-16</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>40</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>347.46</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>17539</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <derivativeTable>\n        <derivativeTransaction>\n            <securityTitle>\n
+        \               <value>Restricted Stock Unit</value>\n            </securityTitle>\n
+        \           <conversionOrExercisePrice>\n                <footnoteId id=\"F1\"/>\n
+        \           </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>5816</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F8\"/>\n            </exerciseDate>\n            <expirationDate>\n                <footnoteId
+        id=\"F8\"/>\n            </expirationDate>\n            <underlyingSecurity>\n
+        \               <underlyingSecurityTitle>\n                    <value>Common
+        Stock</value>\n                </underlyingSecurityTitle>\n                <underlyingSecurityShares>\n
+        \                   <value>5816</value>\n                </underlyingSecurityShares>\n
+        \           </underlyingSecurity>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>0</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n        <derivativeTransaction>\n
+        \           <securityTitle>\n                <value>Restricted Stock Unit</value>\n
+        \           </securityTitle>\n            <conversionOrExercisePrice>\n                <footnoteId
+        id=\"F1\"/>\n            </conversionOrExercisePrice>\n            <transactionDate>\n
+        \               <value>2026-10-15</value>\n            </transactionDate>\n
+        \           <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>M</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>5110</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <footnoteId
+        id=\"F1\"/>\n                </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <exerciseDate>\n                <footnoteId
+        id=\"F9\"/>\n            </exerciseDate>\n            <expirationDate>\n                <footnoteId
+        id=\"F9\"/>\n            </expirationDate>\n            <underlyingSecurity>\n
+        \               <underlyingSecurityTitle>\n                    <value>Common
+        Stock</value>\n                </underlyingSecurityTitle>\n                <underlyingSecurityShares>\n
+        \                   <value>5110</value>\n                </underlyingSecurityShares>\n
+        \           </underlyingSecurity>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>10221</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </derivativeTransaction>\n    </derivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">Each restricted stock unit represents
+        the right to receive, at settlement, one share of common stock. This transaction
+        represents the settlement of restricted stock units in shares of common stock
+        on their scheduled vesting date.</footnote>\n        <footnote id=\"F2\">Shares
+        withheld by Apple to satisfy tax withholding requirements on vesting of restricted
+        stock units.</footnote>\n        <footnote id=\"F3\">This transaction was
+        made pursuant to a Rule 10b5-1 trading plan adopted by the reporting person
+        on November 21, 2025.</footnote>\n        <footnote id=\"F4\">This transaction
+        was executed in multiple trades at prices ranging from $342.25 to $342.88;
+        the price reported above reflects the weighted average sale price. The reporting
+        person hereby undertakes to provide full information regarding the number
+        of shares and prices at which the transactions were effected upon request
+        to the SEC staff, Apple, or a security holder of Apple.</footnote>\n        <footnote
+        id=\"F5\">This transaction was executed in multiple trades at prices ranging
+        from $343.37 to $344.17; the price reported above reflects the weighted average
+        sale price. The reporting person hereby undertakes to provide full information
+        regarding the number of shares and prices at which the transactions were effected
+        upon request to the SEC staff, Apple, or a security holder of Apple.</footnote>\n
+        \       <footnote id=\"F6\">This transaction was executed in multiple trades
+        at prices ranging from $344.80 to $345.78; the price reported above reflects
+        the weighted average sale price. The reporting person hereby undertakes to
+        provide full information regarding the number of shares and prices at which
+        the transactions were effected upon request to the SEC staff, Apple, or a
+        security holder of Apple.</footnote>\n        <footnote id=\"F7\">This transaction
+        was executed in multiple trades at prices ranging from $346.28 to $346.66;
+        the price reported above reflects the weighted average sale price. The reporting
+        person hereby undertakes to provide full information regarding the number
+        of shares and prices at which the transactions were effected upon request
+        to the SEC staff, Apple, or a security holder of Apple.</footnote>\n        <footnote
+        id=\"F8\">This award was granted on September 25, 2022. 12.5% of the award
+        vested on April 15, 2023 and the remaining restricted stock units vested 12.5%
+        in semi-annual installments over the four-year period ended October 15, 2026.</footnote>\n
+        \       <footnote id=\"F9\">This award was granted on October 1, 2023. 12.5%
+        of the award vested on April 15, 2024 and the remaining restricted stock units
+        vest 12.5% in semi-annual installments over the four-year period ending October
+        15, 2027, subject to the terms and conditions of the underlying award agreement.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Kevan Parekh</signatureName>\n        <signatureDate>2026-10-19</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '18551'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:10 GMT
+      last-modified:
+      - Mon, 19 Oct 2026 22:30:44 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - OwT1ZPaK3lTYxBJMG54VOF9T804exgxyEf4VPYft+sUZV3Xp9f54UPqeFZSAtPywBcdFsjOjnW9a1WvVVFKQtDtXe2KtmKCA
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - COMPLETED
+      x-amz-request-id:
+      - 43RV3NBTENM3E057
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - pXJ1MQtPoYt9vsNCdUvOK1Uw_NTRFGQE
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+version: 1

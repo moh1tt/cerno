@@ -11,7 +11,10 @@ export default defineConfig({
       title: "Cerno",
       description: "Open-source, self-hosted investment research terminal.",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/moh1tt/cerno" }],
-      sidebar: [{ label: "Start here", items: [{ label: "Introduction", slug: "index" }] }],
+      sidebar: [
+        { label: "Start here", items: [{ label: "Introduction", slug: "index" }] },
+        { label: "Providers", items: [{ label: "SEC EDGAR", slug: "providers/sec-edgar" }] },
+      ],
     }),
   ],
 });

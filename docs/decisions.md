@@ -26,4 +26,11 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-19 | P0-04 | Response cache = in-memory LRU + `response_cache` SQLite table; daily-bar TTL ends at the next weekday 17:00 New York (holidays later, MD-24) | Re-opening a ticker after restart costs zero calls |
 | 2026-11-19 | P0-04 | `meta.delayed` is set only for quote-like capabilities (snapshot, stream, intraday) from non-real-time providers | "Delayed" is meaningless for fundamentals or filings |
 | 2026-11-19 | P0-04 | `cerno plugin new provider` scaffold deferred to P1-01 (alongside the first real HTTP plugins); `plugins-template/README.md` documents the manual steps | Keeps P0-04 focused on the SDK and router |
+| 2026-11-20 | P0-05 | P0-05 split into two PRs: (a) `sec_edgar` plugin, (b) demo dataset builder + `demo` plugin | Over the ~800-line PR size in `07-build-prompts.md`; the demo builder reuses `sec_edgar` |
+| 2026-11-20 | P0-05 | `sec_edgar` is enabled only when `CERNO_SEC_USER_AGENT` contains a contact (`@`); there is no built-in fallback User-Agent | SEC fair-access policy requires a declared contact; we must not invent one for the user. Zero-config runs remain demo-only |
+| 2026-11-20 | P0-05 | XBRL facts are point-in-time from **23:59:59 New York on the filing date** | Company-facts carry only a filing date; end of day never leaks a value early. Filings list uses the exact acceptance time |
+| 2026-11-20 | P0-05 | As-reported facts keep every filing's copy (comparatives included); only ≈quarter and ≈year durations and instants are returned, YTD durations are dropped | PIT needs each filing's version; `PeriodType` has no YTD |
+| 2026-11-20 | P0-05 | Form 4 `shares` are signed (negative for dispositions); only the latest 8 Form 4 filings are parsed per call (cost 9) | Code alone doesn't say direction for M/F/G; keeps one call within SEC's 10 req/s |
+| 2026-11-20 | P0-05 | `ownership.institutions` (13F) deferred from `sec_edgar` | 13F is filed per manager; holders-of-an-issuer needs SEC's quarterly bulk data set → a background job, not a per-request call |
+| 2026-11-20 | P0-05 | Alembic URL escapes `%` | Windows data-dir paths are URL-encoded (`%5C`) and broke Alembic's ConfigParser |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |

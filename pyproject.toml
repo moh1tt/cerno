@@ -45,6 +45,9 @@ testing = [
 [project.scripts]
 cerno = "cerno.cli.main:app"
 
+[project.entry-points."cerno.providers"]
+sec_edgar = "cerno.providers.builtin.sec_edgar:SecEdgarProvider"
+
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"
 Issues = "https://github.com/moh1tt/cerno/issues"
