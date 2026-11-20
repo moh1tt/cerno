@@ -51,7 +51,7 @@ jobs:
         run: |
           test "$(stat -c %u data/local)" = 10001
           sudo test -f data/local/cerno.sqlite # dir is 0700, owned by the app user
-          uids=$(docker top "$(docker compose ps -q cerno)" -eo uid | tail -n +2)
+          uids=$(docker top "$(docker compose ps -q cerno)" -eo pid,uid | awk 'NR>1 {print $2}')
           echo "process uids: $uids"
           test -n "$uids" && ! echo "$uids" | grep -qx 0
       - name: Image size within budget (600 MB)
