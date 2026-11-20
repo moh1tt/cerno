@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=apple
+  response:
+    body:
+      string: '{"bestMatches":[{"1. symbol":"AAPL","2. name":"Apple Inc","3. type":"Equity","4. region":"United
+        States","5. marketOpen":"09:30","6. marketClose":"16:00","7. timezone":"UTC-04","8. currency":"USD","9.
+        matchScore":"1.0000"},{"1. symbol":"APC.DEX","2. name":"Apple Inc","3. type":"Equity","4. region":"XETRA","5.
+        marketOpen":"08:00","6. marketClose":"20:00","7. timezone":"UTC+02","8. currency":"EUR","9. matchScore":"0.7273"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

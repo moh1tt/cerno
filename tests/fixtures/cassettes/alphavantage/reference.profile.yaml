@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=OVERVIEW&symbol=AAPL
+  response:
+    body:
+      string: '{"Symbol":"AAPL","AssetType":"Common Stock","Name":"Apple Inc","Description":"Synthetic
+        fixture description.","CIK":"320193","Exchange":"NASDAQ","Currency":"USD","Country":"USA","Sector":"TECHNOLOGY","Industry":"ELECTRONIC
+        COMPUTERS","OfficialSite":"https://www.apple.com","FiscalYearEnd":"September","MarketCapitalization":"3420000000000","PERatio":"34.1","DividendYield":"None"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

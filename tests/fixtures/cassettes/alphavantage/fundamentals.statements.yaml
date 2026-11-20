@@ -1,0 +1,44 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=INCOME_STATEMENT&symbol=AAPL
+  response:
+    body:
+      string: '{"symbol":"AAPL","annualReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","totalRevenue":"410000000000","costOfRevenue":"221400000000","grossProfit":"188600000000","researchAndDevelopment":"32800000000","sellingGeneralAndAdministrative":"None","operatingIncome":"127100000000","interestExpense":"None","incomeBeforeTax":"131200000000","incomeTaxExpense":"20500000000","netIncome":"110700000000","ebitda":"143500000000"},{"fiscalDateEnding":"2025-09-30","reportedCurrency":"USD","totalRevenue":"391000000000","costOfRevenue":"211140000000","grossProfit":"179860000000","researchAndDevelopment":"31280000000","sellingGeneralAndAdministrative":"None","operatingIncome":"121210000000","interestExpense":"None","incomeBeforeTax":"125120000000","incomeTaxExpense":"19550000000","netIncome":"105570000000","ebitda":"136850000000"}],"quarterlyReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","totalRevenue":"102000000000","costOfRevenue":"55080000000","grossProfit":"46920000000","researchAndDevelopment":"8160000000","sellingGeneralAndAdministrative":"None","operatingIncome":"31620000000","interestExpense":"None","incomeBeforeTax":"32640000000","incomeTaxExpense":"5100000000","netIncome":"27540000000","ebitda":"35700000000"},{"fiscalDateEnding":"2026-06-30","reportedCurrency":"USD","totalRevenue":"94000000000","costOfRevenue":"50760000000","grossProfit":"43240000000","researchAndDevelopment":"7520000000","sellingGeneralAndAdministrative":"None","operatingIncome":"29140000000","interestExpense":"None","incomeBeforeTax":"30080000000","incomeTaxExpense":"4700000000","netIncome":"25380000000","ebitda":"32900000000"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=CASH_FLOW&symbol=AAPL
+  response:
+    body:
+      string: '{"symbol":"AAPL","annualReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","operatingCashflow":"120000000000","depreciationDepletionAndAmortization":"11000000000","capitalExpenditures":"10000000000","cashflowFromInvestment":"-5000000000","paymentsForRepurchaseOfCommonStock":"95000000000","dividendPayoutCommonStock":"15000000000","cashflowFromFinancing":"-120000000000"},{"fiscalDateEnding":"2025-09-30","reportedCurrency":"USD","operatingCashflow":"120000000000","depreciationDepletionAndAmortization":"11000000000","capitalExpenditures":"10000000000","cashflowFromInvestment":"-5000000000","paymentsForRepurchaseOfCommonStock":"95000000000","dividendPayoutCommonStock":"15000000000","cashflowFromFinancing":"-120000000000"}],"quarterlyReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","operatingCashflow":"120000000000","depreciationDepletionAndAmortization":"11000000000","capitalExpenditures":"10000000000","cashflowFromInvestment":"-5000000000","paymentsForRepurchaseOfCommonStock":"95000000000","dividendPayoutCommonStock":"15000000000","cashflowFromFinancing":"-120000000000"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=AAPL
+  response:
+    body:
+      string: '{"symbol":"AAPL","annualReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","totalAssets":"360000000000","totalCurrentAssets":"150000000000","cashAndCashEquivalentsAtCarryingValue":"30000000000","inventory":"7000000000","currentNetReceivables":"66000000000","goodwill":"None","totalLiabilities":"300000000000","totalCurrentLiabilities":"175000000000","currentAccountsPayable":"68000000000","longTermDebtNoncurrent":"85000000000","retainedEarnings":"-15000000000","totalShareholderEquity":"60000000000"},{"fiscalDateEnding":"2025-09-30","reportedCurrency":"USD","totalAssets":"360000000000","totalCurrentAssets":"150000000000","cashAndCashEquivalentsAtCarryingValue":"30000000000","inventory":"7000000000","currentNetReceivables":"66000000000","goodwill":"None","totalLiabilities":"300000000000","totalCurrentLiabilities":"175000000000","currentAccountsPayable":"68000000000","longTermDebtNoncurrent":"85000000000","retainedEarnings":"-15000000000","totalShareholderEquity":"60000000000"}],"quarterlyReports":[{"fiscalDateEnding":"2026-09-30","reportedCurrency":"USD","totalAssets":"360000000000","totalCurrentAssets":"150000000000","cashAndCashEquivalentsAtCarryingValue":"30000000000","inventory":"7000000000","currentNetReceivables":"66000000000","goodwill":"None","totalLiabilities":"300000000000","totalCurrentLiabilities":"175000000000","currentAccountsPayable":"68000000000","longTermDebtNoncurrent":"85000000000","retainedEarnings":"-15000000000","totalShareholderEquity":"60000000000"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

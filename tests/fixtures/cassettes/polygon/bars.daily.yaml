@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-02/2026-11-06?adjusted=true&sort=asc&limit=50000
+  response:
+    body:
+      string: '{"status":"OK","request_id":"synthetic","results":[{"v":51000000,"vw":225.1,"o":224.1,"c":225.1,"h":226.6,"l":223.1,"t":1793595600000,"n":600000},{"v":51000000,"vw":226.4,"o":225.4,"c":226.4,"h":227.9,"l":224.4,"t":1793682000000,"n":600000},{"v":51000000,"vw":224.9,"o":223.9,"c":224.9,"h":226.4,"l":222.9,"t":1793768400000,"n":600000},{"v":51000000,"vw":227.3,"o":226.3,"c":227.3,"h":228.8,"l":225.3,"t":1793854800000,"n":600000},{"v":51000000,"vw":228.0,"o":227.0,"c":228.0,"h":229.5,"l":226.0,"t":1793941200000,"n":600000}],"ticker":"AAPL","queryCount":5,"resultsCount":5,"adjusted":true}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

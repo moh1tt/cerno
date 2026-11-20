@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.stlouisfed.org/fred/series/observations?file_type=json&series_id=DGS10&observation_start=2026-11-16&observation_end=2026-11-20
+  response:
+    body:
+      string: '{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","observation_start":"2026-11-16","observation_end":"2026-11-20","units":"lin","count":5,"observations":[{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","date":"2026-11-16","value":"4.21"},{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","date":"2026-11-17","value":"4.18"},{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","date":"2026-11-18","value":"."},{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","date":"2026-11-19","value":"4.24"},{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","date":"2026-11-20","value":"4.22"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

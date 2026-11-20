@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.polygon.io/v2/reference/news?order=desc&sort=published_utc&limit=5&ticker=AAPL
+  response:
+    body:
+      string: '{"status":"OK","request_id":"synthetic","results":[{"id":"synthetic-1","publisher":{"name":"Example
+        Wire","homepage_url":"https://example.com"},"title":"Sample headline: services growth","author":"Staff","published_utc":"2026-11-20T14:12:00Z","article_url":"https://example.com/polygon/1","tickers":["AAPL","MSFT"],"description":"Synthetic
+        fixture text.","insights":[{"ticker":"AAPL","sentiment":"positive","sentiment_reasoning":"Synthetic."}]}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

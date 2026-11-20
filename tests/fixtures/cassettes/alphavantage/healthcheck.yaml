@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=AAPL
+  response:
+    body:
+      string: '{"bestMatches":[]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
