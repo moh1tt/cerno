@@ -27,6 +27,7 @@ export default defineConfig({
             { label: "SEC EDGAR", slug: "providers/sec-edgar" },
             { label: "Finnhub", slug: "providers/finnhub" },
             { label: "Alpaca", slug: "providers/alpaca" },
+            { label: "Financial Modeling Prep", slug: "providers/fmp" },
           ],
         },
       ],

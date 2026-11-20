@@ -24,6 +24,7 @@ import httpx
 from cerno.plugin_sdk import (
     AuthError,
     NotFoundError,
+    PlanRestrictedError,
     ProviderContext,
     ProviderError,
     RateLimit,
@@ -148,8 +149,10 @@ class RestClient:
             return
         if code == 401:
             raise AuthError(f"{self.name} rejected the API key")
-        if code == 403:
-            raise AuthError(f"{self.name}: your plan doesn't include {path.split('?')[0]}")
+        if code in (402, 403):
+            raise PlanRestrictedError(
+                f"{self.name}: your plan doesn't include {path.split('?')[0]}"
+            )
         if code == 404:
             raise NotFoundError(f"{self.name} has no data for this request")
         if code == 429:

@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/dividends?symbol=AAPL
+  response:
+    body:
+      string: '[{"symbol":"AAPL","date":"2026-08-11","recordDate":"2026-08-11","paymentDate":"2026-08-14","declarationDate":"2026-07-30","adjDividend":0.27,"dividend":0.27,"yield":0.45,"frequency":"Quarterly"},{"symbol":"AAPL","date":"2026-05-12","recordDate":"2026-05-12","paymentDate":"2026-05-15","declarationDate":"2026-04-30","adjDividend":0.26,"dividend":0.26,"yield":0.47,"frequency":"Quarterly"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

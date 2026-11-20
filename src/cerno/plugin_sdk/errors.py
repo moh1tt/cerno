@@ -20,6 +20,14 @@ class AuthError(ProviderError):
     """Credentials missing, invalid, or the plan lacks access. Router opens the breaker."""
 
 
+class PlanRestrictedError(AuthError):
+    """The key is valid but the user's plan doesn't include this data (HTTP 402/403).
+
+    Router skips this provider for this capability only (for a day) and keeps using it
+    for everything else. Subclasses `AuthError` so older handlers still treat it as auth.
+    """
+
+
 class NotFoundError(ProviderError):
     """The provider has no data for this request (e.g. unknown symbol).
 

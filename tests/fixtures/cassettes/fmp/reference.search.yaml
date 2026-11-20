@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/search-symbol?query=apple&limit=50
+  response:
+    body:
+      string: '[{"symbol":"AAPL","name":"Apple Inc.","currency":"USD","exchangeFullName":"NASDAQ Global
+        Select","exchange":"NASDAQ"},{"symbol":"AAPL.NE","name":"Apple Inc.","currency":"CAD","exchangeFullName":"NEO","exchange":"NEO"},{"symbol":"APLE","name":"Apple
+        Hospitality REIT, Inc.","currency":"USD","exchangeFullName":"New York Stock Exchange","exchange":"NYSE"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
