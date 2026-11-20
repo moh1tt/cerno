@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/profile?symbol=AAPL
+  response:
+    body:
+      string: '[{"symbol":"AAPL","price":231.4,"marketCap":3420000000000,"beta":1.2,"lastDividend":1.04,"range":"169.2-237.5","change":2.5,"changePercentage":1.09,"volume":41000000,"averageVolume":52000000,"companyName":"Apple
+        Inc.","currency":"USD","cik":"0000320193","isin":"US0378331005","cusip":"037833100","exchangeFullName":"NASDAQ
+        Global Select","exchange":"NASDAQ","industry":"Consumer Electronics","website":"https://www.apple.com","description":"Synthetic
+        fixture description.","ceo":"Sample CEO","sector":"Technology","country":"US","fullTimeEmployees":"164000","phone":"","address":"","city":"","state":"CA","zip":"","image":"","ipoDate":"1980-12-12","defaultImage":false,"isEtf":false,"isActivelyTrading":true,"isAdr":false,"isFund":false}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

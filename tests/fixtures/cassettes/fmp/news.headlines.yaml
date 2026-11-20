@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/news/stock?symbols=AAPL&limit=5
+  response:
+    body:
+      string: '[{"symbol":"AAPL","publishedDate":"2026-11-20 09:12:00","publisher":"Example Wire","title":"Sample
+        headline: services growth","image":"","site":"example.com","text":"Synthetic fixture text.","url":"https://example.com/fmp/1"},{"symbol":"AAPL","publishedDate":"2026-11-19
+        17:45:10","publisher":"Example Daily","title":"Sample headline: supply update","image":"","site":"example.com","text":"","url":"https://example.com/fmp/2"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

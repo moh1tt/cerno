@@ -1,0 +1,50 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/income-statement?symbol=AAPL&period=annual&limit=5
+  response:
+    body:
+      string: '[{"date":"2026-09-27","symbol":"AAPL","reportedCurrency":"USD","cik":"0000320193","filingDate":"2026-10-31","acceptedDate":"2026-10-30
+        18:04:43","fiscalYear":"2026","period":"FY","revenue":410000000000.0,"costOfRevenue":221400000000.0,"grossProfit":188600000000.0,"researchAndDevelopmentExpenses":32800000000.0,"generalAndAdministrativeExpenses":0,"sellingAndMarketingExpenses":0,"sellingGeneralAndAdministrativeExpenses":26650000000.0,"operatingIncome":129150000000.0,"interestExpense":0,"incomeBeforeTax":131200000000.0,"incomeTaxExpense":20500000000.0,"netIncome":110700000000.0,"eps":6.75,"epsDiluted":6.72,"weightedAverageShsOut":15100000000,"weightedAverageShsOutDil":15200000000,"ebitda":143500000000.0},{"date":"2025-09-27","symbol":"AAPL","reportedCurrency":"USD","cik":"0000320193","filingDate":"2025-10-31","acceptedDate":"2025-10-30
+        18:04:43","fiscalYear":"2025","period":"FY","revenue":391000000000.0,"costOfRevenue":211140000000.0,"grossProfit":179860000000.0,"researchAndDevelopmentExpenses":31280000000.0,"generalAndAdministrativeExpenses":0,"sellingAndMarketingExpenses":0,"sellingGeneralAndAdministrativeExpenses":25415000000.0,"operatingIncome":123165000000.0,"interestExpense":0,"incomeBeforeTax":125120000000.0,"incomeTaxExpense":19550000000.0,"netIncome":105570000000.0,"eps":6.75,"epsDiluted":6.72,"weightedAverageShsOut":15100000000,"weightedAverageShsOutDil":15200000000,"ebitda":136849999999.99998}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/cash-flow-statement?symbol=AAPL&period=annual&limit=5
+  response:
+    body:
+      string: '[{"date":"2026-09-27","symbol":"AAPL","reportedCurrency":"USD","filingDate":"2026-10-31","acceptedDate":"2026-10-30
+        18:04:43","fiscalYear":"2026","period":"FY","netIncome":105000000000.0,"depreciationAndAmortization":11000000000.0,"stockBasedCompensation":12000000000.0,"netCashProvidedByOperatingActivities":120000000000.0,"operatingCashFlow":120000000000.0,"capitalExpenditure":-10000000000.0,"netCashProvidedByInvestingActivities":-5000000000.0,"commonStockRepurchased":-95000000000.0,"commonDividendsPaid":-15000000000.0,"netCashProvidedByFinancingActivities":-120000000000.0,"freeCashFlow":110000000000.0},{"date":"2025-09-27","symbol":"AAPL","reportedCurrency":"USD","filingDate":"2025-10-31","acceptedDate":"2025-10-30
+        18:04:43","fiscalYear":"2025","period":"FY","netIncome":105000000000.0,"depreciationAndAmortization":11000000000.0,"stockBasedCompensation":12000000000.0,"netCashProvidedByOperatingActivities":120000000000.0,"operatingCashFlow":120000000000.0,"capitalExpenditure":-10000000000.0,"netCashProvidedByInvestingActivities":-5000000000.0,"commonStockRepurchased":-95000000000.0,"commonDividendsPaid":-15000000000.0,"netCashProvidedByFinancingActivities":-120000000000.0,"freeCashFlow":110000000000.0}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/balance-sheet-statement?symbol=AAPL&period=annual&limit=5
+  response:
+    body:
+      string: '[{"date":"2026-09-27","symbol":"AAPL","reportedCurrency":"USD","filingDate":"2026-10-31","acceptedDate":"2026-10-30
+        18:04:43","fiscalYear":"2026","period":"FY","cashAndCashEquivalents":30000000000.0,"netReceivables":66000000000.0,"inventory":7000000000.0,"totalCurrentAssets":150000000000.0,"goodwill":0,"totalAssets":360000000000.0,"accountPayables":68000000000.0,"totalCurrentLiabilities":175000000000.0,"longTermDebt":85000000000.0,"totalLiabilities":300000000000.0,"retainedEarnings":-15000000000.0,"totalStockholdersEquity":60000000000.0},{"date":"2025-09-27","symbol":"AAPL","reportedCurrency":"USD","filingDate":"2025-10-31","acceptedDate":"2025-10-30
+        18:04:43","fiscalYear":"2025","period":"FY","cashAndCashEquivalents":30000000000.0,"netReceivables":66000000000.0,"inventory":7000000000.0,"totalCurrentAssets":150000000000.0,"goodwill":0,"totalAssets":360000000000.0,"accountPayables":68000000000.0,"totalCurrentLiabilities":175000000000.0,"longTermDebt":85000000000.0,"totalLiabilities":300000000000.0,"retainedEarnings":-15000000000.0,"totalStockholdersEquity":60000000000.0}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

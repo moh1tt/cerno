@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/earnings-calendar?from=2026-11-16&to=2026-11-27
+  response:
+    body:
+      string: '[{"symbol":"SMPL","date":"2026-11-18","epsActual":1.12,"epsEstimated":1.05,"revenueActual":2100000000.0,"revenueEstimated":2000000000.0,"lastUpdated":"2026-11-18"},{"symbol":"EXMP","date":"2026-11-24","epsActual":null,"epsEstimated":0.42,"revenueActual":null,"revenueEstimated":810000000.0,"lastUpdated":"2026-11-17"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

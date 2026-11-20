@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/historical-price-eod/full?symbol=AAPL&from=2026-11-02&to=2026-11-06
+  response:
+    body:
+      string: '[{"symbol":"AAPL","date":"2026-11-06","open":227.0,"high":229.5,"low":226.0,"close":228.0,"volume":51000000,"change":1.0,"changePercent":0.4,"vwap":228.0},{"symbol":"AAPL","date":"2026-11-05","open":226.3,"high":228.8,"low":225.3,"close":227.3,"volume":51000000,"change":1.0,"changePercent":0.4,"vwap":227.3},{"symbol":"AAPL","date":"2026-11-04","open":223.9,"high":226.4,"low":222.9,"close":224.9,"volume":51000000,"change":1.0,"changePercent":0.4,"vwap":224.9},{"symbol":"AAPL","date":"2026-11-03","open":225.4,"high":227.9,"low":224.4,"close":226.4,"volume":51000000,"change":1.0,"changePercent":0.4,"vwap":226.4},{"symbol":"AAPL","date":"2026-11-02","open":224.1,"high":226.6,"low":223.1,"close":225.1,"volume":51000000,"change":1.0,"changePercent":0.4,"vwap":225.1}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

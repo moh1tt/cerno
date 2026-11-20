@@ -12,7 +12,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -25,6 +25,7 @@ from cerno.plugin_sdk import (
     Clock,
     Latency,
     NotFoundError,
+    PlanRestrictedError,
     Provider,
     ProviderError,
     RateLimitedError,
@@ -37,6 +38,8 @@ from cerno.providers.circuit import CircuitBreaker
 from cerno.providers.registry import ProviderRegistry
 
 log = logging.getLogger(__name__)
+PLAN_RESTRICTED_TTL = timedelta(hours=24)
+"""How long a provider is skipped for a capability its plan doesn't include."""
 
 C = Capability
 # Smart defaults by data quality; user order from Settings wins (MD-3).
@@ -63,6 +66,7 @@ class Outcome(StrEnum):
     NOT_FOUND = "not_found"
     RATE_LIMITED = "rate_limited"
     AUTH_ERROR = "auth_error"
+    PLAN_RESTRICTED = "plan_restricted"
     ERROR = "error"
     TIMEOUT = "timeout"
     INVALID_RESPONSE = "invalid_response"
@@ -126,6 +130,7 @@ class CapabilityRouter:
         self.timeout = timeout
         self._clock = clock or SystemClock()
         self._adapters: dict[Capability, TypeAdapter[Any]] = {}
+        self._restricted: dict[tuple[str, Capability], datetime] = {}
         for provider in registry.instances.values():
             budgets.register(provider.id, type(provider).rate_limits)
 
@@ -142,6 +147,15 @@ class CapabilityRouter:
             key=lambda p: (-type(p).capabilities[capability].quality, p.id),
         )
         return ordered + rest
+
+    def plan_restricted(self, provider_id: str, capability: Capability) -> bool:
+        until = self._restricted.get((provider_id, capability))
+        if until is None:
+            return False
+        if self._clock.now() >= until:
+            del self._restricted[(provider_id, capability)]
+            return False
+        return True
 
     def missing(self, capabilities: Sequence[Capability]) -> list[str]:
         """Capabilities with no configured provider, for `meta.missing_capabilities`."""
@@ -191,7 +205,9 @@ class CapabilityRouter:
         if not capability.signature.streaming:
             raise TypeError(f"{capability.value} is not a stream")
         for provider in self.chain(capability):
-            if self.breaker.allow(provider.id):
+            if self.breaker.allow(provider.id) and not self.plan_restricted(
+                provider.id, capability
+            ):
                 method = getattr(provider, capability.method_name)
                 return provider, method(request)
         raise MissingCapabilityError(capability)
@@ -200,6 +216,8 @@ class CapabilityRouter:
         self, provider: Provider, capability: Capability, request: Model
     ) -> tuple[Attempt, Any]:
         pid = provider.id
+        if self.plan_restricted(pid, capability):
+            return Attempt(pid, Outcome.PLAN_RESTRICTED), None
         if not self.breaker.allow(pid):
             return Attempt(pid, Outcome.CIRCUIT_OPEN), None
         spec = type(provider).capabilities[capability]
@@ -215,6 +233,10 @@ class CapabilityRouter:
         except RateLimitedError as exc:
             self.budgets.exhaust(pid)
             return Attempt(pid, Outcome.RATE_LIMITED, str(exc)), None
+        except PlanRestrictedError as exc:
+            # The key works; only this capability is outside the plan.
+            self._restricted[(pid, capability)] = self._clock.now() + PLAN_RESTRICTED_TTL
+            return Attempt(pid, Outcome.PLAN_RESTRICTED, str(exc)), None
         except AuthError as exc:
             self.breaker.trip(pid)
             return Attempt(pid, Outcome.AUTH_ERROR, str(exc)), None

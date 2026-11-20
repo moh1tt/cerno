@@ -10,6 +10,7 @@ from cerno.plugin_sdk import (
     AuthError,
     Capability,
     NotFoundError,
+    PlanRestrictedError,
     ProviderContext,
     ProviderError,
     RateLimit,
@@ -145,6 +146,28 @@ async def test_auth_error_opens_circuit_and_rate_limit_spends_budget() -> None:
     assert not router.budgets.can_spend("pa")
     second = await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
     assert [a.outcome for a in second.attempts] == [Outcome.NO_BUDGET, Outcome.OK]
+
+
+async def test_plan_restriction_skips_only_that_capability_for_a_day() -> None:
+    router = make_router(scripted("pa", quality=90), scripted("pb"))
+    pa = provider(router, "pa")
+    pa.behaviour[Capability.BARS_DAILY] = raise_(PlanRestrictedError("paid endpoint"))
+    first = await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    assert [a.outcome for a in first.attempts] == [Outcome.PLAN_RESTRICTED, Outcome.OK]
+    assert router.breaker.state("pa") is CircuitState.CLOSED
+
+    # Same provider still serves other capabilities.
+    quotes = await router.call(Capability.QUOTES_SNAPSHOT, QuotesRequest(symbols=["A"]))
+    assert quotes.provider == "pa"
+
+    # Skipped without a call until the restriction expires.
+    calls = pa.calls
+    second = await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    assert second.attempts[0].outcome is Outcome.PLAN_RESTRICTED and pa.calls == calls
+    pa.behaviour[Capability.BARS_DAILY] = lambda _r: [bar()]
+    router._clock.advance(hours=24)  # type: ignore[attr-defined]
+    third = await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    assert third.provider == "pa"
 
 
 async def test_five_failures_skip_provider_until_cooldown() -> None:

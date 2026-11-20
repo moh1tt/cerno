@@ -7,7 +7,13 @@ application so plugins can use any license. See `provider.py` for an example.
 
 from cerno.plugin_sdk import schemas
 from cerno.plugin_sdk.capabilities import SIGNATURES, Capability, CapabilitySignature
-from cerno.plugin_sdk.errors import AuthError, NotFoundError, ProviderError, RateLimitedError
+from cerno.plugin_sdk.errors import (
+    AuthError,
+    NotFoundError,
+    PlanRestrictedError,
+    ProviderError,
+    RateLimitedError,
+)
 from cerno.plugin_sdk.provider import (
     PROVIDER_ID_RE,
     CapabilitySpec,
@@ -33,6 +39,7 @@ __all__ = [
     "Health",
     "Latency",
     "NotFoundError",
+    "PlanRestrictedError",
     "Provider",
     "ProviderContext",
     "ProviderError",

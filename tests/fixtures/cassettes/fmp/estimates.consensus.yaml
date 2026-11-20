@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://financialmodelingprep.com/stable/analyst-estimates?symbol=AAPL&period=annual&limit=10
+  response:
+    body:
+      string: '[{"symbol":"AAPL","date":"2027-09-30","revenueLow":420000000000.0,"revenueHigh":460000000000.0,"revenueAvg":440000000000.0,"ebitdaLow":145000000000.0,"ebitdaHigh":165000000000.0,"ebitdaAvg":155000000000.0,"ebitLow":0,"ebitHigh":0,"ebitAvg":0,"netIncomeLow":0,"netIncomeHigh":0,"netIncomeAvg":0,"sgaExpenseLow":0,"sgaExpenseHigh":0,"sgaExpenseAvg":0,"epsAvg":7.9,"epsHigh":8.4,"epsLow":7.3,"numAnalystsRevenue":24,"numAnalystsEps":28}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

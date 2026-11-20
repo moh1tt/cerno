@@ -22,12 +22,12 @@ from typing import Any, ClassVar, Literal
 from pydantic import BaseModel, Field, SecretStr
 
 from cerno.plugin_sdk import (
-    AuthError,
     Capability,
     CapabilitySpec,
     Health,
     Latency,
     NotFoundError,
+    PlanRestrictedError,
     Provider,
     ProviderContext,
     ProviderError,
@@ -160,9 +160,7 @@ class AlpacaProvider(Provider):
         try:
             await self._data.get_json("v2/stocks/snapshots", {"symbols": "AAPL", "feed": "sip"})
             plan = "Algo Trader Plus (SIP)"
-        except AuthError as exc:
-            if "rejected" in str(exc):
-                return Health(ok=False, message=str(exc))
+        except PlanRestrictedError:
             try:
                 await self._data.get_json("v2/stocks/snapshots", {"symbols": "AAPL", "feed": "iex"})
             except ProviderError as inner:
