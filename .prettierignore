@@ -8,3 +8,5 @@ web/src/routeTree.gen.ts
 **/dist/
 docs-site/.astro/
 CLAUDE.md
+# recorded HTTP fixtures (vcrpy)
+tests/fixtures/cassettes/
