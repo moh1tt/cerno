@@ -1,0 +1,52 @@
+---
+title: Install
+description: Run Cerno with Docker, or from source with uv.
+---
+
+Cerno runs on your own machine. With no keys it uses the bundled
+[demo data](/cerno/providers/demo/); add free keys later in `.env`.
+
+## Docker (recommended)
+
+Needs Docker Desktop (macOS, Windows) or Docker Engine with the compose plugin (Linux).
+
+```bash
+git clone https://github.com/moh1tt/cerno && cd cerno
+docker compose up
+```
+
+Open <http://localhost:3000>. Everything Cerno stores goes to `./data/local`; back up
+by copying that folder. Keys and options come from `.env` (copy `.env.example`).
+
+| Want                         | Do                                                                    |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Run in the background        | `docker compose up -d`                                                |
+| A different port             | `CERNO_PORT=3100` in `.env`                                           |
+| Local Copilot (Ollama)       | `docker compose --profile llm up`                                     |
+| Use Ollama already installed | `OLLAMA_BASE_URL=http://host.docker.internal:11434` in `.env`         |
+| Access from your network     | `CERNO_PUBLISH=0.0.0.0` **and** `CERNO_PASSWORD=…` in `.env`          |
+| Update                       | `git pull && docker compose up --build`                               |
+
+The container listens on all interfaces internally, but compose publishes the port on
+`127.0.0.1` only, so nothing outside your machine can reach it unless you change
+`CERNO_PUBLISH`. If you do, always set `CERNO_PASSWORD`.
+
+Without the repo:
+
+```bash
+docker run -p 127.0.0.1:3000:3000 -v cerno:/data ghcr.io/moh1tt/cerno
+```
+
+## From source (uv)
+
+Needs [uv](https://docs.astral.sh/uv/) and Node 22+ (only to build the web UI once).
+
+```bash
+./cerno up          # macOS / Linux
+.\cerno.ps1 up      # Windows PowerShell
+```
+
+The launcher builds the UI on first run, then starts the app on
+<http://localhost:3000> and opens your browser. Data goes to `~/.cerno`
+(`CERNO_DATA_DIR` to change). `./cerno dev` runs with hot reload and
+`./cerno doctor` checks your setup.

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#   docker compose up                    # → http://localhost:3000 (demo data with no keys)
+#   docker compose --profile llm up      # + local Ollama for the Copilot
+# Keys and options come from `.env` (copy `.env.example`; every value is optional).
+# Your data lives in ./data/local: back up = copy that folder.
+
+services:
+  cerno:
+    build: .
+    image: ghcr.io/moh1tt/cerno:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the container the app listens on 0.0.0.0; who can reach it is decided by
+      # `ports` below. CERNO_PUBLISH=0.0.0.0 opens it to your network: set CERNO_PASSWORD.
+      CERNO_CONTAINER: "true"
+      CERNO_HOST: 0.0.0.0
+      CERNO_PORT: "3000"
+      CERNO_DATA_DIR: /data
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    ports:
+      - "${CERNO_PUBLISH:-127.0.0.1}:${CERNO_PORT:-3000}:3000"
+    volumes:
+      - ./data/local:/data
+    extra_hosts:
+      - host.docker.internal:host-gateway # reach an Ollama running on the host
+
+  ollama:
+    profiles: [llm]
+    image: ollama/ollama:0.12.6
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  ollama:

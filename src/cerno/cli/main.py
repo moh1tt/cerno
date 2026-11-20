@@ -80,7 +80,8 @@ def up(
     from cerno.app.main import create_app
 
     settings = _load_settings(cerno_host=host, cerno_port=port, cerno_data_dir=data_dir)
-    shown_host = "localhost" if settings.cerno_host in {"127.0.0.1", "::1"} else settings.cerno_host
+    loopback = settings.cerno_host in {"127.0.0.1", "::1"} or settings.cerno_container
+    shown_host = "localhost" if loopback else settings.cerno_host
     url = f"http://{shown_host}:{settings.cerno_port}"
     typer.secho(f"Cerno {__version__} → {url}", fg=typer.colors.GREEN, bold=True)
     typer.echo(f"Data: {settings.data_dir}   (Ctrl+C to stop)")

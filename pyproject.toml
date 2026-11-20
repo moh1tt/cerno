@@ -70,6 +70,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cerno"]
+# The built SPA, copied in by the Dockerfile / release build (gitignored, optional).
+artifacts = ["src/cerno/web_dist/"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "data/demo" = "cerno/_data/demo"

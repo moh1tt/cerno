@@ -68,6 +68,13 @@ class Settings(BaseSettings):
         default=None, description="Override the directory of the built SPA."
     )
     cerno_telemetry: bool = False
+    cerno_container: bool = Field(
+        default=False,
+        description=(
+            "Set by the Docker image. The app must listen on 0.0.0.0 inside a container, so "
+            "exposure is decided by the published port (compose publishes on 127.0.0.1)."
+        ),
+    )
 
     # --- Data providers (all optional) --------------------------------------------------
     sec_user_agent: str | None = Field(default=None, alias="CERNO_SEC_USER_AGENT")
@@ -91,7 +98,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _require_password_off_loopback(self) -> Settings:
-        if not is_loopback(self.cerno_host) and not self.password:
+        if not self.cerno_container and not is_loopback(self.cerno_host) and not self.password:
             raise ConfigError(
                 f"CERNO_HOST={self.cerno_host} exposes Cerno beyond this machine. "
                 "Set CERNO_PASSWORD to protect it, or use CERNO_HOST=127.0.0.1."
