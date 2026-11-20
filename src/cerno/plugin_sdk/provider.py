@@ -38,6 +38,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from cerno.plugin_sdk.capabilities import Capability
+from cerno.plugin_sdk.ws import WsConnect, default_ws_connect
 
 PROVIDER_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,31}$")
 
@@ -106,6 +107,8 @@ class ProviderContext:
     http: httpx.AsyncClient
     clock: Clock = field(default_factory=SystemClock)
     user_agent: str = "cerno"
+    ws_connect: WsConnect = default_ws_connect
+    """Open a WebSocket for streaming capabilities (see `cerno.plugin_sdk.ws`)."""
 
 
 class Provider:

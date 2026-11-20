@@ -20,6 +20,7 @@ from cerno.plugin_sdk.provider import (
     SystemClock,
     Window,
 )
+from cerno.plugin_sdk.ws import WebSocket, WebSocketClosedError, WsConnect
 
 __all__ = [
     "PROVIDER_ID_RE",
@@ -38,6 +39,9 @@ __all__ = [
     "RateLimit",
     "RateLimitedError",
     "SystemClock",
+    "WebSocket",
+    "WebSocketClosedError",
     "Window",
+    "WsConnect",
     "schemas",
 ]

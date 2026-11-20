@@ -116,7 +116,7 @@ cerno/
 | **Demo (bundled)** | No | Simulated replay | ✅ 50 tickers | ✅ | ✅ (SEC) | 🟡 synthetic | ✅ sample | 🟡 sample | Graph | Offline, always on |
 | **SEC EDGAR** | No (User-Agent email) | — | — | — | ✅ XBRL as-reported | — | 8-K feed | — | Filings, Form 4, 13F, 10-K text | 10 req/s; public domain |
 | **FRED** | Free key | — | Macro series | — | — | — | — | — | Rates, inflation, spreads | Generous |
-| **Finnhub** | Free key | ✅ WS trades (limited symbols) | ✅ | 🟡 | 🟡 basic | 🟡 | ✅ company news | paid | Earnings calendar, peers, insider | ~60 calls/min |
+| **Finnhub** | Free key | ✅ WS trades (≤ 50 symbols) | paid | paid | 🟡 basic | 🟡 surprises only | ✅ company news | paid | Earnings calendar, peers, insider | ~60 calls/min |
 | **Alpaca Market Data** | Free account | ✅ IEX WS (limited symbols) | ✅ | ✅ (IEX) | — | — | ✅ (Benzinga feed) | — | Reference | IEX venue only on free |
 | **Financial Modeling Prep** | Free key | 🟡 | ✅ | 🟡 | ✅ standardized | 🟡 | ✅ | paid | Profiles, ratios, ETF holdings | ~250 calls/day free |
 | **Tiingo** | Free key | 🟡 IEX | ✅ 30+ yrs | 🟡 | 🟡 | — | ✅ | — | — | Limited unique symbols/month |

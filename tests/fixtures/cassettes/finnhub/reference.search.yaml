@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/search?q=apple&exchange=US
+  response:
+    body:
+      string: '{"count":4,"result":[{"description":"APPLE INC","displaySymbol":"AAPL","symbol":"AAPL","type":"Common
+        Stock"},{"description":"APPLE HOSPITALITY REIT INC","displaySymbol":"APLE","symbol":"APLE","type":"REIT"},{"description":"APPLE
+        INC","displaySymbol":"AAPL.MX","symbol":"AAPL.MX","type":"Common Stock"},{"description":"SAMPLE
+        APPLE ETF","displaySymbol":"APLX","symbol":"APLX","type":"ETP"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

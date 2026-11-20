@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/stock/earnings?symbol=AAPL
+  response:
+    body:
+      string: '[{"actual":1.71,"estimate":1.66,"period":"2026-09-30","quarter":4,"surprise":0.05,"surprisePercent":3.01,"symbol":"AAPL","year":2026},{"actual":1.48,"estimate":1.45,"period":"2026-06-30","quarter":3,"surprise":0.03,"surprisePercent":2.07,"symbol":"AAPL","year":2026}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
