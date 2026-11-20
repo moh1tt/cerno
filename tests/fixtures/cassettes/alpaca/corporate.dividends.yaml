@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v1beta1/corporate-actions?start=2020-01-01&end=2026-11-20&limit=1000&symbols=AAPL&types=cash_dividend
+  response:
+    body:
+      string: '{"corporate_actions":{"cash_dividends":[{"id":"d2","symbol":"AAPL","rate":0.27,"special":false,"foreign":false,"process_date":"2026-08-11","ex_date":"2026-08-11","record_date":"2026-08-11","payable_date":"2026-08-14"},{"id":"d1","symbol":"AAPL","rate":0.26,"special":false,"foreign":false,"process_date":"2026-05-12","ex_date":"2026-05-12","record_date":"2026-05-12","payable_date":"2026-05-15"}]},"next_page_token":null}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

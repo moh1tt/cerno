@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v1beta1/corporate-actions?start=2020-01-01&end=2026-11-20&limit=1000&symbols=AAPL&types=forward_split%2Creverse_split
+  response:
+    body:
+      string: '{"corporate_actions":{"forward_splits":[{"id":"s1","symbol":"AAPL","new_rate":4,"old_rate":1,"process_date":"2020-08-31","ex_date":"2020-08-31","record_date":"2020-08-24","payable_date":"2020-08-28"}]},"next_page_token":null}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

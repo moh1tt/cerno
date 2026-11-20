@@ -1,0 +1,20 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://paper-api.alpaca.markets/v2/assets?status=active&asset_class=us_equity
+  response:
+    body:
+      string: '[{"id":"a1","class":"us_equity","exchange":"NASDAQ","symbol":"AAPL","name":"Apple Inc.
+        Common Stock","status":"active","tradable":true},{"id":"a2","class":"us_equity","exchange":"NYSE","symbol":"APLE","name":"Apple
+        Hospitality REIT, Inc. Common Shares","status":"active","tradable":true},{"id":"a3","class":"us_equity","exchange":"ARCA","symbol":"SPY","name":"SPDR
+        S&P 500 ETF Trust","status":"active","tradable":true},{"id":"a4","class":"us_equity","exchange":"OTC","symbol":"SMPLQ","name":"Sample
+        Pink Sheet Co","status":"active","tradable":false},{"id":"a5","class":"crypto","exchange":"CRYPTO","symbol":"BTC/USD","name":"Bitcoin","status":"active","tradable":true}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

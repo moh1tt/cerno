@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v1beta1/news?limit=2&sort=desc&symbols=AAPL
+  response:
+    body:
+      string: '{"news":[{"id":7001,"headline":"Sample headline: product event scheduled","author":"Example
+        Author","created_at":"2026-11-20T13:05:00Z","updated_at":"2026-11-20T13:05:00Z","summary":"Synthetic
+        fixture text.","content":"","url":"https://example.com/alpaca/7001","images":[],"symbols":["AAPL"],"source":"benzinga"},{"id":7002,"headline":"Sample
+        headline: sector roundup","author":"Example Author","created_at":"2026-11-19T21:40:00Z","updated_at":"2026-11-19T21:40:00Z","summary":"","content":"","url":"https://example.com/alpaca/7002","images":[],"symbols":["MSFT","AAPL"],"source":"benzinga"}],"next_page_token":"MTcwMDI="}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
