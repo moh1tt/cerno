@@ -13,7 +13,13 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/moh1tt/cerno" }],
       sidebar: [
         { label: "Start here", items: [{ label: "Introduction", slug: "index" }] },
-        { label: "Providers", items: [{ label: "SEC EDGAR", slug: "providers/sec-edgar" }] },
+        {
+          label: "Providers",
+          items: [
+            { label: "Demo data", slug: "providers/demo" },
+            { label: "SEC EDGAR", slug: "providers/sec-edgar" },
+          ],
+        },
       ],
     }),
   ],

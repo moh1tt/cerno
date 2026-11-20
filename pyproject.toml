@@ -46,6 +46,7 @@ testing = [
 cerno = "cerno.cli.main:app"
 
 [project.entry-points."cerno.providers"]
+demo = "cerno.providers.builtin.demo:DemoProvider"
 sec_edgar = "cerno.providers.builtin.sec_edgar:SecEdgarProvider"
 
 [project.urls]
@@ -69,6 +70,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cerno"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"data/demo" = "cerno/_data/demo"
 
 [tool.ruff]
 line-length = 100

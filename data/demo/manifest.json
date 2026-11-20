@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "seed": 20261113,
+  "anchor": "2026-11-13",
+  "sessions": 1305,
+  "tickers": 50,
+  "note": "Demo data: fundamentals and filings are SEC public domain; prices, volumes and estimates are simulated."
+}
