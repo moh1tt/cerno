@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.stlouisfed.org/fred/series?file_type=json&series_id=DGS10
+  response:
+    body:
+      string: '{"realtime_start":"2026-11-20","realtime_end":"2026-11-20","seriess":[{"id":"DGS10","title":"Market
+        Yield on U.S. Treasury Securities at 10-Year Constant Maturity","frequency_short":"D","units_short":"%","observation_start":"1962-01-02"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

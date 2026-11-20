@@ -53,6 +53,9 @@ finnhub = "cerno.providers.builtin.finnhub:FinnhubProvider"
 alpaca = "cerno.providers.builtin.alpaca:AlpacaProvider"
 fmp = "cerno.providers.builtin.fmp:FmpProvider"
 tiingo = "cerno.providers.builtin.tiingo:TiingoProvider"
+polygon = "cerno.providers.builtin.polygon:PolygonProvider"
+fred = "cerno.providers.builtin.fred:FredProvider"
+alphavantage = "cerno.providers.builtin.alphavantage:AlphaVantageProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

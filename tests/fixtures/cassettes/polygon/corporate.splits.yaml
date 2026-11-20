@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.polygon.io/v3/reference/splits?ticker=AAPL&limit=1000
+  response:
+    body:
+      string: '{"status":"OK","request_id":"synthetic","results":[{"execution_date":"2020-08-31","id":"Ea","split_from":1,"split_to":4,"ticker":"AAPL"},{"execution_date":"2014-06-09","id":"Eb","split_from":1,"split_to":7,"ticker":"AAPL"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

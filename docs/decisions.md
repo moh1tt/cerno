@@ -85,4 +85,11 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P1-01 | Tiingo split-adjusted bars are rebuilt from raw prices ÷ cumulative later `splitFactor`; `adj*` fields are used only for total return | Tiingo's `adj*` include dividends, so they are not a split-only series |
 | 2026-11-20 | P1-01 | Tiingo splits and dividends come from the daily price rows (`splitFactor`, `divCash`); open range starts 1990-01-01 | No separate free endpoint; one request answers both |
 | 2026-11-20 | P1-01 | Tiingo IEX quotes leave `volume` empty and set `venue="IEX"` | IEX-only volume is not the day's volume (same as Alpaca IEX) |
+| 2026-11-20 | P1-01 | FRED `macro.series` returns the current vintage only | `MacroObservation` has no vintage field; ALFRED vintages need a schema change (revisit with macro PIT work) |
+| 2026-11-20 | P1-01 | Polygon declares free-plan capabilities only (daily bars, splits, dividends, reference, news); total-return bars → `NotFoundError`; fundamentals (experimental `vX` endpoint) left out | Paid capabilities would only produce plan-restricted attempts; Polygon has no dividend-adjusted series |
+| 2026-11-20 | P1-01 | Polygon skips the local per-request `RateGate` | Each capability is one request, so the router's 5/min budget already paces it |
+| 2026-11-20 | P1-01 | Alpha Vantage statements: `filed_at` = period end + 90 d (10-K, incl. fiscal Q4) or + 45 d (10-Q), 23:59:59 New York | No filing date in the API; the latest regular SEC deadline is a conservative PIT bound (late filers excepted) |
+| 2026-11-20 | P1-01 | Alpha Vantage news `time_published` read as New York time | Zone undocumented; reading as New York can only make items look later, never earlier (no look-ahead). Verify with a live key |
+| 2026-11-20 | P1-01 | Alpha Vantage `bars.daily` serves raw only (split/total → `NotFoundError`); `compact` when the range is within ~140 days, else `full` | Adjusted daily series are premium |
+| 2026-11-20 | P1-01 | Budget limits: Alpha Vantage declares only 25/day (plus a 1/s local gate); a free-limit message exhausts the day | Declaring a shorter window would make the router reset after a rate-limit message that really means "come back tomorrow" |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |

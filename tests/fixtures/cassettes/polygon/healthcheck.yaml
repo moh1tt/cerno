@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.polygon.io/v3/reference/tickers/AAPL
+  response:
+    body:
+      string: '{"status":"OK","request_id":"synthetic","results":{"ticker":"AAPL","name":"Apple Inc.","market":"stocks","locale":"us","primary_exchange":"XNAS","type":"CS","active":true,"currency_name":"usd","cik":"0000320193","composite_figi":"BBG000B9XRY4","description":"Synthetic
+        fixture description.","homepage_url":"https://www.apple.com","list_date":"1980-12-12","total_employees":164000,"sic_description":"ELECTRONIC
+        COMPUTERS"}}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
