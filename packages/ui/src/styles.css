@@ -1,0 +1,146 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/*
+ * Cerno stylesheet: Tailwind v4 + design tokens. Apps import this once:
+ *   import "@cerno/ui/styles.css";
+ * Only token colours exist (`bg-surface`, `text-secondary`, `text-up`, …): Tailwind's
+ * default palette is removed so raw colours can't creep in.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "./styles/tokens.css";
+
+@source "./";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Type scale §2.2 (px / line-height) */
+  --text-micro: 11px;
+  --text-micro--line-height: 16px;
+  --text-dense: 12px;
+  --text-dense--line-height: 16px;
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+  --text-md: 14px;
+  --text-md--line-height: 20px;
+  --text-section: 16px;
+  --text-section--line-height: 24px;
+  --text-panel: 20px;
+  --text-panel--line-height: 28px;
+  --text-hero: 28px;
+  --text-hero--line-height: 34px;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
+
+  /* Radius §2.3 */
+  --radius-chip: 4px;
+  --radius-button: 6px;
+  --radius-card: 10px;
+  --radius-modal: 14px;
+  --radius-full: 9999px;
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-flash-up: flash-up var(--duration-flash) var(--ease-standard);
+  --animate-flash-down: flash-down var(--duration-flash) var(--ease-standard);
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes flash-up {
+    from {
+      background-color: var(--flash-up);
+    }
+  }
+  @keyframes flash-down {
+    from {
+      background-color: var(--flash-down);
+    }
+  }
+  @keyframes shimmer {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* Token colours, resolved at use time so theme switches need no rebuild. */
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+  --color-subtle: var(--border-subtle);
+  --color-strong: var(--border-strong);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-tint: var(--accent-tint);
+  --color-tint-up: var(--tint-up);
+  --color-tint-down: var(--tint-down);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --color-heat-n4: var(--heat-n4);
+  --color-heat-n3: var(--heat-n3);
+  --color-heat-n2: var(--heat-n2);
+  --color-heat-n1: var(--heat-n1);
+  --color-heat-0: var(--heat-0);
+  --color-heat-p1: var(--heat-p1);
+  --color-heat-p2: var(--heat-p2);
+  --color-heat-p3: var(--heat-p3);
+  --color-heat-p4: var(--heat-p4);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+  --color-cat-7: var(--cat-7);
+  --color-cat-8: var(--cat-8);
+  --shadow-elevated: var(--shadow-elevated);
+  --spacing-row: var(--row-height);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11", "ss01";
+}

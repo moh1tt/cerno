@@ -49,6 +49,8 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm -C web size
+      - name: UI kit stories build (Ladle)
+        run: pnpm -C packages/ui stories:build
       - run: pnpm -C docs-site build
       - uses: actions/upload-artifact@v7
         with:

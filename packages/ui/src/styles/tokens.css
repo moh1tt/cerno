@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/*
+ * Cerno design tokens (docs/04-design-system.md §2). Dark is the default theme.
+ * Switch with attributes on <html>:
+ *   data-theme="dark|light"   data-density="compact|default|comfortable"   data-palette="cb"
+ * Contrast against surfaces is enforced by tokens.test.ts (WCAG 2.2 AA, §8).
+ */
+
+/* ── Dark (default) ─────────────────────────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: oklch(0.14 0.005 260);
+  --bg-surface: oklch(0.18 0.006 260);
+  --bg-elevated: oklch(0.22 0.008 260);
+  --bg-hover: oklch(0.25 0.01 260);
+  --border-subtle: oklch(0.28 0.01 260 / 0.6);
+  --border-strong: oklch(0.36 0.012 260);
+  --text-primary: oklch(0.96 0.003 260);
+  --text-secondary: oklch(0.74 0.01 260);
+  --text-tertiary: oklch(0.61 0.012 260);
+  --accent: oklch(0.72 0.15 250);
+  --accent-contrast: oklch(0.14 0.005 260);
+  --up: oklch(0.74 0.16 160);
+  --down: oklch(0.66 0.2 25);
+  --warn: oklch(0.8 0.15 80);
+  --info: oklch(0.75 0.11 220);
+  --heat-neutral: oklch(0.3 0.01 260);
+  --shadow-elevated: none;
+
+  --cat-1: oklch(0.7 0.15 275); /* indigo */
+  --cat-2: oklch(0.74 0.12 185); /* teal */
+  --cat-3: oklch(0.8 0.15 80); /* amber */
+  --cat-4: oklch(0.7 0.18 10); /* rose */
+  --cat-5: oklch(0.7 0.16 305); /* violet */
+  --cat-6: oklch(0.78 0.12 220); /* cyan */
+  --cat-7: oklch(0.82 0.17 130); /* lime */
+  --cat-8: oklch(0.68 0.03 260); /* slate */
+}
+
+/* ── Light ───────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #fafafb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f2f3f5;
+  --border-subtle: #e6e7eb;
+  --border-strong: #d0d3d9;
+  --text-primary: #0b0d12;
+  --text-secondary: #4a4f5c;
+  --text-tertiary: #6e7380;
+  --accent: oklch(0.55 0.18 255);
+  --accent-contrast: #ffffff;
+  --up: oklch(0.53 0.15 160);
+  --down: oklch(0.55 0.2 25);
+  --warn: oklch(0.56 0.13 70);
+  --info: oklch(0.53 0.11 220);
+  --heat-neutral: oklch(0.94 0.005 260);
+  --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.04);
+
+  --cat-1: oklch(0.52 0.17 275);
+  --cat-2: oklch(0.55 0.1 185);
+  --cat-3: oklch(0.62 0.14 70);
+  --cat-4: oklch(0.56 0.19 10);
+  --cat-5: oklch(0.52 0.18 305);
+  --cat-6: oklch(0.56 0.11 220);
+  --cat-7: oklch(0.6 0.15 130);
+  --cat-8: oklch(0.5 0.03 260);
+}
+
+/* ── Colour-blind palette (blue / orange), §2.1 ─────────────────────────────────── */
+[data-palette="cb"] {
+  --up: oklch(0.72 0.13 245);
+  --down: oklch(0.76 0.15 60);
+}
+[data-theme="light"][data-palette="cb"],
+[data-theme="light"] [data-palette="cb"] {
+  --up: oklch(0.52 0.15 250);
+  --down: oklch(0.56 0.15 50);
+}
+
+/* ── Derived colours: recomputed wherever the inputs change ─────────────────────── */
+:root,
+[data-theme],
+[data-palette] {
+  /* 9-step diverging heat scale: down ← neutral → up (§2.1). Mixed in OKLab, not OKLCH,
+     so mid steps fade through grey instead of rotating hue toward the neutral's blue. */
+  --heat-n4: var(--down);
+  --heat-n3: color-mix(in oklab, var(--down) 75%, var(--heat-neutral));
+  --heat-n2: color-mix(in oklab, var(--down) 50%, var(--heat-neutral));
+  --heat-n1: color-mix(in oklab, var(--down) 25%, var(--heat-neutral));
+  --heat-0: var(--heat-neutral);
+  --heat-p1: color-mix(in oklab, var(--up) 25%, var(--heat-neutral));
+  --heat-p2: color-mix(in oklab, var(--up) 50%, var(--heat-neutral));
+  --heat-p3: color-mix(in oklab, var(--up) 75%, var(--heat-neutral));
+  --heat-p4: var(--up);
+  /* Tick flash: background pulse at 12% (§1.5). */
+  --flash-up: color-mix(in oklch, var(--up) 12%, transparent);
+  --flash-down: color-mix(in oklch, var(--down) 12%, transparent);
+  --accent-tint: color-mix(in oklch, var(--accent) 8%, transparent);
+  /* Soft backgrounds for signed pills; text on them stays --text-primary for contrast. */
+  --tint-up: color-mix(in oklab, var(--up) 16%, transparent);
+  --tint-down: color-mix(in oklab, var(--down) 16%, transparent);
+}
+
+/* ── Density (§2.3) ──────────────────────────────────────────────────────────────── */
+:root,
+[data-density="default"] {
+  --row-height: 32px;
+}
+[data-density="compact"] {
+  --row-height: 28px;
+}
+[data-density="comfortable"] {
+  --row-height: 40px;
+}
+
+/* ── Motion (§2.4) ───────────────────────────────────────────────────────────────── */
+:root {
+  --duration-hover: 120ms;
+  --duration-popover: 160ms;
+  --duration-panel: 200ms;
+  --duration-route: 280ms;
+  --duration-flash: 600ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-hover: 0ms;
+    --duration-popover: 0ms;
+    --duration-panel: 0ms;
+    --duration-route: 0ms;
+    --duration-flash: 0ms;
+  }
+}

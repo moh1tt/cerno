@@ -36,3 +36,4 @@ Thumbs.db
 .idea/
 *.swp
 .cerno-dev-migrations.sqlite
+packages/ui/build/

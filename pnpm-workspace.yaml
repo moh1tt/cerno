@@ -3,3 +3,7 @@ packages:
   - packages/*
   - e2e
   - docs-site
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+  msw: false
