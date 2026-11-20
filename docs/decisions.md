@@ -32,5 +32,13 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P0-05 | As-reported facts keep every filing's copy (comparatives included); only ≈quarter and ≈year durations and instants are returned, YTD durations are dropped | PIT needs each filing's version; `PeriodType` has no YTD |
 | 2026-11-20 | P0-05 | Form 4 `shares` are signed (negative for dispositions); only the latest 8 Form 4 filings are parsed per call (cost 9) | Code alone doesn't say direction for M/F/G; keeps one call within SEC's 10 req/s |
 | 2026-11-20 | P0-05 | `ownership.institutions` (13F) deferred from `sec_edgar` | 13F is filed per manager; holders-of-an-issuer needs SEC's quarterly bulk data set → a background job, not a per-request call |
+| 2026-11-20 | P0-05 | P0-05b covers the dataset builder + `demo` plugin; ~300 sample news items and the demo graph subset move to P0-05c | Content-heavy and graph evidence must cite public sources; keeps the PR reviewable |
+| 2026-11-20 | P0-05 | Demo dataset uses DuckDB for Parquet IO and stdlib `random` for simulation (no Polars/NumPy) | DuckDB is already a core dep; keeps the runtime light. Polars can come with the first heavy data job |
+| 2026-11-20 | P0-05 | Synthetic paths are rescaled so the last close = sector P/E × real latest annual EPS (jittered); non-USD or loss-making filers get a random level | Keeps valuation screens plausible without using any vendor price data |
+| 2026-11-20 | P0-05 | Daily bars are stored by session index and shifted at runtime so the last bar is the previous weekday; no holiday calendar | Demo always looks current; holiday calendar arrives with MD-24 |
+| 2026-11-20 | P0-05 | Replay = 780 one-minute bars (two sessions, Brownian bridge back to the last close) looping on the wall clock 24/7; intraday bars are the last loop ending "now" | MD-25 "time-shifted to now"; no visible jump at the wrap |
+| 2026-11-20 | P0-05 | Demo earnings calendar = last real 10-Q/10-K filing date, then projected every 91 days (next weekday), flagged `estimated` | Stays current as the dataset ages |
+| 2026-11-20 | P0-05 | Demo plugin omits `fundamentals.statements` (needs `xbrl_map.yaml`, P1-03), dividends/splits, insiders, news, transcripts, social, macro | Routes fall back to capability gates; news/social samples come in P0-05c |
+| 2026-11-20 | P0-05 | `data/demo/` data files are CC0-1.0 | SEC data is US public domain and the rest is generated; AGPL is a poor fit for data |
 | 2026-11-20 | P0-05 | Alembic URL escapes `%` | Windows data-dir paths are URL-encoded (`%5C`) and broke Alembic's ConfigParser |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |

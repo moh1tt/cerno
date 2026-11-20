@@ -97,7 +97,9 @@ def search_tickers(rows: Iterable[TickerRow], query: str, limit: int) -> list[Se
 
 def parse_profile(symbol: str, sub: Mapping[str, Any]) -> Profile:
     business = (sub.get("addresses") or {}).get("business") or {}
-    foreign = bool(business.get("isForeignLocation"))
+    # The flag is often null; EDGAR's non-US location codes all contain a digit (e.g. P7).
+    code = str(business.get("stateOrCountry") or "")
+    foreign = bool(business.get("isForeignLocation")) or any(ch.isdigit() for ch in code)
     country = (
         (business.get("country") or business.get("stateOrCountryDescription")) if foreign else "US"
     )

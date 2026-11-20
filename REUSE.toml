@@ -13,6 +13,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "Cerno contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Demo dataset: SEC filings data (US public domain) and generated synthetic numbers.
+[[annotations]]
+path = ["data/demo/*.parquet", "data/demo/manifest.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "Cerno contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
 [[annotations]]
 path = ["data/graph/**"]
 precedence = "override"
