@@ -2,5 +2,42 @@
 """Cerno plugin SDK (Apache-2.0).
 
 Public contract for third-party provider plugins. Licensed separately from the
-application so plugins can use any license. Implemented in P0-04.
+application so plugins can use any license. See `provider.py` for an example.
 """
+
+from cerno.plugin_sdk import schemas
+from cerno.plugin_sdk.capabilities import SIGNATURES, Capability, CapabilitySignature
+from cerno.plugin_sdk.errors import AuthError, NotFoundError, ProviderError, RateLimitedError
+from cerno.plugin_sdk.provider import (
+    PROVIDER_ID_RE,
+    CapabilitySpec,
+    Clock,
+    Health,
+    Latency,
+    Provider,
+    ProviderContext,
+    RateLimit,
+    SystemClock,
+    Window,
+)
+
+__all__ = [
+    "PROVIDER_ID_RE",
+    "SIGNATURES",
+    "AuthError",
+    "Capability",
+    "CapabilitySignature",
+    "CapabilitySpec",
+    "Clock",
+    "Health",
+    "Latency",
+    "NotFoundError",
+    "Provider",
+    "ProviderContext",
+    "ProviderError",
+    "RateLimit",
+    "RateLimitedError",
+    "SystemClock",
+    "Window",
+    "schemas",
+]

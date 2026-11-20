@@ -1,0 +1,15 @@
+interactions:
+  - request:
+      body: null
+      headers: {}
+      method: GET
+      uri: https://api.fake-market.example/v1/bars/AAPL?from=2026-11-16&to=2026-11-17
+    response:
+      body:
+        {
+          string: '{"bars": [{"d": "2026-11-16", "o": 230.1, "h": 232.0, "l": 229.5, "c": 231.4, "v": 51234000}, {"d": "2026-11-17", "o": 231.4, "h": 233.9, "l": 230.8, "c": 233.2, "v": 48765000}]}',
+        }
+      headers:
+        Content-Type: [application/json]
+      status: { code: 200, message: OK }
+version: 1

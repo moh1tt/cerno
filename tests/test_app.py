@@ -82,3 +82,11 @@ def test_openapi_export(tmp_path: Path) -> None:
     schema = json.loads(out.read_text())
     assert "/api/v1/health" in schema["paths"]
     assert schema["info"]["version"] == "0.0.0"
+
+
+def test_capabilities_endpoint_reports_missing(client: TestClient) -> None:
+    body = client.get("/api/v1/capabilities").json()
+    routes = {r["capability"]: r["providers"] for r in body["data"]}
+    assert len(routes) == 26
+    assert routes["bars.daily"] == []  # no plugins installed yet (demo arrives in P0-05)
+    assert "bars.daily" in body["meta"]["missing_capabilities"]

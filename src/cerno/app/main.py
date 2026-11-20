@@ -9,10 +9,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from cerno import __version__
-from cerno.app import routes_health, spa, ws
+from cerno.app import routes_capabilities, routes_health, spa, ws
 from cerno.app.auth import PasswordMiddleware
 from cerno.core.paths import DataDir
 from cerno.core.settings import Settings, get_settings
+from cerno.providers import build_provider_layer
 from cerno.storage import open_storage
 
 
@@ -23,9 +24,12 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         storage = open_storage(DataDir(settings.data_dir))
         app.state.storage = storage
+        providers = build_provider_layer(storage)
+        app.state.providers = providers
         try:
             yield
         finally:
+            await providers.aclose()
             storage.close()
 
     app = FastAPI(
@@ -41,6 +45,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.state.hub = ws.Hub()
 
     app.include_router(routes_health.router)
+    app.include_router(routes_capabilities.router)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.

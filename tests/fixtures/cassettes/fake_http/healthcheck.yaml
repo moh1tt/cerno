@@ -1,0 +1,12 @@
+interactions:
+  - request:
+      body: null
+      headers: {}
+      method: GET
+      uri: https://api.fake-market.example/v1/status
+    response:
+      body: { string: '{"status": "ok", "plan": "free"}' }
+      headers:
+        Content-Type: [application/json]
+      status: { code: 200, message: OK }
+version: 1

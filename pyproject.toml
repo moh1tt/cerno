@@ -26,6 +26,7 @@ dependencies = [
   "sqlalchemy>=2.0.36",
   "alembic>=1.14",
   "duckdb>=1.1",
+  "tzdata>=2024.2 ; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
@@ -35,6 +36,11 @@ nlp = ["onnxruntime>=1.20", "tokenizers>=0.21", "sqlite-vec>=0.1.6"]
 llm = ["anthropic>=0.40", "openai>=1.55"]
 # Dev tools are also available as an extra for `pip install cerno-terminal[dev]` users.
 dev = ["pytest>=8.3", "pytest-cov>=6.0", "hypothesis>=6.120", "ruff>=0.8", "mypy>=1.13"]
+testing = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "vcrpy>=7.0",
+]
 
 [project.scripts]
 cerno = "cerno.cli.main:app"
@@ -44,7 +50,15 @@ Homepage = "https://github.com/moh1tt/cerno"
 Issues = "https://github.com/moh1tt/cerno/issues"
 
 [dependency-groups]
-dev = ["pytest>=8.3", "pytest-cov>=6.0", "hypothesis>=6.120", "ruff>=0.8", "mypy>=1.13"]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "vcrpy>=7.0",
+    "pytest-asyncio>=0.25",
+]
 
 [build-system]
 requires = ["hatchling>=1.26"]
@@ -74,6 +88,8 @@ mypy_path = "src"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 source = ["cerno"]
