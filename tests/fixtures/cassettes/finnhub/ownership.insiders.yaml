@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/stock/insider-transactions?symbol=AAPL
+  response:
+    body:
+      string: '{"symbol":"AAPL","data":[{"name":"SAMPLE PERSON A","share":120000,"change":-15000,"filingDate":"2026-11-12","transactionDate":"2026-11-10","transactionCode":"S","transactionPrice":228.5,"currency":"USD","isDerivative":false,"id":"s1","source":"4"},{"name":"SAMPLE
+        PERSON B","share":40000,"change":40000,"filingDate":"2026-11-05","transactionDate":"2026-11-03","transactionCode":"M","transactionPrice":0,"currency":"USD","isDerivative":false,"id":"s2","source":"4"}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

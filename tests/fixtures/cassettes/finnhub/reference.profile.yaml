@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/stock/profile2?symbol=AAPL
+  response:
+    body:
+      string: '{"country":"US","currency":"USD","exchange":"NASDAQ NMS - GLOBAL MARKET","finnhubIndustry":"Technology","ipo":"1980-12-12","logo":"","marketCapitalization":3400000,"name":"Apple
+        Inc","phone":"","shareOutstanding":14800,"ticker":"AAPL","weburl":"https://www.apple.com/"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

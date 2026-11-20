@@ -1,0 +1,44 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/quote?symbol=AAPL
+  response:
+    body:
+      string: '{"c":231.4,"d":2.5,"dp":1.0922,"h":232.6,"l":228.9,"o":229.8,"pc":228.9,"t":1795186800}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/quote?symbol=MSFT
+  response:
+    body:
+      string: '{"c":452.1,"d":4.5,"dp":1.0054,"h":453.3,"l":448.1,"o":449.0,"pc":447.6,"t":1795186800}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/quote?symbol=ZZZZ
+  response:
+    body:
+      string: '{"c":0,"d":null,"dp":null,"h":0,"l":0,"o":0,"pc":0,"t":0}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

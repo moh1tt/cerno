@@ -22,6 +22,7 @@ dependencies = [
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
   "httpx>=0.28",
+  "websockets>=14",
   "typer>=0.15",
   "sqlalchemy>=2.0.36",
   "alembic>=1.14",
@@ -48,6 +49,7 @@ cerno = "cerno.cli.main:app"
 [project.entry-points."cerno.providers"]
 demo = "cerno.providers.builtin.demo:DemoProvider"
 sec_edgar = "cerno.providers.builtin.sec_edgar:SecEdgarProvider"
+finnhub = "cerno.providers.builtin.finnhub:FinnhubProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

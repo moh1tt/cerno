@@ -1,0 +1,20 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-16&to=2026-11-20
+  response:
+    body:
+      string: '[{"category":"company","datetime":1795183200,"headline":"Sample headline: supplier expands
+        capacity","id":9001,"image":"","related":"AAPL","source":"Example Wire","summary":"Synthetic fixture
+        text.","url":"https://example.com/news/9001"},{"category":"company","datetime":1795096800,"headline":"Sample
+        headline: analyst day recap","id":9002,"image":"","related":"AAPL,MSFT","source":"Example Daily","summary":"","url":"https://example.com/news/9002"},{"category":"company","datetime":1794286800,"headline":"Older
+        than the window","id":9003,"image":"","related":"AAPL","source":"Example Daily","summary":"","url":"https://example.com/news/9003"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

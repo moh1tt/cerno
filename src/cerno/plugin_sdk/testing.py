@@ -15,14 +15,25 @@ HTTP is replayed from vcrpy cassettes; CI never touches the network. To (re)reco
 real credentials: `CERNO_RECORD=1 FOO_API_KEY=... pytest tests/test_foo.py`. Secrets in
 common headers and query parameters are scrubbed from cassettes automatically.
 Without a `cassette_dir`, any HTTP request fails the test (for offline plugins).
+
+Streaming capabilities that use `ctx.ws_connect` replay received frames from
+`<cassette_dir>/<capability>.ws.jsonl`, one JSON object per line: `{"recv": "<frame>"}`.
+Recording writes the same file; frames the plugin sends are not stored.
 """
 
 from __future__ import annotations
 
 import inspect
+import json
 import os
 from collections.abc import AsyncIterator, Mapping
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import (
+    AbstractAsyncContextManager,
+    AbstractContextManager,
+    asynccontextmanager,
+    nullcontext,
+)
+from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -34,12 +45,14 @@ from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.provider import (
     PROVIDER_ID_RE,
     CapabilitySpec,
+    Clock,
     Health,
     Provider,
     ProviderContext,
     RateLimit,
 )
 from cerno.plugin_sdk.schemas import Model
+from cerno.plugin_sdk.ws import WebSocket, WebSocketClosedError, default_ws_connect
 
 SECRET_HINTS = ("key", "secret", "token", "password")
 SCRUBBED_HEADERS = (
@@ -61,6 +74,48 @@ def _block_network(request: httpx.Request) -> httpx.Response:
     )
 
 
+class FixedClock:
+    """A `Clock` that always returns the same instant."""
+
+    def __init__(self, at: datetime) -> None:
+        self._at = at
+
+    def now(self) -> datetime:
+        return self._at
+
+
+class ReplaySocket:
+    """Plays back recorded frames; raises `WebSocketClosedError` once they run out."""
+
+    def __init__(self, frames: list[str]) -> None:
+        self._frames = list(frames)
+        self.sent: list[str] = []
+
+    async def send(self, message: str) -> None:
+        self.sent.append(message)
+
+    async def recv(self) -> str | bytes:
+        if not self._frames:
+            raise WebSocketClosedError("end of recorded frames")
+        return self._frames.pop(0)
+
+
+class _RecordingSocket:
+    def __init__(self, inner: WebSocket, path: Path) -> None:
+        self._inner = inner
+        self._path = path
+
+    async def send(self, message: str) -> None:
+        await self._inner.send(message)
+
+    async def recv(self) -> str | bytes:
+        frame = await self._inner.recv()
+        text = frame.decode() if isinstance(frame, bytes) else frame
+        with self._path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"recv": text}) + "\n")
+        return frame
+
+
 class ProviderContract:
     provider_cls: ClassVar[type[Provider]]
     config: ClassVar[BaseModel]
@@ -70,6 +125,8 @@ class ProviderContract:
     """Capabilities whose sample may legitimately return an empty list."""
     stream_items: ClassVar[int] = 3
     """How many items to read from each streaming sample."""
+    clock: ClassVar[Clock | None] = None
+    """Fixed clock for plugins whose requests depend on today's date (keeps cassettes valid)."""
 
     # --- helpers --------------------------------------------------------------------
 
@@ -94,8 +151,33 @@ class ProviderContract:
             return httpx.AsyncClient(transport=httpx.MockTransport(_block_network))
         return httpx.AsyncClient(timeout=30)
 
+    _ws_name: str = "stream"
+
+    def _ws_connect(self, url: str) -> AbstractAsyncContextManager[WebSocket]:
+        @asynccontextmanager
+        async def connect() -> AsyncIterator[WebSocket]:
+            if self.cassette_dir is None:
+                raise AssertionError(
+                    "WebSocket access in contract tests; set `cassette_dir` and record frames."
+                )
+            path = self.cassette_dir / f"{self._ws_name}.ws.jsonl"
+            if os.environ.get("CERNO_RECORD") and not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                async with default_ws_connect(url) as real:
+                    yield _RecordingSocket(real, path)
+                return
+            if not path.exists():
+                raise AssertionError(f"missing WebSocket fixture {path.name}")
+            lines = path.read_text(encoding="utf-8").splitlines()
+            yield ReplaySocket([json.loads(line)["recv"] for line in lines if line.strip()])
+
+        return connect()
+
     def _provider(self, http: httpx.AsyncClient) -> Provider:
-        return self.provider_cls(self.config, ProviderContext(http=http, user_agent="cerno-tests"))
+        ctx = ProviderContext(http=http, user_agent="cerno-tests", ws_connect=self._ws_connect)
+        if self.clock is not None:
+            ctx.clock = self.clock
+        return self.provider_cls(self.config, ctx)
 
     # --- static contract ------------------------------------------------------------
 
@@ -168,6 +250,7 @@ class ProviderContract:
             provider = self._provider(http)
             try:
                 for capability, request in self.samples.items():
+                    self._ws_name = capability.value
                     with self._cassette(capability.value):
                         result = await self._run(provider, capability, request)
                     response_type: Any = capability.signature.response
@@ -185,9 +268,12 @@ class ProviderContract:
         if not capability.signature.streaming:
             return await method(request)
         items: list[Any] = []
-        stream: AsyncIterator[Any] = method(request)
-        async for item in stream:
-            items.append(item)
-            if len(items) >= self.stream_items:
-                break
+        stream = method(request)
+        try:
+            async for item in stream:
+                items.append(item)
+                if len(items) >= self.stream_items:
+                    break
+        finally:
+            await stream.aclose()  # release sockets the stream opened
         return items

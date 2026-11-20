@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/quote?symbol=AAPL
+  response:
+    body:
+      string: '{"c":231.4,"d":2.5,"dp":1.0922,"h":232.6,"l":228.9,"o":229.8,"pc":228.9,"t":1795186800}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

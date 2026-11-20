@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://finnhub.io/api/v1/calendar/earnings?from=2026-11-16&to=2026-11-27
+  response:
+    body:
+      string: '{"earningsCalendar":[{"date":"2026-11-18","epsActual":1.12,"epsEstimate":1.05,"hour":"amc","quarter":3,"revenueActual":null,"revenueEstimate":null,"symbol":"SMPL","year":2026},{"date":"2026-11-24","epsActual":null,"epsEstimate":0.42,"hour":"bmo","quarter":3,"revenueActual":null,"revenueEstimate":null,"symbol":"EXMP","year":2026},{"date":"2026-11-25","epsActual":null,"epsEstimate":null,"hour":"","quarter":3,"revenueActual":null,"revenueEstimate":null,"symbol":"DEMO","year":2026}]}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
