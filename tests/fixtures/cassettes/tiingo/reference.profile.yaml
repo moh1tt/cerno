@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.tiingo.com/tiingo/daily/AAPL
+  response:
+    body:
+      string: '{"ticker":"AAPL","name":"Apple Inc","exchangeCode":"NASDAQ","startDate":"1980-12-12","endDate":"2026-11-19","description":"Synthetic
+        fixture description."}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

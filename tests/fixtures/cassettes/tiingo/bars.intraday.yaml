@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.tiingo.com/iex/AAPL/prices?startDate=2026-11-20&endDate=2026-11-20&resampleFreq=5min&columns=open%2Chigh%2Clow%2Cclose%2Cvolume
+  response:
+    body:
+      string: '[{"date":"2026-11-20T14:30:00.000Z","open":229.0,"high":229.8,"low":228.7,"close":229.5,"volume":120000},{"date":"2026-11-20T14:35:00.000Z","open":229.5,"high":230.1,"low":229.2,"close":229.9,"volume":98000}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

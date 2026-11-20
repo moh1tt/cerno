@@ -52,6 +52,7 @@ sec_edgar = "cerno.providers.builtin.sec_edgar:SecEdgarProvider"
 finnhub = "cerno.providers.builtin.finnhub:FinnhubProvider"
 alpaca = "cerno.providers.builtin.alpaca:AlpacaProvider"
 fmp = "cerno.providers.builtin.fmp:FmpProvider"
+tiingo = "cerno.providers.builtin.tiingo:TiingoProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

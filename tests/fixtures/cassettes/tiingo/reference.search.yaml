@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.tiingo.com/tiingo/utilities/search?query=apple&limit=50
+  response:
+    body:
+      string: '[{"ticker":"AAPL","name":"Apple Inc","assetType":"Stock","isActive":true,"permaTicker":"US000000000038","openFIGI":"BBG000B9XRY4","countryCode":"US"},{"ticker":"APLE","name":"Apple
+        Hospitality REIT Inc","assetType":"Stock","isActive":true,"permaTicker":"US000000012345","openFIGI":null,"countryCode":"US"},{"ticker":"APC","name":"Apple
+        Inc (Frankfurt)","assetType":"Stock","isActive":true,"permaTicker":"DE000000000001","openFIGI":null,"countryCode":"DE"}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

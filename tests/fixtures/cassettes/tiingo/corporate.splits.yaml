@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.tiingo.com/tiingo/daily/AAPL/prices?startDate=1990-01-01&endDate=2026-11-20
+  response:
+    body:
+      string: '[{"date":"2020-08-27T00:00:00.000Z","close":500.0,"high":501.0,"low":498.5,"open":499.5,"volume":50000000,"adjClose":125.0,"adjHigh":125.25,"adjLow":124.625,"adjOpen":124.875,"adjVolume":50000000,"divCash":0.0,"splitFactor":1.0},{"date":"2020-08-28T00:00:00.000Z","close":499.2,"high":500.2,"low":497.7,"open":498.7,"volume":50000000,"adjClose":124.8,"adjHigh":125.05,"adjLow":124.425,"adjOpen":124.675,"adjVolume":50000000,"divCash":0.0,"splitFactor":1.0},{"date":"2020-08-31T00:00:00.000Z","close":129.0,"high":130.0,"low":127.5,"open":128.5,"volume":50000000,"adjClose":129.0,"adjHigh":130.0,"adjLow":127.5,"adjOpen":128.5,"adjVolume":50000000,"divCash":0.0,"splitFactor":4.0},{"date":"2026-08-11T00:00:00.000Z","close":220.0,"high":221.0,"low":218.5,"open":219.5,"volume":50000000,"adjClose":220.0,"adjHigh":221.0,"adjLow":218.5,"adjOpen":219.5,"adjVolume":50000000,"divCash":0.27,"splitFactor":1.0},{"date":"2026-08-12T00:00:00.000Z","close":221.0,"high":222.0,"low":219.5,"open":220.5,"volume":50000000,"adjClose":221.0,"adjHigh":222.0,"adjLow":219.5,"adjOpen":220.5,"adjVolume":50000000,"divCash":0.0,"splitFactor":1.0}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

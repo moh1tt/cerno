@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.tiingo.com/tiingo/news?limit=5&tickers=aapl
+  response:
+    body:
+      string: '[{"id":90000001,"title":"Sample headline: services growth","url":"https://example.com/tiingo/1","description":"Synthetic
+        fixture text.","publishedDate":"2026-11-20T14:12:00Z","crawlDate":"2026-11-20T14:13:02.5Z","source":"example.com","tickers":["aapl","msft"],"tags":["Technology"]}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
