@@ -30,3 +30,18 @@ def test_doctor_fails_on_unsafe_config(monkeypatch) -> None:  # type: ignore[no-
 def test_up_refuses_lan_without_password() -> None:
     result = runner.invoke(app, ["up", "--host", "0.0.0.0", "--no-open"])
     assert result.exit_code == 2
+
+
+def test_output_never_crashes_on_unencodable_characters(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import io
+    import sys
+
+    from cerno.cli.main import _tolerant_output
+
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="cp1252")  # Windows, output redirected
+    monkeypatch.setattr(sys, "stdout", stream)
+    _tolerant_output()
+    print("Cerno → http://localhost:3000 · ✓", file=stream)
+    stream.flush()
+    assert raw.getvalue().startswith(b"Cerno ? http://localhost:3000")

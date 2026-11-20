@@ -54,9 +54,19 @@ def _open_when_ready(url: str, health_url: str, timeout: float = 30.0) -> None:
             time.sleep(0.3)
 
 
+def _tolerant_output() -> None:
+    """Never crash on a character the console/log encoding can't show (e.g. cp1252 on
+    Windows when output is redirected): print a replacement character instead."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="replace")
+
+
 @app.callback()
 def main() -> None:
     """Cerno command-line interface."""
+    _tolerant_output()
 
 
 @app.command()

@@ -50,7 +50,7 @@ jobs:
       - name: Runs as non-root and owns the bind-mounted data dir
         run: |
           test "$(stat -c %u data/local)" = 10001
-          test -f data/local/cerno.sqlite
+          sudo test -f data/local/cerno.sqlite # dir is 0700, owned by the app user
           uids=$(docker top "$(docker compose ps -q cerno)" -eo uid | tail -n +2)
           echo "process uids: $uids"
           test -n "$uids" && ! echo "$uids" | grep -qx 0
