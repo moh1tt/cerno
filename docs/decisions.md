@@ -45,4 +45,10 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P0-05 | `cerno.graph.dataset` implements the dataset schema + M5 §7 CI rules now (ids resolve, sec.gov evidence, stable hashed edge ids, method/confidence bounds) | Needed to validate the demo subset; P2-08 builds on it |
 | 2026-11-20 | P0-05 | SEC document size cap raised 20 → 64 MB | Large inline-XBRL 10-Ks (banks) exceed 30 MB |
 | 2026-11-20 | P0-05 | Alembic URL escapes `%` | Windows data-dir paths are URL-encoded (`%5C`) and broke Alembic's ConfigParser |
+| 2026-11-20 | P0-06 | Compose mounts `./data/local` (not `./data`) at `/data` | `./data` holds the repo's demo and graph datasets; `data/local/` is already gitignored |
+| 2026-11-20 | P0-06 | Image sets `CERNO_CONTAINER=true`, which lets the app listen on `0.0.0.0` without a password; compose publishes on `127.0.0.1` (`CERNO_PUBLISH` to change) and docs use `-p 127.0.0.1:3000:3000` | A container must listen on all interfaces for port publishing; exposure is decided by the published address, so the loopback default is kept there |
+| 2026-11-20 | P0-06 | Container starts as root only to `chown` the bind-mounted data dir, then drops to uid 10001 via `setpriv` | Docker creates a missing bind-mount source as root; same pattern as official database images |
+| 2026-11-20 | P0-06 | Compose sets `OLLAMA_BASE_URL=http://ollama:11434` by default (overridable) | Compose can't vary one service's env by profile; health `mode` ignores Ollama, and an unreachable Ollama only disables the Copilot |
+| 2026-11-20 | P0-06 | The wheel bundles the SPA only when `src/cerno/web_dist/` exists (hatch `artifacts`); Docker and the install matrix copy `web/dist` there | A plain `uv sync` in a checkout must still work without a web build |
+| 2026-11-20 | P0-06 | Install matrix: Docker (compose up, non-root, size ≤ 600 MB, Playwright smoke) on ubuntu only; `uvx` wheel install on ubuntu, macOS arm64 and Windows | GitHub's macOS and Windows runners can't run Linux containers |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |

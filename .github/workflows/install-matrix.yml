@@ -1,0 +1,122 @@
+name: Install matrix
+
+# Every supported way to install Cerno must come up and serve the UI on demo data.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - docker/**
+      - cerno
+      - cerno.ps1
+      - pyproject.toml
+      - uv.lock
+      - pnpm-lock.yaml
+      - src/cerno/app/**
+      - src/cerno/cli/**
+      - src/cerno/core/**
+      - scripts/smoke_check.py
+      - .github/workflows/install-matrix.yml
+  push:
+    branches: [master]
+  schedule:
+    - cron: "17 5 * * 1" # weekly: catches base-image and dependency drift
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docker:
+    name: Docker · compose up (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compose files are valid (default and llm profile)
+        run: |
+          docker compose config --quiet
+          docker compose --profile llm config --quiet
+          docker manifest inspect "$(docker compose --profile llm config --images | grep '^ollama/')" > /dev/null
+      - name: docker compose up
+        run: docker compose up --detach --build --wait --wait-timeout 180
+      - name: Smoke check
+        run: python3 scripts/smoke_check.py http://127.0.0.1:3000
+      - name: Runs as non-root and owns the bind-mounted data dir
+        run: |
+          test "$(stat -c %u data/local)" = 10001
+          sudo test -f data/local/cerno.sqlite # dir is 0700, owned by the app user
+          uids=$(docker top "$(docker compose ps -q cerno)" -eo pid,uid | awk 'NR>1 {print $2}')
+          echo "process uids: $uids"
+          test -n "$uids" && ! echo "$uids" | grep -qx 0
+      - name: Image size within budget (600 MB)
+        run: |
+          size=$(docker image inspect ghcr.io/moh1tt/cerno:latest --format '{{.Size}}')
+          echo "image size: $((size / 1024 / 1024)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$size" -le $((600 * 1024 * 1024))
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: E2E smoke against the container
+        run: |
+          pnpm install --frozen-lockfile --filter "@cerno/e2e..."
+          pnpm -C e2e exec playwright install --with-deps chromium
+          pnpm e2e
+        env:
+          CERNO_E2E_BASE_URL: http://127.0.0.1:3000
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down
+        if: always()
+
+  python:
+    name: uvx · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest] # macos-latest is arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the wheel with the web UI inside
+        run: |
+          pnpm install --frozen-lockfile --filter "@cerno/web..."
+          pnpm build
+          cp -r web/dist src/cerno/web_dist
+          uv build --wheel
+      - name: uvx cerno up → smoke check
+        run: |
+          export CERNO_DATA_DIR="$RUNNER_TEMP/cerno-data"
+          uvx --python 3.12 --from dist/cerno_terminal-*.whl cerno up --no-open \
+            > "$RUNNER_TEMP/cerno.log" 2>&1 &
+          uv run --no-project --python 3.12 python scripts/smoke_check.py --timeout 240
+          test -f "$CERNO_DATA_DIR/cerno.sqlite"
+      - name: Launcher
+        if: runner.os != 'Windows'
+        run: ./cerno version && ./cerno doctor
+      - name: Launcher (Windows PowerShell 5.1 and 7)
+        if: runner.os == 'Windows'
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File cerno.ps1 version
+          pwsh -NoProfile -File cerno.ps1 doctor
+      - name: Server log
+        if: failure()
+        run: cat "$RUNNER_TEMP/cerno.log" || true

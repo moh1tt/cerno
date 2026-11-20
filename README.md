@@ -13,15 +13,18 @@ Live data, fundamentals, sentiment, and a supply-chain graph. Self-hosted. Bring
 
 </div>
 
-> **Status: early development (Phase 0).** The quick start below describes the target experience and does not work yet. Follow progress in [`docs/06-roadmap.md`](docs/06-roadmap.md).
+> **Status: early development (Phase 0).** Cerno installs and runs on demo data, but the UI is still a placeholder. Follow progress in [`docs/06-roadmap.md`](docs/06-roadmap.md).
 
 ## Quick start
 
 ```bash
 git clone https://github.com/moh1tt/cerno && cd cerno
-docker compose up        # opens http://localhost:3000 — demo data, no keys needed
-# or: uvx --from cerno-terminal cerno up
+docker compose up        # → http://localhost:3000 — demo data, no keys needed
+# no Docker? with uv + Node 22:  ./cerno up   (Windows: .\cerno.ps1 up)
 ```
+
+Your data lives in `./data/local` (Docker) or `~/.cerno`; back up by copying that folder.
+`docker compose --profile llm up` adds a local Ollama for the Copilot.
 
 ## Features
 

@@ -23,6 +23,22 @@ def test_non_loopback_host_requires_password(tmp_path: Path, host: str) -> None:
     assert make_settings(tmp_path, cerno_host=host, cerno_password="s3cret").password == "s3cret"
 
 
+def test_container_may_listen_on_all_interfaces(tmp_path: Path) -> None:
+    # In Docker the published port decides exposure (compose publishes on 127.0.0.1).
+    s = make_settings(tmp_path, cerno_host="0.0.0.0", cerno_container=True)
+    assert s.password is None
+
+
+def test_data_dir_tolerates_chmod_refusal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cerno.core.paths import DataDir
+
+    def refuse(self: Path, mode: int) -> None:
+        raise PermissionError("bind mount")
+
+    monkeypatch.setattr(Path, "chmod", refuse)
+    assert (DataDir(tmp_path / "d").ensure().root / "logs").is_dir()
+
+
 def test_empty_password_counts_as_unset(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="CERNO_PASSWORD"):
         make_settings(tmp_path, cerno_host="0.0.0.0", cerno_password="")

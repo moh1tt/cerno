@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Cerno launcher for a source checkout (macOS / Linux). Windows: .\cerno.ps1
+#   ./cerno up        build the web UI if needed, then start on http://localhost:3000
+#   ./cerno dev       hot reload: Vite :5173 + API :8000
+#   ./cerno doctor    check the environment
+#   ./cerno <cmd>     any other `cerno` command
+# No Python toolchain? `docker compose up` needs only Docker.
+set -eu
+cd "$(dirname "$0")"
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+command -v uv >/dev/null 2>&1 || die "uv is required: https://docs.astral.sh/uv/getting-started/installation/
+(or run with Docker: docker compose up)"
+
+ensure_web_deps() {
+  if ! command -v pnpm >/dev/null 2>&1 && command -v corepack >/dev/null 2>&1; then
+    corepack enable 2>/dev/null || true
+  fi
+  command -v pnpm >/dev/null 2>&1 || die "pnpm is required for the web UI: install Node 22+, then run: corepack enable"
+  [ -d node_modules ] || pnpm install --frozen-lockfile
+}
+
+cmd="${1:-up}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  up)
+    if [ ! -f web/dist/index.html ]; then
+      echo "Building the web UI (first run only)..."
+      ensure_web_deps
+      pnpm build
+    fi
+    exec uv run cerno up "$@"
+    ;;
+  dev)
+    ensure_web_deps
+    exec uv run cerno dev "$@"
+    ;;
+  *)
+    exec uv run cerno "$cmd" "$@"
+    ;;
+esac

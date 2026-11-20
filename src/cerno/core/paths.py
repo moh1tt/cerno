@@ -6,6 +6,7 @@ Everything Cerno stores lives here, so backup = copy one folder.
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,7 +33,9 @@ class DataDir:
     def ensure(self) -> DataDir:
         """Create the directory tree (owner-only permissions on the root)."""
         self.root.mkdir(parents=True, exist_ok=True)
-        self.root.chmod(0o700)
+        # Some bind mounts (Docker Desktop, network shares) refuse chmod.
+        with contextlib.suppress(OSError):
+            self.root.chmod(0o700)
         for name in SUBDIRS:
             (self.root / name).mkdir(exist_ok=True)
         return self
