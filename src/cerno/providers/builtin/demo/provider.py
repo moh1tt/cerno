@@ -39,6 +39,8 @@ from cerno.plugin_sdk.schemas import (
     FundamentalFact,
     FundamentalsRequest,
     IntradayBarsRequest,
+    NewsItem,
+    NewsRequest,
     Profile,
     Quote,
     QuotesRequest,
@@ -50,6 +52,7 @@ from cerno.plugin_sdk.schemas import (
     UniverseRequest,
 )
 from cerno.providers.builtin.demo import replay
+from cerno.providers.builtin.demo.news import DemoNews, load_news
 from cerno.providers.builtin.demo.store import Row, default_data_dir, group_by_symbol, read_table
 from cerno.providers.builtin.demo.synth import Ohlcv
 from cerno.providers.builtin.sec_edgar import parse as sec_parse
@@ -121,6 +124,10 @@ class DemoData:
     def surprises(self) -> dict[str, list[Row]]:
         return self._table("surprises")
 
+    @cached_property
+    def news(self) -> list[DemoNews]:
+        return sorted(load_news(self.root / "news"), key=lambda n: n.hours_ago)
+
 
 class DemoProvider(Provider):
     id = "demo"
@@ -144,6 +151,7 @@ class DemoProvider(Provider):
         Capability.ESTIMATES_SURPRISES: _spec(notes="SEC actuals vs synthetic estimates"),
         Capability.CALENDAR_EARNINGS: _spec(notes="Projected from SEC filing cadence"),
         Capability.FILINGS_LIST: _spec(notes="SEC filings (public domain)"),
+        Capability.NEWS_HEADLINES: _spec(Latency.DELAYED, "Handwritten sample news"),
     }
 
     def __init__(self, config: BaseModel, ctx: ProviderContext) -> None:
@@ -285,6 +293,23 @@ class DemoProvider(Provider):
             EarningsSurprise.model_validate({k: v for k, v in r.items() if k != "symbol"})
             for r in rows
         ]
+
+    async def news_headlines(self, req: NewsRequest) -> list[NewsItem]:
+        """Newest first. With symbols: items mentioning any of them; without: everything."""
+        now = self._now()
+        focus = [sec_parse.normalize_symbol(s) for s in req.symbols]
+        wanted = set(focus)
+        out: list[NewsItem] = []
+        for news in self.data.news:
+            if wanted and not wanted & news.entities.keys():
+                continue
+            item = news.item(now, focus)
+            if req.since is not None and item.published_at < req.since:
+                break  # sorted newest first
+            out.append(item)
+            if len(out) >= req.limit:
+                break
+        return out
 
     async def calendar_earnings(self, req: DateRangeRequest) -> list[EarningsEvent]:
         """Last real report (10-Q/10-K filing) plus projected ones every ~91 days."""

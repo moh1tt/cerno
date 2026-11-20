@@ -14,6 +14,8 @@ Bundled data that keeps every screen populated with zero keys. Built determinist
 | `estimates.parquet`  | Consensus EPS/revenue for the next 4 quarters and 2 years         | **Simulated**                                            |
 | `surprises.parquet`  | Last 8 quarters: SEC actuals vs simulated estimates               | SEC + **simulated**                                      |
 | `manifest.json`      | Version, seed, anchor date                                        | —                                                        |
+| `news/*.jsonl`       | ~300 sample headlines with entity-level sentiment and event type  | **Handwritten, fictional** ([rules](news/README.md))     |
+| `graph/*.jsonl`      | 37 supplier/customer/competitor/partner edges with quotes         | SEC 10-K/20-F quotes ([details](graph/README.md))        |
 
 ## How prices are simulated
 
@@ -35,5 +37,5 @@ CERNO_SEC_USER_AGENT="Your Name you@example.com" \
   uv run python scripts/build_demo.py --fetch-sec  # also refresh SEC tables (network)
 ```
 
-Licence: CC0-1.0 (SEC data is US public domain; the synthetic data is generated).
-News samples and the graph subset arrive in P0-05c.
+Licence: CC0-1.0 (SEC data is US public domain; the synthetic data is generated), except
+`graph/`, which is CC BY 4.0 like the full relationship dataset.

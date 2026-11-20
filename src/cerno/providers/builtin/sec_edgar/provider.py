@@ -56,7 +56,7 @@ HEALTH_CIK = 320193  # Apple: a small, always-present concept document
 MAX_CONCEPT_CALLS = 5
 """Up to this many concepts are fetched one by one; more → the full company-facts file."""
 INSIDER_FILINGS = 8
-MAX_DOCUMENT_BYTES = 20_000_000
+MAX_DOCUMENT_BYTES = 64_000_000  # large inline-XBRL 10-Ks (e.g. banks) exceed 30 MB
 REFERENCE_TTL = timedelta(hours=12)
 SUBMISSIONS_TTL = timedelta(minutes=10)
 
@@ -249,7 +249,7 @@ class SecEdgarProvider(Provider):
             raise NotFoundError("not an SEC EDGAR URL")
         r = await self._get(req.url)
         if len(r.content) > MAX_DOCUMENT_BYTES:
-            raise ProviderError("document is larger than 20 MB")
+            raise ProviderError("document is larger than 64 MB")
         content_type = r.headers.get("content-type", "text/plain").split(";")[0].strip()
         text = parse.html_to_text(r.text) if "html" in content_type else r.text
         return FilingDocument(url=req.url, content_type=content_type, text=text)

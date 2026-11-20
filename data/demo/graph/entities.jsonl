@@ -1,0 +1,55 @@
+{"id": "cik:0000002488", "name": "ADVANCED MICRO DEVICES INC", "kind": "issuer", "ticker": "AMD", "country": "US"}
+{"id": "cik:0000006951", "name": "APPLIED MATERIALS INC /DE", "kind": "issuer", "ticker": "AMAT", "country": "US"}
+{"id": "cik:0000012927", "name": "BOEING CO", "kind": "issuer", "ticker": "BA", "country": "US"}
+{"id": "cik:0000018230", "name": "CATERPILLAR INC", "kind": "issuer", "ticker": "CAT", "country": "US"}
+{"id": "cik:0000019617", "name": "JPMORGAN CHASE & CO", "kind": "issuer", "ticker": "JPM", "country": "US"}
+{"id": "cik:0000021344", "name": "COCA COLA CO", "kind": "issuer", "ticker": "KO", "country": "US"}
+{"id": "cik:0000040545", "name": "GENERAL ELECTRIC CO", "kind": "issuer", "ticker": "GE", "country": "US"}
+{"id": "cik:0000050863", "name": "Intel Corporation", "kind": "issuer", "ticker": "INTC", "country": "US"}
+{"id": "cik:0000059478", "name": "ELI LILLY & Co", "kind": "issuer", "ticker": "LLY", "country": "US"}
+{"id": "cik:0000063908", "name": "MCDONALDS CORP", "kind": "issuer", "ticker": "MCD", "country": "US"}
+{"id": "cik:0000070858", "name": "BANK OF AMERICA CORP /DE/", "kind": "issuer", "ticker": "BAC", "country": "US"}
+{"id": "cik:0000078003", "name": "PFIZER INC", "kind": "issuer", "ticker": "PFE", "country": "US"}
+{"id": "cik:0000080424", "name": "PROCTER & GAMBLE Co", "kind": "issuer", "ticker": "PG", "country": "US"}
+{"id": "cik:0000087347", "name": "SLB LIMITED/NV", "kind": "issuer", "ticker": "SLB", "country": "US"}
+{"id": "cik:0000092122", "name": "SOUTHERN CO", "kind": "issuer", "ticker": "SO", "country": "US"}
+{"id": "cik:0000093410", "name": "CHEVRON CORP", "kind": "issuer", "ticker": "CVX", "country": "US"}
+{"id": "cik:0000104169", "name": "Walmart Inc.", "kind": "issuer", "ticker": "WMT", "country": "US"}
+{"id": "cik:0000200406", "name": "JOHNSON & JOHNSON", "kind": "issuer", "ticker": "JNJ", "country": "US"}
+{"id": "cik:0000310158", "name": "Merck & Co., Inc.", "kind": "issuer", "ticker": "MRK", "country": "US"}
+{"id": "cik:0000320187", "name": "NIKE, Inc.", "kind": "issuer", "ticker": "NKE", "country": "US"}
+{"id": "cik:0000320193", "name": "Apple Inc.", "kind": "issuer", "ticker": "AAPL", "country": "US"}
+{"id": "cik:0000354950", "name": "HOME DEPOT, INC.", "kind": "issuer", "ticker": "HD", "country": "US"}
+{"id": "cik:0000723125", "name": "MICRON TECHNOLOGY INC", "kind": "issuer", "ticker": "MU", "country": "US"}
+{"id": "cik:0000731766", "name": "UNITEDHEALTH GROUP INC", "kind": "issuer", "ticker": "UNH", "country": "US"}
+{"id": "cik:0000753308", "name": "NEXTERA ENERGY INC", "kind": "issuer", "ticker": "NEE", "country": "US"}
+{"id": "cik:0000773840", "name": "HONEYWELL INTERNATIONAL INC", "kind": "issuer", "ticker": "HON", "country": "US"}
+{"id": "cik:0000789019", "name": "MICROSOFT CORP", "kind": "issuer", "ticker": "MSFT", "country": "US"}
+{"id": "cik:0000831259", "name": "FREEPORT-MCMORAN INC", "kind": "issuer", "ticker": "FCX", "country": "US"}
+{"id": "cik:0000886982", "name": "GOLDMAN SACHS GROUP INC", "kind": "issuer", "ticker": "GS", "country": "US"}
+{"id": "cik:0000909832", "name": "COSTCO WHOLESALE CORP /NEW", "kind": "issuer", "ticker": "COST", "country": "US"}
+{"id": "cik:0000937966", "name": "ASML HOLDING NV", "kind": "issuer", "ticker": "ASML", "country": "Netherlands"}
+{"id": "cik:0001018724", "name": "AMAZON COM INC", "kind": "issuer", "ticker": "AMZN", "country": "US"}
+{"id": "cik:0001045609", "name": "Prologis, Inc.", "kind": "issuer", "ticker": "PLD", "country": "US"}
+{"id": "cik:0001045810", "name": "NVIDIA CORP", "kind": "issuer", "ticker": "NVDA", "country": "US"}
+{"id": "cik:0001046179", "name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD", "kind": "issuer", "ticker": "TSM", "country": "Taiwan"}
+{"id": "cik:0001053507", "name": "AMERICAN TOWER CORP /MA/", "kind": "issuer", "ticker": "AMT", "country": "US"}
+{"id": "cik:0001065280", "name": "NETFLIX INC", "kind": "issuer", "ticker": "NFLX", "country": "US"}
+{"id": "cik:0001090727", "name": "UNITED PARCEL SERVICE INC", "kind": "issuer", "ticker": "UPS", "country": "US"}
+{"id": "cik:0001101239", "name": "EQUINIX INC", "kind": "issuer", "ticker": "EQIX", "country": "US"}
+{"id": "cik:0001141391", "name": "Mastercard Inc", "kind": "issuer", "ticker": "MA", "country": "US"}
+{"id": "cik:0001163165", "name": "CONOCOPHILLIPS", "kind": "issuer", "ticker": "COP", "country": "US"}
+{"id": "cik:0001164727", "name": "NEWMONT Corp /DE/", "kind": "issuer", "ticker": "NEM", "country": "US"}
+{"id": "cik:0001318605", "name": "Tesla, Inc.", "kind": "issuer", "ticker": "TSLA", "country": "US"}
+{"id": "cik:0001326160", "name": "Duke Energy CORP", "kind": "issuer", "ticker": "DUK", "country": "US"}
+{"id": "cik:0001326801", "name": "Meta Platforms, Inc.", "kind": "issuer", "ticker": "META", "country": "US"}
+{"id": "cik:0001403161", "name": "VISA INC.", "kind": "issuer", "ticker": "V", "country": "US"}
+{"id": "cik:0001652044", "name": "Alphabet Inc.", "kind": "issuer", "ticker": "GOOGL", "country": "US"}
+{"id": "cik:0001707925", "name": "LINDE PLC", "kind": "issuer", "ticker": "LIN", "country": "United Kingdom"}
+{"id": "cik:0001730168", "name": "Broadcom Inc.", "kind": "issuer", "ticker": "AVGO", "country": "US"}
+{"id": "cik:0001744489", "name": "Walt Disney Co", "kind": "issuer", "ticker": "DIS", "country": "US"}
+{"id": "cik:0002115436", "name": "ExxonMobil Holdings Corp", "kind": "issuer", "ticker": "XOM", "country": "US"}
+{"id": "org:hon-hai", "name": "Hon Hai Precision Industry Co., Ltd. (Foxconn)", "kind": "private", "ticker": null, "country": "Taiwan"}
+{"id": "org:openai", "name": "OpenAI", "kind": "private", "ticker": null, "country": "US"}
+{"id": "org:samsung-electronics", "name": "Samsung Electronics Co., Ltd.", "kind": "private", "ticker": null, "country": "South Korea"}
+{"id": "org:sk-hynix", "name": "SK hynix Inc.", "kind": "private", "ticker": null, "country": "South Korea"}
