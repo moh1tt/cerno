@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v2/stocks/snapshots?symbols=AAPL%2CMSFT%2CZZZZ&feed=iex
+  response:
+    body:
+      string: '{"AAPL":{"latestTrade":{"t":"2026-11-20T14:59:58.123456789Z","x":"V","p":231.4,"s":100,"c":["@"],"i":1,"z":"C"},"latestQuote":{"t":"2026-11-20T14:59:59.5Z","ax":"V","ap":231.42000000000002,"as":2,"bx":"V","bp":231.38,"bs":3,"c":["R"],"z":"C"},"minuteBar":{"t":"2026-11-20T14:59:00Z","o":231.4,"h":231.4,"l":231.4,"c":231.4,"v":900,"n":9,"vw":231.4},"dailyBar":{"t":"2026-11-20T05:00:00Z","o":229.4,"h":232.4,"l":228.5,"c":231.4,"v":812000,"n":9000,"vw":231.4},"prevDailyBar":{"t":"2026-11-19T05:00:00Z","o":227.9,"h":229.9,"l":226.9,"c":228.9,"v":950000,"n":9900,"vw":228.9}},"MSFT":{"latestTrade":{"t":"2026-11-20T14:59:58.123456789Z","x":"V","p":452.1,"s":100,"c":["@"],"i":1,"z":"C"},"latestQuote":{"t":"2026-11-20T14:59:59.5Z","ax":"V","ap":452.12,"as":2,"bx":"V","bp":452.08000000000004,"bs":3,"c":["R"],"z":"C"},"minuteBar":{"t":"2026-11-20T14:59:00Z","o":452.1,"h":452.1,"l":452.1,"c":452.1,"v":900,"n":9,"vw":452.1},"dailyBar":{"t":"2026-11-20T05:00:00Z","o":448.1,"h":453.1,"l":447.20000000000005,"c":452.1,"v":812000,"n":9000,"vw":452.1},"prevDailyBar":{"t":"2026-11-19T05:00:00Z","o":446.6,"h":448.6,"l":445.6,"c":447.6,"v":950000,"n":9900,"vw":447.6}}}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

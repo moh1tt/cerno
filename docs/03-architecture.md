@@ -117,7 +117,7 @@ cerno/
 | **SEC EDGAR** | No (User-Agent email) | — | — | — | ✅ XBRL as-reported | — | 8-K feed | — | Filings, Form 4, 13F, 10-K text | 10 req/s; public domain |
 | **FRED** | Free key | — | Macro series | — | — | — | — | — | Rates, inflation, spreads | Generous |
 | **Finnhub** | Free key | ✅ WS trades (≤ 50 symbols) | paid | paid | 🟡 basic | 🟡 surprises only | ✅ company news | paid | Earnings calendar, peers, insider | ~60 calls/min |
-| **Alpaca Market Data** | Free account | ✅ IEX WS (limited symbols) | ✅ | ✅ (IEX) | — | — | ✅ (Benzinga feed) | — | Reference | IEX venue only on free |
+| **Alpaca Market Data** | Free account | ✅ IEX WS (limited symbols) | ✅ | ✅ (IEX) | — | — | ✅ (Benzinga feed) | — | Reference, splits & dividends | IEX venue only on free; SIP history > 15 min old |
 | **Financial Modeling Prep** | Free key | 🟡 | ✅ | 🟡 | ✅ standardized | 🟡 | ✅ | paid | Profiles, ratios, ETF holdings | ~250 calls/day free |
 | **Tiingo** | Free key | 🟡 IEX | ✅ 30+ yrs | 🟡 | 🟡 | — | ✅ | — | — | Limited unique symbols/month |
 | **Polygon.io / Massive** | Free key | — (paid) | ✅ (2 yrs free) | paid | 🟡 | — | ✅ | — | Splits, dividends, reference | ~5 calls/min free; paid plans unlock real-time |

@@ -1,0 +1,30 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v2/stocks/AAPL/bars?timeframe=1Day&start=2026-11-02T00%3A00%3A00Z&end=2026-11-06T23%3A59%3A59Z&adjustment=split&feed=sip&limit=10000
+  response:
+    body:
+      string: '{"bars":[{"t":"2026-11-02T05:00:00Z","o":224.1,"h":226.6,"l":223.1,"c":225.1,"v":52000000,"n":600000,"vw":225.1},{"t":"2026-11-03T05:00:00Z","o":225.4,"h":227.9,"l":224.4,"c":226.4,"v":52000000,"n":600000,"vw":226.4},{"t":"2026-11-04T05:00:00Z","o":223.9,"h":226.4,"l":222.9,"c":224.9,"v":52000000,"n":600000,"vw":224.9}],"symbol":"AAPL","next_page_token":"QUFQTHwy"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://data.alpaca.markets/v2/stocks/AAPL/bars?timeframe=1Day&start=2026-11-02T00%3A00%3A00Z&end=2026-11-06T23%3A59%3A59Z&adjustment=split&feed=sip&limit=10000&page_token=QUFQTHwy
+  response:
+    body:
+      string: '{"bars":[{"t":"2026-11-05T05:00:00Z","o":226.3,"h":228.8,"l":225.3,"c":227.3,"v":52000000,"n":600000,"vw":227.3},{"t":"2026-11-06T05:00:00Z","o":227.0,"h":229.5,"l":226.0,"c":228.0,"v":52000000,"n":600000,"vw":228.0}],"symbol":"AAPL","next_page_token":null}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -50,6 +50,7 @@ cerno = "cerno.cli.main:app"
 demo = "cerno.providers.builtin.demo:DemoProvider"
 sec_edgar = "cerno.providers.builtin.sec_edgar:SecEdgarProvider"
 finnhub = "cerno.providers.builtin.finnhub:FinnhubProvider"
+alpaca = "cerno.providers.builtin.alpaca:AlpacaProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

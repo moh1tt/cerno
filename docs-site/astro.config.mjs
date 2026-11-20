@@ -26,6 +26,7 @@ export default defineConfig({
             { label: "Demo data", slug: "providers/demo" },
             { label: "SEC EDGAR", slug: "providers/sec-edgar" },
             { label: "Finnhub", slug: "providers/finnhub" },
+            { label: "Alpaca", slug: "providers/alpaca" },
           ],
         },
       ],
