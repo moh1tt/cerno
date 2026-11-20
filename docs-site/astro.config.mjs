@@ -17,6 +17,7 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "index" },
             { label: "Install", slug: "install" },
+            { label: "Keyboard shortcuts", slug: "shortcuts" },
           ],
         },
         {

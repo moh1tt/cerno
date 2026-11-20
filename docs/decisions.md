@@ -60,4 +60,10 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P0-07 | Tailwind default palette removed (`--color-*: initial`) | Enforces "tokens only, never raw colours" at build time |
 | 2026-11-20 | P0-07 | Signed pills use primary text on a 16% tint with a coloured ▲/▼ glyph | Coloured text on a coloured tint fell below AA in light mode |
 | 2026-11-20 | P0-07 | pnpm `allowBuilds`: `@swc/core`, `esbuild` allowed, `msw` denied | Ladle needs the first two; pnpm 12 blocks unapproved install scripts |
+| 2026-11-20 | P0-07 | One command registry (`web/src/shell/commands.ts`) feeds the sidebar, ⌘K palette, `g` chords and the `?` sheet | CLAUDE.md "register routes/actions in the command palette and shortcut map" without keeping lists in sync by hand |
+| 2026-11-20 | P0-07 | `g` chords: h Home, m Markets, s Screener, w Watchlists, p Portfolio, g Graph; Sectors/Research/Alerts reachable via ⌘K | §4 lists `g` chords without a full mapping; avoid conflicting letters until those screens exist |
+| 2026-11-20 | P0-07 | `/` opens the palette (same as ⌘K) until a dedicated search field lands | §4 names `/` for search; the palette is the only search surface in Phase 0 |
+| 2026-11-20 | P0-07 | Shell preferences (theme, density, colour-blind, sidebar) persist in browser `localStorage`; theme also read by the pre-paint script | Viewing conveniences only; server-side settings arrive with P1-02 |
+| 2026-11-20 | P0-07 | Market state in the status bar uses NYSE hours in America/New_York; holidays not modelled until the calendar API (MD-24) | Needs no provider; good enough for an indicator |
+| 2026-11-20 | P0-07 | API client resolves `fetch` per call and uses the page origin as base URL | openapi-fetch captured `fetch` at import, which made the client untestable and brittle under polyfills |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |
