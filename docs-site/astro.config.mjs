@@ -28,6 +28,7 @@ export default defineConfig({
             { label: "Finnhub", slug: "providers/finnhub" },
             { label: "Alpaca", slug: "providers/alpaca" },
             { label: "Financial Modeling Prep", slug: "providers/fmp" },
+            { label: "Tiingo", slug: "providers/tiingo" },
           ],
         },
       ],

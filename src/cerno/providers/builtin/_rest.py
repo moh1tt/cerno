@@ -120,8 +120,13 @@ class RestClient:
         headers: Mapping[str, str] | None = None,
         params: Mapping[str, str] | None = None,
         gate: RateGate | None = None,
+        classify: Callable[[httpx.Response], ProviderError | None] | None = None,
     ) -> None:
+        """`classify` may turn an error response into a specific SDK error (e.g. a vendor
+        that answers both bad keys and paid-only endpoints with 403); return None to fall
+        back to the default status mapping."""
         self.name = name
+        self._classify = classify
         self._base = base_url.rstrip("/")
         self._ctx = ctx
         self._headers = {"User-Agent": ctx.user_agent, **(headers or {})}
@@ -147,6 +152,8 @@ class RestClient:
         code = r.status_code
         if code < 400:
             return
+        if self._classify is not None and (error := self._classify(r)) is not None:
+            raise error
         if code == 401:
             raise AuthError(f"{self.name} rejected the API key")
         if code in (402, 403):
