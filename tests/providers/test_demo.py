@@ -19,6 +19,7 @@ from cerno.plugin_sdk.schemas import (
     FilingsRequest,
     FundamentalsRequest,
     IntradayBarsRequest,
+    NewsRequest,
     PeriodType,
     QuotesRequest,
     SearchRequest,
@@ -29,6 +30,7 @@ from cerno.plugin_sdk.schemas import (
 from cerno.plugin_sdk.testing import ProviderContract
 from cerno.providers import build_provider_layer
 from cerno.providers.builtin.demo import DemoConfig, DemoProvider, build, replay, synth
+from cerno.providers.builtin.demo.news import EVENTS, load_news
 from cerno.providers.builtin.demo.store import SEC_TABLES, default_data_dir, read_table
 from cerno.providers.builtin.demo.universe import TICKERS
 
@@ -63,6 +65,7 @@ class TestDemoContract(ProviderContract):
             start=NOW.date() - timedelta(days=120), end=NOW.date() + timedelta(days=120)
         ),
         Capability.FILINGS_LIST: FilingsRequest(symbol="NVDA", forms=["10-K"]),
+        Capability.NEWS_HEADLINES: NewsRequest(symbols=["NVDA"], limit=10),
     }
 
 
@@ -192,6 +195,53 @@ async def test_earnings_calendar_projects_quarterly() -> None:
     gaps = {(b.report_date - a.report_date).days for a, b in itertools.pairwise(events)}
     assert gaps <= {91, 92, 93}
     assert all(e.report_date.weekday() < 5 for e in events)
+
+
+def test_news_dataset_rules() -> None:
+    items = load_news(default_data_dir() / "news")
+    assert len(items) >= 300
+    assert len({n.id for n in items}) == len(items)
+    mentioned = {s for n in items for s in n.entities}
+    assert mentioned <= set(TICKERS) and mentioned == set(TICKERS)  # every ticker has news
+    assert {n.event for n in items} <= EVENTS
+    assert all(-1 <= v <= 1 for n in items for v in n.entities.values())
+    # entity-level sentiment: some items are good for one name and bad for another
+    assert (
+        sum(
+            1
+            for n in items
+            if min(n.entities.values(), default=0) < 0 < max(n.entities.values(), default=0)
+        )
+        >= 10
+    )
+    sentiments = [v for n in items for v in n.entities.values()]
+    assert 0.2 < sum(v < 0 for v in sentiments) / len(sentiments) < 0.5  # mixed, mostly positive
+
+
+async def test_news_headlines_time_shift_and_focus() -> None:
+    now = datetime(2026, 11, 25, 15, tzinfo=UTC)
+    provider, _ = _provider(now)
+    everything = await provider.news_headlines(NewsRequest(limit=500))
+    assert len(everything) >= 300 and everything[0].published_at <= now
+    assert [i.published_at for i in everything] == sorted(
+        (i.published_at for i in everything), reverse=True
+    )
+    assert all(i.source == "Demo Wire" and ".invalid/" in i.url for i in everything)
+
+    mixed = next(
+        n for n in provider.data.news if n.entities.get("COST", 0) > 0 > n.entities.get("WMT", 0)
+    )
+    for symbol in ("COST", "WMT"):
+        items = await provider.news_headlines(NewsRequest(symbols=[symbol.lower()], limit=500))
+        assert all(symbol in i.symbols for i in items)
+        hit = next(i for i in items if i.id == f"demo-{mixed.id}")
+        assert hit.provider_sentiment == mixed.entities[symbol]  # sentiment toward the asked name
+
+    recent = await provider.news_headlines(NewsRequest(since=now - timedelta(hours=24), limit=500))
+    assert recent and all(i.published_at >= now - timedelta(hours=24) for i in recent)
+    assert len(await provider.news_headlines(NewsRequest(limit=3))) == 3
+    macro = next(i for i in everything if not i.symbols)
+    assert macro.provider_sentiment is None
 
 
 def test_build_is_deterministic(tmp_path: Path) -> None:

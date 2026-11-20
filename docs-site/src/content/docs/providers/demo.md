@@ -11,6 +11,7 @@ It covers 50 well-known US-listed companies across all 11 sectors.
 | Real (SEC public domain) | Simulated |
 |---|---|
 | Company profiles, XBRL fundamentals, shares outstanding, filings list | Daily prices (~5 years), live ticks, intraday bars, analyst estimates |
+| Supply-chain graph: 37 relations, each quoting a 10-K/20-F | ~300 sample headlines (fictional, labelled "Demo Wire") |
 
 Simulated prices come from a sector-factor model, so stocks in the same sector move
 together and volatilities look realistic, but **they are not market data**. Demo

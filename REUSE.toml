@@ -15,13 +15,13 @@ SPDX-License-Identifier = "Apache-2.0"
 
 # Demo dataset: SEC filings data (US public domain) and generated synthetic numbers.
 [[annotations]]
-path = ["data/demo/*.parquet", "data/demo/manifest.json"]
+path = ["data/demo/*.parquet", "data/demo/manifest.json", "data/demo/news/*.jsonl"]
 precedence = "override"
 SPDX-FileCopyrightText = "Cerno contributors"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = ["data/graph/**"]
+path = ["data/graph/**", "data/demo/graph/*.jsonl"]
 precedence = "override"
 SPDX-FileCopyrightText = "Cerno contributors"
 SPDX-License-Identifier = "CC-BY-4.0"

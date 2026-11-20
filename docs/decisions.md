@@ -40,5 +40,9 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P0-05 | Demo earnings calendar = last real 10-Q/10-K filing date, then projected every 91 days (next weekday), flagged `estimated` | Stays current as the dataset ages |
 | 2026-11-20 | P0-05 | Demo plugin omits `fundamentals.statements` (needs `xbrl_map.yaml`, P1-03), dividends/splits, insiders, news, transcripts, social, macro | Routes fall back to capability gates; news/social samples come in P0-05c |
 | 2026-11-20 | P0-05 | `data/demo/` data files are CC0-1.0 | SEC data is US public domain and the rest is generated; AGPL is a poor fit for data |
+| 2026-11-20 | P0-05 | Demo news (300 items) is fictional but restricted to routine business events — no wrongdoing, litigation, incidents or named people — attributed to "Demo Wire" with `.invalid` URLs | Realistic screens without misleading claims about real companies; rules in `data/demo/news/README.md` |
+| 2026-11-20 | P0-05 | Demo graph subset lives in `data/demo/graph/` in the M5 §7 JSONL format, CC BY 4.0; only `disclosed` edges with verbatim 10-K/20-F quotes (checked by `scripts/verify_graph_evidence.py`); weights only where a filing states a number | Seeds P2-08's open dataset; no invented quotes or exposure numbers |
+| 2026-11-20 | P0-05 | `cerno.graph.dataset` implements the dataset schema + M5 §7 CI rules now (ids resolve, sec.gov evidence, stable hashed edge ids, method/confidence bounds) | Needed to validate the demo subset; P2-08 builds on it |
+| 2026-11-20 | P0-05 | SEC document size cap raised 20 → 64 MB | Large inline-XBRL 10-Ks (banks) exceed 30 MB |
 | 2026-11-20 | P0-05 | Alembic URL escapes `%` | Windows data-dir paths are URL-encoded (`%5C`) and broke Alembic's ConfigParser |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |
