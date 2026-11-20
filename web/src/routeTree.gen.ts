@@ -10,33 +10,261 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as GraphRouteImport } from './routes/graph'
+import { Route as MarketsRouteImport } from './routes/markets'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as ResearchRouteImport } from './routes/research'
+import { Route as ScreenerRouteImport } from './routes/screener'
+import { Route as SectorsRouteImport } from './routes/sectors'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WatchlistsRouteImport } from './routes/watchlists'
+import { Route as SettingsIndexRouteImport } from './routes/settings.index'
+import { Route as SettingsAboutRouteImport } from './routes/settings.about'
+import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
+import { Route as SettingsDataHealthRouteImport } from './routes/settings.data-health'
+import { Route as SettingsJobsRouteImport } from './routes/settings.jobs'
+import { Route as SettingsNotificationsRouteImport } from './routes/settings.notifications'
+import { Route as SettingsPluginsRouteImport } from './routes/settings.plugins'
+import { Route as SettingsProvidersRouteImport } from './routes/settings.providers'
+import { Route as TSymbolRouteImport } from './routes/t.$symbol'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GraphRoute = GraphRouteImport.update({
+  id: '/graph',
+  path: '/graph',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketsRoute = MarketsRouteImport.update({
+  id: '/markets',
+  path: '/markets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchRoute = ResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScreenerRoute = ScreenerRouteImport.update({
+  id: '/screener',
+  path: '/screener',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SectorsRoute = SectorsRouteImport.update({
+  id: '/sectors',
+  path: '/sectors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchlistsRoute = WatchlistsRouteImport.update({
+  id: '/watchlists',
+  path: '/watchlists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAboutRoute = SettingsAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsDataHealthRoute = SettingsDataHealthRouteImport.update({
+  id: '/data-health',
+  path: '/data-health',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsJobsRoute = SettingsJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsPluginsRoute = SettingsPluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsProvidersRoute = SettingsProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const TSymbolRoute = TSymbolRouteImport.update({
+  id: '/t/$symbol',
+  path: '/t/$symbol',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alerts': typeof AlertsRoute
+  '/graph': typeof GraphRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
+  '/research': typeof ResearchRoute
+  '/screener': typeof ScreenerRoute
+  '/sectors': typeof SectorsRoute
+  '/settings': typeof SettingsRouteWithChildren
+  '/watchlists': typeof WatchlistsRoute
+  '/settings/about': typeof SettingsAboutRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/data-health': typeof SettingsDataHealthRoute
+  '/settings/jobs': typeof SettingsJobsRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/plugins': typeof SettingsPluginsRoute
+  '/settings/providers': typeof SettingsProvidersRoute
+  '/t/$symbol': typeof TSymbolRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alerts': typeof AlertsRoute
+  '/graph': typeof GraphRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
+  '/research': typeof ResearchRoute
+  '/screener': typeof ScreenerRoute
+  '/sectors': typeof SectorsRoute
+  '/watchlists': typeof WatchlistsRoute
+  '/settings/about': typeof SettingsAboutRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/data-health': typeof SettingsDataHealthRoute
+  '/settings/jobs': typeof SettingsJobsRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/plugins': typeof SettingsPluginsRoute
+  '/settings/providers': typeof SettingsProvidersRoute
+  '/t/$symbol': typeof TSymbolRoute
+  '/settings': typeof SettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alerts': typeof AlertsRoute
+  '/graph': typeof GraphRoute
+  '/markets': typeof MarketsRoute
+  '/portfolio': typeof PortfolioRoute
+  '/research': typeof ResearchRoute
+  '/screener': typeof ScreenerRoute
+  '/sectors': typeof SectorsRoute
+  '/settings': typeof SettingsRouteWithChildren
+  '/watchlists': typeof WatchlistsRoute
+  '/settings/about': typeof SettingsAboutRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/data-health': typeof SettingsDataHealthRoute
+  '/settings/jobs': typeof SettingsJobsRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/plugins': typeof SettingsPluginsRoute
+  '/settings/providers': typeof SettingsProvidersRoute
+  '/t/$symbol': typeof TSymbolRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/alerts'
+    | '/graph'
+    | '/markets'
+    | '/portfolio'
+    | '/research'
+    | '/screener'
+    | '/sectors'
+    | '/settings'
+    | '/watchlists'
+    | '/settings/about'
+    | '/settings/appearance'
+    | '/settings/data-health'
+    | '/settings/jobs'
+    | '/settings/notifications'
+    | '/settings/plugins'
+    | '/settings/providers'
+    | '/t/$symbol'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/alerts'
+    | '/graph'
+    | '/markets'
+    | '/portfolio'
+    | '/research'
+    | '/screener'
+    | '/sectors'
+    | '/watchlists'
+    | '/settings/about'
+    | '/settings/appearance'
+    | '/settings/data-health'
+    | '/settings/jobs'
+    | '/settings/notifications'
+    | '/settings/plugins'
+    | '/settings/providers'
+    | '/t/$symbol'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/alerts'
+    | '/graph'
+    | '/markets'
+    | '/portfolio'
+    | '/research'
+    | '/screener'
+    | '/sectors'
+    | '/settings'
+    | '/watchlists'
+    | '/settings/about'
+    | '/settings/appearance'
+    | '/settings/data-health'
+    | '/settings/jobs'
+    | '/settings/notifications'
+    | '/settings/plugins'
+    | '/settings/providers'
+    | '/t/$symbol'
+    | '/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlertsRoute: typeof AlertsRoute
+  GraphRoute: typeof GraphRoute
+  MarketsRoute: typeof MarketsRoute
+  PortfolioRoute: typeof PortfolioRoute
+  ResearchRoute: typeof ResearchRoute
+  ScreenerRoute: typeof ScreenerRoute
+  SectorsRoute: typeof SectorsRoute
+  SettingsRoute: typeof SettingsRouteWithChildren
+  WatchlistsRoute: typeof WatchlistsRoute
+  TSymbolRoute: typeof TSymbolRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +276,173 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/graph': {
+      id: '/graph'
+      path: '/graph'
+      fullPath: '/graph'
+      preLoaderRoute: typeof GraphRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markets': {
+      id: '/markets'
+      path: '/markets'
+      fullPath: '/markets'
+      preLoaderRoute: typeof MarketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research': {
+      id: '/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/screener': {
+      id: '/screener'
+      path: '/screener'
+      fullPath: '/screener'
+      preLoaderRoute: typeof ScreenerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sectors': {
+      id: '/sectors'
+      path: '/sectors'
+      fullPath: '/sectors'
+      preLoaderRoute: typeof SectorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watchlists': {
+      id: '/watchlists'
+      path: '/watchlists'
+      fullPath: '/watchlists'
+      preLoaderRoute: typeof WatchlistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/about': {
+      id: '/settings/about'
+      path: '/about'
+      fullPath: '/settings/about'
+      preLoaderRoute: typeof SettingsAboutRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/appearance': {
+      id: '/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof SettingsAppearanceRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/data-health': {
+      id: '/settings/data-health'
+      path: '/data-health'
+      fullPath: '/settings/data-health'
+      preLoaderRoute: typeof SettingsDataHealthRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/jobs': {
+      id: '/settings/jobs'
+      path: '/jobs'
+      fullPath: '/settings/jobs'
+      preLoaderRoute: typeof SettingsJobsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/notifications': {
+      id: '/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof SettingsNotificationsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/plugins': {
+      id: '/settings/plugins'
+      path: '/plugins'
+      fullPath: '/settings/plugins'
+      preLoaderRoute: typeof SettingsPluginsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/providers': {
+      id: '/settings/providers'
+      path: '/providers'
+      fullPath: '/settings/providers'
+      preLoaderRoute: typeof SettingsProvidersRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/t/$symbol': {
+      id: '/t/$symbol'
+      path: '/t/$symbol'
+      fullPath: '/t/$symbol'
+      preLoaderRoute: typeof TSymbolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface SettingsRouteChildren {
+  SettingsAboutRoute: typeof SettingsAboutRoute
+  SettingsAppearanceRoute: typeof SettingsAppearanceRoute
+  SettingsDataHealthRoute: typeof SettingsDataHealthRoute
+  SettingsJobsRoute: typeof SettingsJobsRoute
+  SettingsNotificationsRoute: typeof SettingsNotificationsRoute
+  SettingsPluginsRoute: typeof SettingsPluginsRoute
+  SettingsProvidersRoute: typeof SettingsProvidersRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+}
+
+const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAboutRoute: SettingsAboutRoute,
+  SettingsAppearanceRoute: SettingsAppearanceRoute,
+  SettingsDataHealthRoute: SettingsDataHealthRoute,
+  SettingsJobsRoute: SettingsJobsRoute,
+  SettingsNotificationsRoute: SettingsNotificationsRoute,
+  SettingsPluginsRoute: SettingsPluginsRoute,
+  SettingsProvidersRoute: SettingsProvidersRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+}
+
+const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
+  SettingsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlertsRoute: AlertsRoute,
+  GraphRoute: GraphRoute,
+  MarketsRoute: MarketsRoute,
+  PortfolioRoute: PortfolioRoute,
+  ResearchRoute: ResearchRoute,
+  ScreenerRoute: ScreenerRoute,
+  SectorsRoute: SectorsRoute,
+  SettingsRoute: SettingsRouteWithChildren,
+  WatchlistsRoute: WatchlistsRoute,
+  TSymbolRoute: TSymbolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

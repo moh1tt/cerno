@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Lock, X } from "lucide-react";
+import { Dialog } from "radix-ui";
+import { useEffect, useState } from "react";
+
+import { CapabilityGate, StatusBar, cn } from "@cerno/ui";
+
+import { useHealth } from "../lib/api/use-health";
+import { NAV, SHORTCUTS, modKey } from "./commands";
+import { marketState } from "./market-hours";
+import { useShell } from "./store";
+
+function Keys({ keys }: { keys: string[] }) {
+  const mod = modKey();
+  return (
+    <span className="flex gap-1">
+      {keys.map((k) => (
+        <kbd
+          key={k}
+          className="min-w-6 rounded-chip border border-subtle bg-surface px-1.5 text-center font-mono text-micro text-secondary"
+        >
+          {k === "⌘" ? mod : k}
+        </kbd>
+      ))}
+    </span>
+  );
+}
+
+/** `?` sheet listing every shortcut (from the same registry as the palette). */
+export function ShortcutSheet() {
+  const open = useShell((s) => s.shortcutsOpen);
+  const setOpen = useShell((s) => s.setShortcutsOpen);
+  const chords = NAV.filter((n) => n.chord);
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-canvas/70" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed top-1/2 left-1/2 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-modal border border-subtle bg-elevated p-5 shadow-elevated"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <Dialog.Title className="text-section font-semibold">Keyboard shortcuts</Dialog.Title>
+            <Dialog.Close
+              aria-label="Close"
+              className="grid size-7 place-items-center rounded-button text-tertiary hover:bg-hover"
+            >
+              <X aria-hidden className="size-4" />
+            </Dialog.Close>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <section>
+              <h3 className="mb-2 text-micro font-medium text-tertiary uppercase">General</h3>
+              <ul className="flex flex-col gap-2">
+                {SHORTCUTS.map((s) => (
+                  <li key={s.label} className="flex items-center justify-between gap-3 text-body">
+                    {s.label}
+                    <Keys keys={s.keys} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h3 className="mb-2 text-micro font-medium text-tertiary uppercase">Go to</h3>
+              <ul className="flex flex-col gap-2">
+                {chords.map((n) => (
+                  <li key={n.to} className="flex items-center justify-between gap-3 text-body">
+                    {n.label}
+                    <Keys keys={["g", n.chord ?? ""]} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+/** ⌘J Copilot drawer (§5.8). The Copilot itself arrives in Phase 3; this is its home. */
+export function CopilotDrawer() {
+  const open = useShell((s) => s.copilotOpen);
+  const setOpen = useShell((s) => s.setCopilotOpen);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setOpen]);
+  if (!open) return null;
+  return (
+    <aside
+      aria-label="Copilot"
+      className="fixed inset-y-0 right-0 z-30 flex w-full flex-col border-l border-subtle bg-surface sm:w-[420px] xl:static xl:z-auto"
+    >
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-subtle px-4">
+        <h2 className="text-md font-semibold">Copilot</h2>
+        <span className="inline-flex items-center gap-1 rounded-chip border border-subtle px-1.5 text-micro text-secondary">
+          <Lock aria-hidden className="size-3" /> Local
+        </span>
+        <button
+          type="button"
+          aria-label="Close Copilot"
+          onClick={() => setOpen(false)}
+          className="ml-auto grid size-7 place-items-center rounded-button text-tertiary hover:bg-hover hover:text-primary"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      </header>
+      <div className="flex flex-1 flex-col justify-center p-4">
+        <CapabilityGate
+          missing
+          capability="llm.chat"
+          reason="The research Copilot needs a language model: Ollama runs locally for free, or add a cloud key. It arrives in a later release."
+          unlockedBy={[
+            { id: "ollama", name: "Ollama", note: "local, free" },
+            { id: "anthropic", name: "Anthropic", note: "cloud" },
+            { id: "openai", name: "OpenAI-compatible", note: "cloud" },
+          ]}
+        />
+      </div>
+    </aside>
+  );
+}
+
+/** Slim demo banner (§5.11), dismissible for this browser session. */
+export function DemoBanner() {
+  const { data } = useHealth();
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem("cerno.demoBannerDismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  if (data?.mode !== "demo" || dismissed) return null;
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem("cerno.demoBannerDismissed", "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  return (
+    <div
+      role="region"
+      aria-label="Demo mode"
+      className="flex h-8 shrink-0 items-center gap-3 border-b border-subtle bg-accent-tint px-3 text-dense text-primary"
+    >
+      <span className="rounded-chip bg-accent px-1.5 text-micro font-semibold text-accent-contrast">
+        DEMO
+      </span>
+      <span className="truncate">
+        <span className="hidden sm:inline">Demo data — prices are simulated. </span>
+        <span className="sm:hidden">Simulated prices. </span>
+        <Link to="/settings/providers" className="font-medium text-accent hover:underline">
+          <span className="hidden sm:inline">Connect a free provider to go live</span>
+          <span className="sm:hidden">Go live</span>
+          <ArrowRight aria-hidden className="ml-0.5 inline size-3" />
+        </Link>
+      </span>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss demo banner"
+        className="ml-auto grid size-6 shrink-0 place-items-center rounded-button text-secondary hover:bg-hover"
+      >
+        <X aria-hidden className="size-3.5" />
+      </button>
+    </div>
+  );
+}
+
+function useNow(intervalMs: number): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Bottom status bar (§5.11) fed by the health endpoint and the market clock. */
+export function ShellStatusBar() {
+  const { data, isError } = useHealth();
+  const now = useNow(30_000);
+  const warnings = [
+    ...(isError ? ["Server unreachable"] : []),
+    ...(data?.status === "degraded" ? ["Storage degraded — run cerno doctor"] : []),
+  ];
+  return (
+    <StatusBar
+      market={{ state: marketState(now) }}
+      {...(data ? { stream: { state: data.mode === "demo" ? "demo" : "off" } } : {})}
+      warnings={warnings}
+      {...(data ? { version: data.version } : {})}
+      className={cn("hidden sm:flex")}
+    />
+  );
+}
