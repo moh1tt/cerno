@@ -51,4 +51,13 @@ Short record of decisions and ambiguity resolutions (see `CLAUDE.md` → "Ambigu
 | 2026-11-20 | P0-06 | Compose sets `OLLAMA_BASE_URL=http://ollama:11434` by default (overridable) | Compose can't vary one service's env by profile; health `mode` ignores Ollama, and an unreachable Ollama only disables the Copilot |
 | 2026-11-20 | P0-06 | The wheel bundles the SPA only when `src/cerno/web_dist/` exists (hatch `artifacts`); Docker and the install matrix copy `web/dist` there | A plain `uv sync` in a checkout must still work without a web build |
 | 2026-11-20 | P0-06 | Install matrix: Docker (compose up, non-root, size ≤ 600 MB, Playwright smoke) on ubuntu only; `uvx` wheel install on ubuntu, macOS arm64 and Windows | GitHub's macOS and Windows runners can't run Linux containers |
+| 2026-11-20 | P0-07 | P0-07 split into two PRs: (a) `packages/ui` tokens + components + Ladle, (b) app shell | Keeps PRs reviewable (~800-line guideline) |
+| 2026-11-20 | P0-07 | Token tweaks so §8 holds (WCAG AA 4.5:1 on canvas/surface/elevated): dark `--text-tertiary` L 0.56→0.61; light `--text-tertiary` `#7A7F8C`→`#6E7380`; light `--up` L 0.55→0.53. Light `--warn`/`--info` (blank in §2.1) set to AA values. Enforced by `tokens.test.ts` | §2.1 values failed §8 by small margins (4.0 vs 4.5); smallest lightness change that passes |
+| 2026-11-20 | P0-07 | Heat scale and tints mix in OKLab, not OKLCH | OKLCH mixing rotates hue toward the neutral's blue, so mid steps looked purple/slate — misleading on a diverging scale |
+| 2026-11-20 | P0-07 | `ConfidencePill` buckets: High ≥ 0.8, Med ≥ 0.5, Low < 0.5 | Not specified; aligns with M5 method priors (statistical ≤ 0.5, LLM ≤ 0.85, disclosed up to 1.0) |
+| 2026-11-20 | P0-07 | Colour-blind palette (`data-palette="cb"`): up = blue, down = orange, AA-checked in both themes | §2.1 names blue/orange without values |
+| 2026-11-20 | P0-07 | Fonts self-hosted via Fontsource (Inter, JetBrains Mono, OFL); `ProviderBadge` uses monogram tiles, no logo API yet | Privacy: the UI makes no third-party requests; logo licensing (§2.5) still open |
+| 2026-11-20 | P0-07 | Tailwind default palette removed (`--color-*: initial`) | Enforces "tokens only, never raw colours" at build time |
+| 2026-11-20 | P0-07 | Signed pills use primary text on a 16% tint with a coloured ▲/▼ glyph | Coloured text on a coloured tint fell below AA in light mode |
+| 2026-11-20 | P0-07 | pnpm `allowBuilds`: `@swc/core`, `esbuild` allowed, `msw` denied | Ladle needs the first two; pnpm 12 blocks unapproved install scripts |
 | 2026-11-19 | P0-04 | CI enforces ≥ 80% overall Python coverage (`--cov-fail-under=80`) | CLAUDE.md quality bar; currently 92% |

@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import "../src/styles.css";
+
+/* Classes used by the Ladle wrapper itself. */
+@source "./";
+
+/* Ladle paints its own background; use the app canvas instead. */
+.ladle-main {
+  background: var(--bg-canvas);
+}
