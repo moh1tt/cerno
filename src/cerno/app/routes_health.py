@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request
 
 from cerno import __version__
 from cerno.app.schemas import Envelope, Health, Meta, StorageStatus
-from cerno.core.settings import Settings
+from cerno.providers import ProviderLayer
 from cerno.storage import Storage
 
 router = APIRouter(prefix="/api/v1", tags=["system"])
@@ -16,11 +16,12 @@ router = APIRouter(prefix="/api/v1", tags=["system"])
 @router.get("/health", response_model=Envelope[Health], operation_id="getHealth")
 async def health(request: Request) -> Envelope[Health]:
     """Liveness and basic configuration. Open even when a password is set."""
-    settings: Settings = request.app.state.settings
     storage: Storage = request.app.state.storage
+    layer: ProviderLayer = request.app.state.providers
     checks = storage.check()
-    # sec_edgar alone (just a User-Agent) doesn't make the app "live".
-    providers = settings.configured_providers()
+    # Configured from .env or the wizard. Demo is always on; sec_edgar alone (just a
+    # User-Agent) doesn't make the app "live".
+    providers = sorted(p for p in layer.registry.instances if p != "demo")
     live = any(p != "sec_edgar" for p in providers)
     return Envelope(
         data=Health(

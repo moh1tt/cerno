@@ -148,6 +148,20 @@ class CapabilityRouter:
         )
         return ordered + rest
 
+    def provider_changed(self, provider_id: str) -> None:
+        """A provider was (re)configured: register its budgets, forget its past failures."""
+        provider = self.registry.get(provider_id)
+        if provider is not None:
+            self.budgets.register(provider_id, type(provider).rate_limits)
+        self.breaker.success(provider_id)
+        for key in [k for k in self._restricted if k[0] == provider_id]:
+            del self._restricted[key]
+
+    def restricted_capabilities(self, provider_id: str) -> list[Capability]:
+        """Capabilities currently skipped for this provider because its plan lacks them."""
+        return [c for (pid, c) in list(self._restricted) if pid == provider_id
+                and self.plan_restricted(pid, c)]  # fmt: skip
+
     def plan_restricted(self, provider_id: str, capability: Capability) -> bool:
         until = self._restricted.get((provider_id, capability))
         if until is None:
