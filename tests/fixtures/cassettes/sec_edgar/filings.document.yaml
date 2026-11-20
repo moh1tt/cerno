@@ -1,0 +1,94 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/form4.xml
+  response:
+    body:
+      string: "<?xml version=\"1.0\"?>\n<ownershipDocument>\n\n    <schemaVersion>X0609</schemaVersion>\n\n
+        \   <documentType>4</documentType>\n\n    <periodOfReport>2026-11-17</periodOfReport>\n\n
+        \   <issuer>\n        <issuerCik>0000320193</issuerCik>\n        <issuerName>Apple
+        Inc.</issuerName>\n        <issuerTradingSymbol>AAPL</issuerTradingSymbol>\n
+        \       <issuerForeignTradingSymbol></issuerForeignTradingSymbol>\n    </issuer>\n\n
+        \   <reportingOwner>\n        <reportingOwnerId>\n            <rptOwnerCik>0001780525</rptOwnerCik>\n
+        \           <rptOwnerName>Newstead Jennifer</rptOwnerName>\n        </reportingOwnerId>\n
+        \       <reportingOwnerAddress>\n            <rptOwnerNonUSAddressFlag>false</rptOwnerNonUSAddressFlag>\n
+        \           <rptOwnerStreet1>ONE APPLE PARK WAY</rptOwnerStreet1>\n            <rptOwnerStreet2></rptOwnerStreet2>\n
+        \           <rptOwnerCity>CUPERTINO</rptOwnerCity>\n            <rptOwnerState>CA</rptOwnerState>\n
+        \           <rptOwnerZipCode>95014</rptOwnerZipCode>\n            <rptOwnerStateDescription></rptOwnerStateDescription>\n
+        \       </reportingOwnerAddress>\n        <reportingOwnerRelationship>\n            <isDirector>false</isDirector>\n
+        \           <isOfficer>true</isOfficer>\n            <isTenPercentOwner>false</isTenPercentOwner>\n
+        \           <isOther>false</isOther>\n            <officerTitle>SVP, GC and
+        Government Affairs</officerTitle>\n        </reportingOwnerRelationship>\n
+        \   </reportingOwner>\n\n    <aff10b5One>true</aff10b5One>\n\n    <nonDerivativeTable>\n
+        \       <nonDerivativeTransaction>\n            <securityTitle>\n                <value>Common
+        Stock</value>\n                <footnoteId id=\"F1\"/>\n            </securityTitle>\n
+        \           <transactionDate>\n                <value>2026-11-17</value>\n
+        \           </transactionDate>\n            <transactionCoding>\n                <transactionFormType>4</transactionFormType>\n
+        \               <transactionCode>S</transactionCode>\n                <equitySwapInvolved>false</equitySwapInvolved>\n
+        \           </transactionCoding>\n            <transactionAmounts>\n                <transactionShares>\n
+        \                   <value>2398</value>\n                </transactionShares>\n
+        \               <transactionPricePerShare>\n                    <value>352.77</value>\n
+        \               </transactionPricePerShare>\n                <transactionAcquiredDisposedCode>\n
+        \                   <value>D</value>\n                </transactionAcquiredDisposedCode>\n
+        \           </transactionAmounts>\n            <postTransactionAmounts>\n
+        \               <sharesOwnedFollowingTransaction>\n                    <value>25200</value>\n
+        \               </sharesOwnedFollowingTransaction>\n            </postTransactionAmounts>\n
+        \           <ownershipNature>\n                <directOrIndirectOwnership>\n
+        \                   <value>D</value>\n                </directOrIndirectOwnership>\n
+        \           </ownershipNature>\n        </nonDerivativeTransaction>\n    </nonDerivativeTable>\n\n
+        \   <footnotes>\n        <footnote id=\"F1\">This transaction was made pursuant
+        to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.</footnote>\n
+        \   </footnotes>\n\n    <ownerSignature>\n        <signatureName>/s/ Sam Whittington,
+        Attorney-in-Fact for Jennifer Newstead</signatureName>\n        <signatureDate>2026-11-19</signatureDate>\n
+        \   </ownerSignature>\n</ownershipDocument>\n"
+    headers:
+      accept-ranges:
+      - bytes
+      connection:
+      - keep-alive
+      content-length:
+      - '3294'
+      content-type:
+      - text/xml
+      date:
+      - Fri, 20 Nov 2026 13:23:11 GMT
+      last-modified:
+      - Thu, 19 Nov 2026 23:30:48 GMT
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-amz-id-2:
+      - 628kTV+IRltaUriOPcz09LEp+LCk0+hQ+83zl8gKoKwe45WwsQzxhelGSTs6WB5VnOmOWcIFeP951B1Icj3hjMB39rC/g16U
+      x-amz-meta-mode:
+      - '33188'
+      x-amz-replication-status:
+      - PENDING
+      x-amz-request-id:
+      - 490DBWYTAD37TG3G
+      x-amz-server-side-encryption:
+      - AES256
+      x-amz-version-id:
+      - hGISm9vDDmllCnhojTKDG32.p07zDXDH
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+version: 1
