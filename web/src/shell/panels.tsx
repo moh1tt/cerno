@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Lock, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { CapabilityGate, StatusBar, cn } from "@cerno/ui";
 
 import { useHealth } from "../lib/api/use-health";
+import { isFinished, useJobs } from "../lib/api/use-jobs";
 import { NAV, SHORTCUTS, modKey } from "./commands";
 import { marketState } from "./market-hours";
 import { useShell } from "./store";
@@ -191,6 +192,10 @@ function useNow(intervalMs: number): Date {
 export function ShellStatusBar() {
   const { data, isError } = useHealth();
   const now = useNow(30_000);
+  const navigate = useNavigate();
+  const jobs = useJobs().data ?? [];
+  const running = jobs.filter((j) => j.state === "running").length;
+  const queued = jobs.filter((j) => !isFinished(j) && j.state !== "running").length;
   const warnings = [
     ...(isError ? ["Server unreachable"] : []),
     ...(data?.status === "degraded" ? ["Storage degraded — run cerno doctor"] : []),
@@ -199,6 +204,7 @@ export function ShellStatusBar() {
     <StatusBar
       market={{ state: marketState(now) }}
       {...(data ? { stream: { state: data.mode === "demo" ? "demo" : "off" } } : {})}
+      jobs={{ running, queued, onClick: () => void navigate({ to: "/settings/jobs" }) }}
       warnings={warnings}
       {...(data ? { version: data.version } : {})}
       className={cn("hidden sm:flex")}

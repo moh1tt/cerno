@@ -2,7 +2,7 @@
 /** Connect-data stepper (§5.9): preset → keys → what to track → start. Skippable throughout. */
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, FileUp, Minus } from "lucide-react";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { Button, ErrorState, Loading, ProviderBadge, Skeleton, Wordmark, cn } from "@cerno/ui";
 
@@ -12,6 +12,9 @@ import {
   useProviders,
   useUpdateOnboarding,
 } from "../lib/api/use-providers";
+import { BootstrapRow } from "../jobs/job-progress";
+import { useHealth } from "../lib/api/use-health";
+import { formatEta, useBootstrap, useStartBootstrap } from "../lib/api/use-jobs";
 import {
   FEATURES,
   PRESETS,
@@ -30,7 +33,7 @@ export const STEPS = [
   { id: "preset", label: "Choose a preset" },
   { id: "keys", label: "Add keys" },
   { id: "track", label: "Pick what to track" },
-  { id: "start", label: "Start exploring" },
+  { id: "start", label: "First sync" },
 ] as const;
 export type StepId = (typeof STEPS)[number]["id"];
 
@@ -352,29 +355,68 @@ function TrackStep({
 
 function StartStep({ selection }: { selection: TrackSelection }) {
   const providers = useProviders();
+  const health = useHealth();
+  const plan = useBootstrap();
+  const start = useStartBootstrap();
+  const started = useRef(false);
+  // Kick off the first sync once when this step opens; the app is usable meanwhile.
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    start.mutate();
+  }, [start]);
   const connected = (providers.data ?? []).filter((p) => p.state === "ready" && p.id !== "demo");
-  const live = connected.some((p) => p.requires_key);
+  const demo = health.data?.mode !== "live";
+  const items = plan.data ?? start.data; // the query cache is what live updates patch
+  const etas = (items ?? []).flatMap((i) =>
+    i.job?.state === "running" && i.job.eta_seconds != null ? [i.job.eta_seconds] : [],
+  );
+  const eta = formatEta(etas.length ? Math.max(...etas) : null);
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-4">
       <p className="text-md">
-        {live
-          ? "You're connected. Prices and fundamentals load as you open each screen."
-          : "You're set up with demo prices and real SEC data. Add a key any time from Settings → Providers."}
+        {demo
+          ? "You're set up with demo prices and real SEC data. Add a key any time from Settings → Providers."
+          : "You're connected. Cerno fills in data in the background — start exploring now."}
+        {eta && <span className="text-secondary"> About {eta} to go.</span>}
       </p>
-      <ul className="flex flex-col gap-2 rounded-card border border-subtle bg-surface p-4">
+      <section
+        aria-label="First sync"
+        className="rounded-card border border-subtle bg-surface px-4 py-1.5"
+      >
+        {items ? (
+          <ul className="divide-y divide-(--border-subtle)">
+            {items.map((item) => (
+              <BootstrapRow key={item.dataset} item={item} demo={demo} />
+            ))}
+          </ul>
+        ) : plan.isError && start.isError ? (
+          <ErrorState
+            detail="Couldn't reach the Cerno server."
+            onRetry={() => start.mutate()}
+            className="py-6"
+          />
+        ) : (
+          <Loading label="Loading the sync plan">
+            <div className="flex flex-col gap-4 py-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-4 w-full" />
+              ))}
+            </div>
+          </Loading>
+        )}
+      </section>
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body text-secondary">
         {connected.map((p) => (
-          <li key={p.id} className="flex items-center gap-2 text-body">
+          <li key={p.id} className="flex items-center gap-1.5">
             <Check aria-hidden className="size-3.5 text-up" />
             <ProviderBadge id={p.id} name={p.display_name} />
           </li>
         ))}
-        <li className="text-body text-secondary tabular-nums">
+        <li className="tabular-nums">
           {selection.lists.length} starter list{selection.lists.length === 1 ? "" : "s"} ·{" "}
           {selection.tickers.length} imported ticker{selection.tickers.length === 1 ? "" : "s"}
-          <span className="text-tertiary">
-            {" "}
-            — saved; they appear as watchlists in a coming update.
-          </span>
+          <span className="text-tertiary"> — they appear as watchlists in a coming update.</span>
         </li>
       </ul>
     </div>
@@ -397,7 +439,11 @@ const HEADINGS: Record<StepId, { title: string; description: string }> = {
     description:
       "Start from a list or bring your own tickers. These are lists, not recommendations.",
   },
-  start: { title: "Start exploring", description: "That's it — you can come back here any time." },
+  start: {
+    title: "Getting your data",
+    description:
+      "Cerno is filling in data in the background. You don't need to wait — progress also shows in Settings → Jobs.",
+  },
 };
 
 export function Wizard({ search }: { search: WizardSearch }) {

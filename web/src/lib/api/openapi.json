@@ -1,6 +1,37 @@
 {
   "components": {
     "schemas": {
+      "BootstrapItem": {
+        "properties": {
+          "available": {
+            "description": "A job exists for this dataset in this version.",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest job filling this dataset."
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": ["dataset", "label", "available"],
+        "title": "BootstrapItem",
+        "type": "object"
+      },
       "BudgetWindow": {
         "properties": {
           "limit": {
@@ -171,6 +202,23 @@
         "title": "Envelope[Onboarding]",
         "type": "object"
       },
+      "Envelope_list_BootstrapItem__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BootstrapItem"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[BootstrapItem]]",
+        "type": "object"
+      },
       "Envelope_list_CapabilityRoute__": {
         "properties": {
           "data": {
@@ -186,6 +234,23 @@
         },
         "required": ["data"],
         "title": "Envelope[list[CapabilityRoute]]",
+        "type": "object"
+      },
+      "Envelope_list_JobInfo__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/JobInfo"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[JobInfo]]",
         "type": "object"
       },
       "Envelope_list_ProviderInfo__": {
@@ -248,6 +313,126 @@
         "required": ["status", "version", "mode", "storage", "configured_providers"],
         "title": "Health",
         "type": "object"
+      },
+      "JobInfo": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dataset it fills, e.g. \"prices\".",
+            "title": "Dataset"
+          },
+          "done": {
+            "default": 0,
+            "title": "Done",
+            "type": "integer"
+          },
+          "eta_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta Seconds"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Job type, e.g. \"sync_universe\".",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "default": "",
+            "description": "Plain-language status; never a traceback.",
+            "title": "Message",
+            "type": "string"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/JobState"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None while the size is unknown.",
+            "title": "Total"
+          },
+          "unit": {
+            "default": "items",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": ["id", "kind", "label", "state", "created_at"],
+        "title": "JobInfo",
+        "type": "object"
+      },
+      "JobState": {
+        "enum": ["queued", "running", "succeeded", "failed", "skipped"],
+        "title": "JobState",
+        "type": "string"
       },
       "Meta": {
         "properties": {
@@ -814,6 +999,64 @@
         },
         "summary": "Health",
         "tags": ["system"]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "description": "Running and queued jobs, then recently finished ones.",
+        "operationId": "listJobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_JobInfo__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Jobs",
+        "tags": ["jobs"]
+      }
+    },
+    "/api/v1/jobs/bootstrap": {
+      "get": {
+        "description": "Datasets the first sync fills, with the latest job for each (nothing is started).",
+        "operationId": "getBootstrap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_BootstrapItem__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Bootstrap",
+        "tags": ["jobs"]
+      },
+      "post": {
+        "description": "Start the first sync: bootstrap jobs that never ran, or whose last run failed.\n\nSkipped jobs (nothing to do, e.g. no provider) are left for the scheduler to rerun when\nproviders change, so reopening the wizard doesn't pile up identical skipped runs.",
+        "operationId": "startBootstrap",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_BootstrapItem__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start Bootstrap",
+        "tags": ["jobs"]
       }
     },
     "/api/v1/onboarding": {

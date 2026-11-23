@@ -10,6 +10,7 @@ import { DeltaBadge } from "./delta-badge";
 import { FreshnessBadge, freshnessLabel } from "./freshness-badge";
 import { PercentileBar, percentileBucket } from "./percentile-bar";
 import { PriceTicker } from "./price-ticker";
+import { ProgressBar } from "./progress-bar";
 import { Sparkline, sparklineGeometry } from "./sparkline";
 import { StatGrid } from "./stat-grid";
 import { ErrorState } from "./states";
@@ -113,6 +114,28 @@ describe("StatGrid", () => {
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "P/E" })).toHaveFocus();
     expect((await screen.findAllByText("Price over earnings.")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("ProgressBar", () => {
+  it("clamps and exposes progress, or indeterminate when the size is unknown", () => {
+    render(
+      <>
+        <ProgressBar label="Prices" value={0.4} valueText="200 of 500 symbols" />
+        <ProgressBar label="Over" value={1.7} />
+        <ProgressBar label="Universe" value={null} />
+      </>,
+    );
+    const prices = screen.getByRole("progressbar", { name: "Prices" });
+    expect(prices).toHaveAttribute("aria-valuenow", "40");
+    expect(prices).toHaveAttribute("aria-valuetext", "200 of 500 symbols");
+    expect(screen.getByRole("progressbar", { name: "Over" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
+    const universe = screen.getByRole("progressbar", { name: "Universe" });
+    expect(universe).not.toHaveAttribute("aria-valuenow");
+    expect(universe.querySelector("[data-indeterminate]")).not.toBeNull();
   });
 });
 

@@ -44,6 +44,7 @@ export {
   type PercentileBarProps,
   percentileBucket,
 } from "./components/percentile-bar";
+export { ProgressBar, type ProgressBarProps, type ProgressTone } from "./components/progress-bar";
 export { PriceTicker, type PriceTickerProps } from "./components/price-ticker";
 export { ProviderBadge, type ProviderBadgeProps } from "./components/provider-badge";
 export { Sparkline, type SparklineProps, sparklineGeometry } from "./components/sparkline";
