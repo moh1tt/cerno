@@ -1,0 +1,192 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - www.sec.gov
+      user-agent:
+      - cerno-tests fixtures@cerno.invalid
+    method: GET
+    uri: https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&count=100&output=atom&owner=include&start=0&type=10-K
+  response:
+    body:
+      string: "<?xml version=\"1.0\" encoding=\"ISO-8859-1\" ?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n<title>Latest
+        Filings - Mon, 23 Nov 2026 12:22:40 EST</title>\n<link rel=\"alternate\" href=\"/cgi-bin/browse-edgar?action=getcurrent\"/>\n<link
+        rel=\"self\" href=\"/cgi-bin/browse-edgar?action=getcurrent\"/>\n<id>https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent</id>\n<author><name>Webmaster</name><email>webmaster@sec.gov</email></author>\n<updated>2026-11-23T12:22:40-05:00</updated>\n<entry>\n<title>10-K
+        - i3 Verticals, Inc. (0001728688) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1728688/000172868826000055/0001728688-26-000055-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001728688-26-000055 &lt;b&gt;Size:&lt;/b&gt; 14 MB\n</summary>\n<updated>2026-11-20T16:15:44-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001728688-26-000055</id>\n</entry><entry>\n<title>10-K
+        - PTC INC. (0000857005) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/857005/000119312526470217/0001193125-26-470217-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001193125-26-470217 &lt;b&gt;Size:&lt;/b&gt; 23 MB\n</summary>\n<updated>2026-11-20T16:02:25-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001193125-26-470217</id>\n</entry><entry>\n<title>10-K
+        - GEOSPACE TECHNOLOGIES CORP (0001001115) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1001115/000143774926037884/0001437749-26-037884-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001437749-26-037884 &lt;b&gt;Size:&lt;/b&gt; 10 MB\n</summary>\n<updated>2026-11-20T15:15:13-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001437749-26-037884</id>\n</entry><entry>\n<title>10-K
+        - DIGI INTERNATIONAL INC (0000854775) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/854775/000085477526000031/0000854775-26-000031-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000854775-26-000031 &lt;b&gt;Size:&lt;/b&gt; 11 MB\n</summary>\n<updated>2026-11-20T14:17:45-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000854775-26-000031</id>\n</entry><entry>\n<title>10-K
+        - CABOT CORP (0000016040) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/16040/000119312526469897/0001193125-26-469897-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001193125-26-469897 &lt;b&gt;Size:&lt;/b&gt; 32 MB\n</summary>\n<updated>2026-11-20T14:15:09-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001193125-26-469897</id>\n</entry><entry>\n<title>10-K
+        - MOOG INC. (0000067887) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/67887/000162828026075202/0001628280-26-075202-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001628280-26-075202 &lt;b&gt;Size:&lt;/b&gt; 20 MB\n</summary>\n<updated>2026-11-20T12:54:48-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001628280-26-075202</id>\n</entry><entry>\n<title>10-K
+        - NATIONAL FUEL GAS CO (0000070145) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/70145/000007014526000042/0000070145-26-000042-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000070145-26-000042 &lt;b&gt;Size:&lt;/b&gt; 21 MB\n</summary>\n<updated>2026-11-20T12:52:50-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000070145-26-000042</id>\n</entry><entry>\n<title>10-K
+        - ASHLAND INC. (0001674862) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/1674862/000119312526469716/0001193125-26-469716-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001193125-26-469716 &lt;b&gt;Size:&lt;/b&gt; 47 MB\n</summary>\n<updated>2026-11-20T12:17:38-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001193125-26-469716</id>\n</entry><entry>\n<title>10-K
+        - Golub Capital Private Credit Fund (0001930087) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1930087/000193008726000131/0001930087-26-000131-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001930087-26-000131 &lt;b&gt;Size:&lt;/b&gt; 60 MB\n</summary>\n<updated>2026-11-20T09:31:37-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001930087-26-000131</id>\n</entry><entry>\n<title>10-K
+        - IES Holdings, Inc. (0001048268) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1048268/000104826826000175/0001048268-26-000175-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-20 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001048268-26-000175 &lt;b&gt;Size:&lt;/b&gt; 11 MB\n</summary>\n<updated>2026-11-20T07:48:12-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001048268-26-000175</id>\n</entry><entry>\n<title>10-K
+        - Helmerich &amp; Payne, Inc. (0000046765) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/46765/000004676526000064/0000046765-26-000064-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000046765-26-000064 &lt;b&gt;Size:&lt;/b&gt; 20 MB\n</summary>\n<updated>2026-11-19T17:21:47-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000046765-26-000064</id>\n</entry><entry>\n<title>10-K/A
+        - Brand Engagement Network Inc. (0001838163) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1838163/000149315226053306/0001493152-26-053306-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001493152-26-053306 &lt;b&gt;Size:&lt;/b&gt; 1 MB\n</summary>\n<updated>2026-11-19T17:15:48-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K/A\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001493152-26-053306</id>\n</entry><entry>\n<title>10-K
+        - UGI CORP /PA/ (0000884614) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/884614/000088461426000070/0000884614-26-000070-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000884614-26-000070 &lt;b&gt;Size:&lt;/b&gt; 24 MB\n</summary>\n<updated>2026-11-19T17:12:34-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000884614-26-000070</id>\n</entry><entry>\n<title>10-K/A
+        - ULIXE CORP. (0001842138) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/1842138/000182912626012677/0001829126-26-012677-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001829126-26-012677 &lt;b&gt;Size:&lt;/b&gt; 246 KB\n</summary>\n<updated>2026-11-19T16:50:18-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K/A\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001829126-26-012677</id>\n</entry><entry>\n<title>10-K
+        - JEWETT CAMERON TRADING CO LTD (0000885307) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/885307/000140025326000045/0001400253-26-000045-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001400253-26-000045 &lt;b&gt;Size:&lt;/b&gt; 9 MB\n</summary>\n<updated>2026-11-19T16:40:37-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001400253-26-000045</id>\n</entry><entry>\n<title>10-K
+        - VALVOLINE INC (0001674910) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/1674910/000167491026000083/0001674910-26-000083-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001674910-26-000083 &lt;b&gt;Size:&lt;/b&gt; 29 MB\n</summary>\n<updated>2026-11-19T16:31:56-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001674910-26-000083</id>\n</entry><entry>\n<title>10-K
+        - Post Holdings, Inc. (0001530950) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1530950/000153095026000101/0001530950-26-000101-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001530950-26-000101 &lt;b&gt;Size:&lt;/b&gt; 27 MB\n</summary>\n<updated>2026-11-19T16:20:59-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001530950-26-000101</id>\n</entry><entry>\n<title>10-K
+        - PLEXUS CORP (0000785786) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/785786/000078578626000067/0000785786-26-000067-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000785786-26-000067 &lt;b&gt;Size:&lt;/b&gt; 12 MB\n</summary>\n<updated>2026-11-19T16:19:41-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000785786-26-000067</id>\n</entry><entry>\n<title>10-K
+        - IT TECH PACKAGING, INC. (0001358190) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1358190/000121390026122251/0001213900-26-122251-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001213900-26-122251 &lt;b&gt;Size:&lt;/b&gt; 29 MB\n</summary>\n<updated>2026-11-19T16:15:53-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001213900-26-122251</id>\n</entry><entry>\n<title>10-K
+        - Azenta, Inc. (0000933974) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/933974/000162828026075072/0001628280-26-075072-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001628280-26-075072 &lt;b&gt;Size:&lt;/b&gt; 18 MB\n</summary>\n<updated>2026-11-19T16:06:14-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001628280-26-075072</id>\n</entry><entry>\n<title>10-K
+        - MAXIMUS, INC. (0001032220) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/1032220/000103222026000056/0001032220-26-000056-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001032220-26-000056 &lt;b&gt;Size:&lt;/b&gt; 12 MB\n</summary>\n<updated>2026-11-19T15:37:53-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001032220-26-000056</id>\n</entry><entry>\n<title>10-K
+        - NEW JERSEY RESOURCES CORP (0000356309) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/356309/000035630926000040/0000356309-26-000040-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000356309-26-000040 &lt;b&gt;Size:&lt;/b&gt; 25 MB\n</summary>\n<updated>2026-11-19T15:28:23-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000356309-26-000040</id>\n</entry><entry>\n<title>10-K
+        - Woodward, Inc. (0000108312) (Filer)</title>\n<link rel=\"alternate\" type=\"text/html\"
+        href=\"https://www.sec.gov/Archives/edgar/data/108312/000119312526468267/0001193125-26-468267-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001193125-26-468267 &lt;b&gt;Size:&lt;/b&gt; 40 MB\n</summary>\n<updated>2026-11-19T14:08:55-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001193125-26-468267</id>\n</entry><entry>\n<title>10-K
+        - LIQUIDITY SERVICES INC (0001235468) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1235468/000119312526468147/0001193125-26-468147-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001193125-26-468147 &lt;b&gt;Size:&lt;/b&gt; 24 MB\n</summary>\n<updated>2026-11-19T12:59:20-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001193125-26-468147</id>\n</entry><entry>\n<title>10-K
+        - Air Products &amp; Chemicals, Inc. (0000002969) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/2969/000000296926000050/0000002969-26-000050-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000002969-26-000050 &lt;b&gt;Size:&lt;/b&gt; 25 MB\n</summary>\n<updated>2026-11-19T10:12:06-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000002969-26-000050</id>\n</entry><entry>\n<title>10-K
+        - KULICKE &amp; SOFFA INDUSTRIES INC (0000056978) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/56978/000005697826000040/0000056978-26-000040-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0000056978-26-000040 &lt;b&gt;Size:&lt;/b&gt; 14 MB\n</summary>\n<updated>2026-11-19T08:43:01-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0000056978-26-000040</id>\n</entry><entry>\n<title>10-K
+        - NORTHERN TECHNOLOGIES INTERNATIONAL CORP (0000875582) (Filer)</title>\n<link
+        rel=\"alternate\" type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/875582/000117184326007589/0001171843-26-007589-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001171843-26-007589 &lt;b&gt;Size:&lt;/b&gt; 12 MB\n</summary>\n<updated>2026-11-19T08:00:56-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001171843-26-007589</id>\n</entry><entry>\n<title>10-K
+        - Warner Music Group Corp. (0001319161) (Filer)</title>\n<link rel=\"alternate\"
+        type=\"text/html\" href=\"https://www.sec.gov/Archives/edgar/data/1319161/000131916126000042/0001319161-26-000042-index.htm\"/>\n<summary
+        type=\"html\">\n &lt;b&gt;Filed:&lt;/b&gt; 2026-11-19 &lt;b&gt;AccNo:&lt;/b&gt;
+        0001319161-26-000042 &lt;b&gt;Size:&lt;/b&gt; 16 MB\n</summary>\n<updated>2026-11-19T07:42:32-05:00</updated>\n<category
+        scheme=\"https://www.sec.gov/\" label=\"form type\" term=\"10-K\"/>\n<id>urn:tag:sec.gov,2008:accession-number=0001319161-26-000042</id>\n</entry></feed>\n"
+    headers:
+      cache-control:
+      - no-cache
+      connection:
+      - keep-alive
+      content-length:
+      - '16154'
+      content-type:
+      - application/xml; charset=utf-8
+      date:
+      - Mon, 23 Nov 2026 17:22:40 GMT
+      server:
+      - Express
+      set-cookie:
+      - _abck=BC783BD0195DB38C8E928AC159A48963~-1~YAAQHkrcF8U9FNahAQAAwmluCRBfLKpL/xOIGWosfiBKvC9nKi5h4vItPOVVqnkRfNNwY1Mjipvbg48aM9ySOkwJdXK9fpPNeE2/+9ORUWy+VJOwxwEH596/snq4/BtWDzKHQ65g8tG63Wq6KFQtkkoC9TgJ4fIIL7ts7mrG4w5nv0ePk8LccwAB8kNhkW4pVjGrAjLNV7Nr6U1zix6a1saxtvcN15V7vKh72KGdwOwSYOFkw7qKbmHgAJ6VFiiKSQguvvlNe9f/w+A5zoe6LwIvuTYGUF1OairrJRDhAhxFeeSLc4ujPznuXONGAOVyzCSjVqhTHC3bnJhHJprgX3MMrYSSddApa9g5fktg4fM3ZBEYFaF6eBE4tUZjOyIuaOphopHy18Mtyu7Z+7YLUvMivEWMEMQ0rbJMQ3WzDk1o26BnL+WvR/x9OfV2xQ==~-1~-1~-1~-1~-1;
+        Domain=.sec.gov; Path=/; Expires=Tue, 23 Nov 2027 17:22:40 GMT; Max-Age=31536000;
+        SameSite=None; Secure
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains ; preload
+      vary:
+      - Accept-Encoding
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+version: 1

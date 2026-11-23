@@ -36,6 +36,7 @@ class Capability(StrEnum):
     NEWS_HEADLINES = "news.headlines"
     NEWS_STREAM = "news.stream"
     FILINGS_LIST = "filings.list"
+    FILINGS_LATEST = "filings.latest"
     FILINGS_DOCUMENT = "filings.document"
     TRANSCRIPTS_GET = "transcripts.get"
     SOCIAL_MENTIONS = "social.mentions"
@@ -84,6 +85,7 @@ SIGNATURES: dict[Capability, CapabilitySignature] = {
     C.NEWS_HEADLINES: CapabilitySignature(s.NewsRequest, list[s.NewsItem]),
     C.NEWS_STREAM: CapabilitySignature(s.StreamRequest, s.NewsItem, streaming=True),
     C.FILINGS_LIST: CapabilitySignature(s.FilingsRequest, list[s.Filing]),
+    C.FILINGS_LATEST: CapabilitySignature(s.LatestFilingsRequest, list[s.LatestFiling]),
     C.FILINGS_DOCUMENT: CapabilitySignature(s.FilingDocumentRequest, s.FilingDocument),
     C.TRANSCRIPTS_GET: CapabilitySignature(s.TranscriptRequest, s.Transcript),
     C.SOCIAL_MENTIONS: CapabilitySignature(s.SocialRequest, list[s.SocialPost]),

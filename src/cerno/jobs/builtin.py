@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from cerno.jobs import classify, fundamentals, identify
+from cerno.jobs import classify, filings, fundamentals, identify
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -25,6 +25,8 @@ from cerno.plugin_sdk import NotFoundError
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import (
     IdentifiersRequest,
+    LatestFiling,
+    LatestFilingsRequest,
     Profile,
     SecurityIdentifiers,
     SecurityRef,
@@ -425,6 +427,83 @@ async def _fill_gaps(
     )
 
 
+def _plural(n: int, one: str, many: str) -> str:
+    return f"{n:,} {one if n == 1 else many}"
+
+
+def watch_filings(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """New 10-Ks/10-Qs from SEC's latest-filings feed refresh statements: `cerno.jobs.filings`."""
+
+    async def run(handle: JobHandle) -> str:
+        if not any(layer.registry.get(p) for p in filings.PROVIDERS):
+            await handle.skip("No provider offers a filings feed; add SEC EDGAR (free)")
+            return ""
+        now = datetime.now(UTC)
+        since = await asyncio.to_thread(filings.since, storage.duck)
+        try:
+            routed = await layer.router.call(
+                Capability.FILINGS_LATEST,
+                LatestFilingsRequest(
+                    forms=list(filings.FORMS), since=since, limit=filings.FEED_LIMIT
+                ),
+                providers=filings.PROVIDERS,
+                use_cache=False,
+            )
+            seen: list[LatestFiling] = routed.data
+        except NotFoundError:
+            seen = []
+        except AllProvidersFailedError as error:
+            await handle.fail(_failure(layer, error))
+            return ""
+        changed = await asyncio.to_thread(filings.record, storage.duck, seen)
+
+        watched = await asyncio.to_thread(_watched, storage)
+        todo, due = await asyncio.to_thread(
+            fundamentals.pending,
+            storage.duck,
+            now,
+            watched=watched,
+            limit=filings.REFRESH_PER_RUN,
+            reports_only=True,
+        )
+        handle.info.unit = "companies"
+        await handle.progress(0, len(todo), f"Refreshing {len(todo):,} companies with new reports")
+        refreshed = 0
+        stopped = ""
+        for company in todo:
+            try:
+                await fundamentals.fetch_one(layer, storage.duck, company, now)
+            except MissingCapabilityError:
+                stopped = "no provider offers XBRL facts"
+            except AllProvidersFailedError as error:
+                stopped = _failure(layer, error)
+            if stopped:
+                break
+            refreshed += 1
+            await handle.advance()
+
+        parts = [
+            _plural(len(seen), "report filed", "reports filed")
+            + (f" · {_plural(len(changed), 'known company', 'known companies')}" if seen else "")
+        ]
+        if todo:
+            parts.append(f"{_plural(refreshed, 'company', 'companies')} refreshed")
+        if due - refreshed > 0 and not stopped:
+            parts.append(f"{due - refreshed:,} left for the next run")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "watch_filings",
+        "Filing watcher",
+        None,
+        run,
+        schedule="*/10 * * * *",
+        retries=0,  # the next run is 10 minutes away anyway
+    )
+
+
 def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
     classification = classify_issuers(layer, storage)
 
@@ -441,3 +520,4 @@ def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: St
     tracker.register(classification)
     tracker.register(identification)
     tracker.register(statements)
+    tracker.register(watch_filings(layer, storage))

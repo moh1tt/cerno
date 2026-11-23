@@ -32,6 +32,7 @@ FIXED_TTL: dict[C, timedelta] = {
     C.OWNERSHIP_INSTITUTIONS: timedelta(days=1),
     C.NEWS_HEADLINES: timedelta(minutes=2),
     C.FILINGS_LIST: timedelta(minutes=10),
+    C.FILINGS_LATEST: timedelta(minutes=1),
     C.FILINGS_DOCUMENT: timedelta(days=30),
     C.TRANSCRIPTS_GET: timedelta(days=30),
     C.SOCIAL_MENTIONS: timedelta(minutes=5),

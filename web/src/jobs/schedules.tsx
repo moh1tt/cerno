@@ -231,7 +231,7 @@ export function Schedules() {
         ))}
       </ul>
       <p className="text-dense text-tertiary">
-        Times are US Eastern. A scheduled run that fails is retried twice, 5 and 15 minutes later.
+        Times are US Eastern. A daily run that fails is retried twice, 5 and 15 minutes later.
       </p>
     </section>
   );

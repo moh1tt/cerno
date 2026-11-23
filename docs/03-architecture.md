@@ -151,7 +151,7 @@ fundamentals.statements, fundamentals.facts_asreported, fundamentals.shares
 estimates.consensus, estimates.surprises
 corporate.splits, corporate.dividends, calendar.earnings
 ownership.insiders, ownership.institutions
-news.headlines, news.stream, filings.list, filings.document, transcripts.get
+news.headlines, news.stream, filings.list, filings.latest, filings.document, transcripts.get
 social.mentions
 macro.series
 llm.chat, llm.embed
@@ -228,7 +228,8 @@ Universe scope is configurable: default sync = watchlists + portfolio + S&P 500 
 |---|---|---|
 | `sync_universe` | daily 06:00 | SEC company tickers (free) + provider reference |
 | `sync_bars_daily` | 17:30 + on-demand when a ticker is opened | budget-aware |
-| `sync_fundamentals` | daily 07:00 ET: tracked issuers (watched + S&P 500) older than 30 days, 150/run; other issuers on first open. EDGAR filing watcher every 10 min (P1-03d) | PIT |
+| `sync_fundamentals` | daily 07:00 ET: tracked issuers (watched + S&P 500) older than 30 days or with a new report, 150/run; other issuers on first open | PIT |
+| `watch_filings` | every 10 min: SEC latest-filings feed (`filings.latest`) → `issuer.report_at`; refreshes tracked issuers with a new 10-K/10-Q at once (20/run), others on next open; one recheck 2 h after the filing if SEC's XBRL lagged | no retries; history capped per job |
 | `sync_news` | every 2–5 min for tracked issuers | dedupe, NLP enrich if `nlp` extra installed |
 | `compute_factors` | after bars/fundamentals | universe = tracked + S&P 500 |
 | `graph_refresh` | on start + weekly; extraction on new 10-K if LLM configured | merges bundled dataset with local extractions |
