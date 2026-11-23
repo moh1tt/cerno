@@ -99,10 +99,11 @@ def test_plan_lists_every_dataset() -> None:
     assert plan["universe"].job is None
 
 
-def test_api_without_jobs(client: TestClient) -> None:
+def test_api_before_any_run(client: TestClient) -> None:
     assert client.get("/api/v1/jobs").json()["data"] == []
-    plan = client.post("/api/v1/jobs/bootstrap", json={}).json()["data"]
-    assert len(plan) == 6 and not any(i["available"] or i["job"] for i in plan)
+    plan = client.get("/api/v1/jobs/bootstrap").json()["data"]
+    assert len(plan) == 6 and not any(i["job"] for i in plan)
+    assert [i["dataset"] for i in plan if i["available"]] == ["universe"]  # built in
     assert client.post("/api/v1/jobs/bootstrap", content="x").status_code == 415
 
 

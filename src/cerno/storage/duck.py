@@ -49,14 +49,21 @@ class DuckDB:
         self.path = str(path)
         self._conn = duckdb.connect(self.path)
         self._lock = threading.Lock()
+        self._idle = threading.Condition()
+        self._open = 0
 
     @contextmanager
     def cursor(self) -> Iterator[duckdb.DuckDBPyConnection]:
+        with self._idle:
+            self._open += 1
         cur = self._conn.cursor()
         try:
             yield cur
         finally:
             cur.close()
+            with self._idle:
+                self._open -= 1
+                self._idle.notify_all()
 
     def applied_versions(self) -> set[int]:
         with self.cursor() as cur:
@@ -92,5 +99,9 @@ class DuckDB:
                 applied_now.append(migration.name)
         return applied_now
 
-    def close(self) -> None:
+    def close(self, timeout: float = 30.0) -> None:
+        """Close once in-flight cursors finish (a job's worker thread may still be writing
+        when the app shuts down; cancelling the task doesn't stop the thread)."""
+        with self._idle:
+            self._idle.wait_for(lambda: self._open == 0, timeout=timeout)
         self._conn.close()

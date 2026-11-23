@@ -22,6 +22,8 @@ from cerno.app import (
 from cerno.app.auth import PasswordMiddleware
 from cerno.core.paths import DataDir
 from cerno.core.settings import Settings, get_settings
+from cerno.jobs.builtin import register_builtin_jobs
+from cerno.jobs.scheduler import JobScheduler
 from cerno.jobs.tracker import JobTracker
 from cerno.providers import build_provider_layer
 from cerno.storage import open_storage
@@ -38,9 +40,14 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
             storage, use_keyring=settings.cerno_keyring and not settings.cerno_container
         )
         app.state.providers = providers
+        register_builtin_jobs(app.state.jobs, providers, storage)
+        scheduler = JobScheduler(app.state.jobs, storage.sessions)
+        app.state.scheduler = scheduler
+        scheduler.start()
         try:
             yield
         finally:
+            scheduler.shutdown()
             await app.state.jobs.aclose()
             await providers.aclose()
             storage.close()

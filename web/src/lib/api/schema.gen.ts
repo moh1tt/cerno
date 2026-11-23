@@ -151,6 +151,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/jobs/schedules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Schedules
+     * @description Every job with its schedule, next run and last run (history survives restarts).
+     */
+    get: operations["listJobSchedules"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/schedules/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Schedule
+     * @description Change when a job runs, reset it to the default, or turn it off/on.
+     */
+    put: operations["updateJobSchedule"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/schedules/{kind}/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Run Now
+     * @description Run a job now (returns the running one if it's already going).
+     */
+    post: operations["runJobNow"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/onboarding": {
     parameters: {
       query?: never;
@@ -432,6 +492,12 @@ export interface components {
       data: components["schemas"]["ProviderInfo"][];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[list[ScheduleInfo]] */
+    Envelope_list_ScheduleInfo__: {
+      /** Data */
+      data: components["schemas"]["ScheduleInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -673,6 +739,56 @@ export interface components {
       configured: boolean;
       /** Id */
       id: string;
+    };
+    /** RunInfo */
+    RunInfo: {
+      /** Finished At */
+      finished_at?: string | null;
+      /** Message */
+      message: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      state: components["schemas"]["JobState"];
+    };
+    /** ScheduleInfo */
+    ScheduleInfo: {
+      /**
+       * Cron
+       * @description Current cron (US/Eastern); None = runs on demand only.
+       */
+      cron: string | null;
+      /** Dataset */
+      dataset?: string | null;
+      /** Default Cron */
+      default_cron: string | null;
+      /** Enabled */
+      enabled: boolean;
+      /** Kind */
+      kind: string;
+      /** Label */
+      label: string;
+      last_run?: components["schemas"]["RunInfo"] | null;
+      /** Next Run At */
+      next_run_at?: string | null;
+    };
+    /** ScheduleUpdate */
+    ScheduleUpdate: {
+      /**
+       * Cron
+       * @description Five-field cron in US/Eastern, e.g. "0 6 * * 1-5".
+       */
+      cron?: string | null;
+      /** Enabled */
+      enabled?: boolean | null;
+      /**
+       * Reset
+       * @description Go back to the default schedule.
+       * @default false
+       */
+      reset: boolean;
     };
     /** StarterListInfo */
     StarterListInfo: {
@@ -922,6 +1038,92 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
+        };
+      };
+    };
+  };
+  listJobSchedules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_ScheduleInfo__"];
+        };
+      };
+    };
+  };
+  updateJobSchedule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScheduleUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  runJobNow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

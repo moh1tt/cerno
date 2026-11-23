@@ -82,6 +82,13 @@ row count, how recent its newest value is, which providers filled it, and simple
 checks (for example, price bars whose high is below their low, or graph links without a
 cited source). **Sync now** refreshes a dataset when a sync job exists for it.
 
+## Settings › Jobs
+
+Background syncs run on a schedule (US Eastern time). The company list (**Universe**) refreshes
+daily at 6:00 AM from SEC EDGAR — free, it only needs a contact email as its User-Agent. Under
+**Schedules** you can run a job now, change when it runs, or turn it off; history is kept
+across restarts, and a scheduled run that fails is retried twice.
+
 ## Where your keys are kept
 
 You can put keys in `.env` or enter them in the app (**Settings › Providers** or the setup

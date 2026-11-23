@@ -4,6 +4,7 @@ import { ListChecks } from "lucide-react";
 
 import { EmptyState, ErrorState, Loading, ProgressBar, Skeleton } from "@cerno/ui";
 
+import { Schedules } from "../jobs/schedules";
 import { JobStateIcon, jobDetail, jobProgress, jobStateText, jobTone } from "../jobs/job-progress";
 import { type JobInfo, isFinished, useJobs } from "../lib/api/use-jobs";
 import { PageHeader } from "../pages/placeholder";
@@ -88,11 +89,12 @@ export function SettingsJobsPage() {
         <EmptyState
           icon={ListChecks}
           title="No background jobs yet"
-          description="Syncs show up here as they run — the first one starts when you finish setup."
+          description="Runs show up here as they happen. The first sync starts when you finish setup; the rest follow the schedules below."
           className="max-w-4xl rounded-card border border-dashed border-strong"
         />
       )}
       <Section title="Running and queued" jobs={active} />
+      <Schedules />
       <Section title="Recent" jobs={recent} />
     </div>
   );
