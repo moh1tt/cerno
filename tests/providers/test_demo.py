@@ -32,7 +32,7 @@ from cerno.providers import build_provider_layer
 from cerno.providers.builtin.demo import DemoConfig, DemoProvider, build, replay, synth
 from cerno.providers.builtin.demo.news import EVENTS, load_news
 from cerno.providers.builtin.demo.store import SEC_TABLES, default_data_dir, read_table
-from cerno.providers.builtin.demo.universe import TICKERS
+from cerno.providers.builtin.demo.universe import ETFS, TICKERS
 
 NOW = datetime.now(UTC)
 
@@ -251,8 +251,9 @@ def test_build_is_deterministic(tmp_path: Path) -> None:
         for table in SEC_TABLES:
             shutil.copy(default_data_dir() / f"{table}.parquet", out / f"{table}.parquet")
         counts = build.build_synthetic(out, n_sessions=60)
-        assert counts["bars_1d"] == 60 * len(TICKERS)
-        assert counts["bars_1m"] == synth.LOOP_MINUTES * len(TICKERS)
+        priced = len(TICKERS) + len(ETFS)  # the index ETFs have prices only
+        assert counts["bars_1d"] == 60 * priced
+        assert counts["bars_1m"] == synth.LOOP_MINUTES * priced
     for name in ("bars_1d", "bars_1m", "estimates", "surprises"):
         a, b = (tmp_path / r / f"{name}.parquet" for r in "ab")
         assert a.read_bytes() == b.read_bytes(), name
@@ -354,3 +355,15 @@ async def test_registry_enables_demo_without_config() -> None:
         assert routed.provider == "demo" and routed.delayed is False
     finally:
         await layer.aclose()
+
+
+async def test_index_etfs_have_prices_but_no_company() -> None:
+    demo = DemoProvider(DemoConfig(), ProviderContext(http=httpx.AsyncClient()))
+    quotes = await demo.quotes_snapshot(QuotesRequest(symbols=["SPY", "QQQ", "IWM"]))
+    assert [q.symbol for q in quotes] == ["SPY", "QQQ", "IWM"]
+    bars = await demo.bars_daily(
+        BarsRequest(symbol="SPY", start=date(2000, 1, 1), end=date(2100, 1, 1))
+    )
+    assert bars[-1].close == 650.0
+    with pytest.raises(NotFoundError):
+        await demo.reference_profile(SymbolRequest(symbol="SPY"))

@@ -5,9 +5,12 @@ export const MINUS = "−";
 
 export type Direction = "up" | "down" | "flat";
 
-export function direction(value: number | null | undefined): Direction {
-  if (value == null || Number.isNaN(value) || value === 0) return "flat";
-  return value > 0 ? "up" : "down";
+/** Sign of `value`; with `digits`, of the value as displayed (−0.001 at 2 digits is flat). */
+export function direction(value: number | null | undefined, digits?: number): Direction {
+  if (value == null || Number.isNaN(value)) return "flat";
+  const shown = digits == null ? value : Number(value.toFixed(digits));
+  if (shown === 0) return "flat";
+  return shown > 0 ? "up" : "down";
 }
 
 const formatters = new Map<string, Intl.NumberFormat>();

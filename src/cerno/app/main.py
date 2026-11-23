@@ -18,6 +18,7 @@ from cerno.app import (
     routes_jobs,
     routes_onboarding,
     routes_providers,
+    routes_quotes,
     spa,
     ws,
 )
@@ -28,7 +29,9 @@ from cerno.jobs.builtin import register_builtin_jobs
 from cerno.jobs.scheduler import JobScheduler
 from cerno.jobs.tracker import JobTracker
 from cerno.providers import build_provider_layer
+from cerno.quotes.service import QuoteService
 from cerno.storage import open_storage
+from cerno.storage.watched import watched_symbols
 
 
 def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> FastAPI:
@@ -48,9 +51,18 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
         scheduler = JobScheduler(app.state.jobs, storage.sessions)
         app.state.scheduler = scheduler
         scheduler.start()
+        hub: ws.Hub = app.state.hub
+        quotes = QuoteService(
+            providers, hub.publish, hub.active_channels, lambda: watched_symbols(storage),
+            storage.duck,
+        )  # fmt: skip
+        app.state.quotes = quotes
+        hub.snapshot = quotes.cached
+        quotes.start()
         try:
             yield
         finally:
+            await quotes.stop()
             scheduler.shutdown()
             await app.state.jobs.aclose()
             await providers.aclose()
@@ -81,6 +93,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_datasets.mutating)
     app.include_router(routes_fundamentals.router)
     app.include_router(routes_bars.router)
+    app.include_router(routes_quotes.router)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.

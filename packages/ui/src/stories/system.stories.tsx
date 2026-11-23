@@ -89,7 +89,21 @@ export const StatusBars: Story = () => (
       warnings={["FMP budget 92% used"]}
       version="0.1.0"
     />
-    <StatusBar market={{ state: "closed" }} stream={{ state: "demo" }} version="0.1.0" />
+    <StatusBar
+      market={{ state: "pre" }}
+      stream={{ state: "polling", provider: "Tiingo", detail: "every 6m", symbols: 3 }}
+      version="0.1.0"
+    />
+    <StatusBar
+      market={{ state: "open", label: "Market open · closes 1:00 PM" }}
+      stream={{ state: "delayed", provider: "Alpaca", symbols: 30 }}
+      version="0.1.0"
+    />
+    <StatusBar
+      market={{ state: "closed", label: "Market closed · Thanksgiving Day" }}
+      stream={{ state: "demo" }}
+      version="0.1.0"
+    />
   </div>
 );
 

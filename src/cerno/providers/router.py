@@ -265,12 +265,21 @@ class CapabilityRouter:
         return max(min(waits), timedelta(0)) if waits else None
 
     async def stream(
-        self, capability: Capability, request: Model
+        self,
+        capability: Capability,
+        request: Model,
+        *,
+        providers: Sequence[str] | None = None,
     ) -> tuple[Provider, AsyncIterator[Any]]:
-        """Open a stream on the best available provider (fallback is the caller's job)."""
+        """Open a stream on the best available provider (fallback is the caller's job);
+        `providers` limits and orders the candidates, like `call`."""
         if not capability.signature.streaming:
             raise TypeError(f"{capability.value} is not a stream")
-        for provider in self.chain(capability):
+        chain = self.chain(capability)
+        if providers is not None:
+            by_id = {p.id: p for p in chain}
+            chain = [by_id[pid] for pid in providers if pid in by_id]
+        for provider in chain:
             if self.breaker.allow(provider.id) and not self.plan_restricted(
                 provider.id, capability
             ):

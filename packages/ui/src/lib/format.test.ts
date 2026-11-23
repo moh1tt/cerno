@@ -40,6 +40,9 @@ describe("format", () => {
     expect(direction(-2)).toBe("down");
     expect(direction(0)).toBe("flat");
     expect(direction(null)).toBe("flat");
+    expect(direction(-0.001, 2)).toBe("flat"); // shows as 0.00
+    expect(direction(-0.005, 2)).toBe("down"); // shows as -0.01
+    expect(direction(0.004)).toBe("up");
   });
 
   it("maps values onto the 9-step heat scale with clamping", () => {

@@ -11,11 +11,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time
 from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from cerno.jobs.universe import stage_rows
+from cerno.market.calendar import is_session, previous_session
 from cerno.plugin_sdk.schemas import Adjustment, Bar, Dividend, Split
 from cerno.quant.adjust import Breakpoint, DividendEvent, SplitEvent, breakpoints
 from cerno.storage.duck import DuckDB
@@ -33,12 +34,12 @@ class Timeframe(StrEnum):
 
 def last_close(now: datetime) -> date:
     """The latest session whose daily bar should exist: today after 17:00 New York time on a
-    weekday, else the weekday before (exchange holidays: MD-24, later)."""
+    trading day, else the trading day before (NYSE calendar, MD-24)."""
     local = now.astimezone(NEW_YORK)
-    day = local.date() if local.time() >= BARS_READY else local.date() - timedelta(days=1)
-    while day.weekday() >= 5:
-        day -= timedelta(days=1)
-    return day
+    today = local.date()
+    if is_session(today) and local.time() >= BARS_READY:
+        return today
+    return previous_session(today)
 
 
 @dataclass(frozen=True, slots=True)

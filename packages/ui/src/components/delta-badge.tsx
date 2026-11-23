@@ -26,7 +26,7 @@ export function DeltaBadge({
   variant = "text",
   className,
 }: DeltaBadgeProps) {
-  const dir = direction(value);
+  const dir = direction(value, digits);
   const text = kind === "percent" ? formatPercent(value, digits) : formatSigned(value, digits);
   return (
     <span

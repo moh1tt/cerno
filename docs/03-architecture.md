@@ -218,10 +218,11 @@ watchlist, watchlist_item, screen, alert_rule, alert_event, portfolio, txn, note
 Universe scope is configurable: default sync = watchlists + portfolio + S&P 500 + demo set; "full universe" is an opt-in job that plans itself inside provider budgets.
 
 ## 7. Real-time path
-1. `quotes.stream` plugins (Finnhub WS, Alpaca WS, paid Polygon WS) subscribe to the **active interest set** = open tabs ∪ watchlists ∪ portfolio, capped by `max_ws_symbols`; overflow symbols fall back to snapshot polling.
-2. Ticks → in-process bus → last-state cache (dict) + 1m bar builder → persisted on minute close.
-3. Browser has one WS to `/ws`; subscribes to channels (`q:AAPL`, `b1m:AAPL`, `events`, `jobs`); server coalesces at 4–10 Hz.
-4. Demo mode: replay engine emits simulated ticks from bundled intraday data so the UI always looks alive.
+1. `quotes.stream` plugins (Finnhub WS, Alpaca WS, paid Polygon WS) subscribe to the **active interest set** = symbols subscribed on `/ws` (open views, first) ∪ watchlists ∪ portfolio, capped by `max_ws_symbols`; overflow symbols, or all of them without a stream, are polled with `quotes.snapshot` in batches of 100 at an interval keeping polling ≤ 25 % of every budget window (15 min when the market is closed). Three consecutive stream failures → poll for 5 min, then retry (`cerno.quotes.service`).
+2. Ticks → last-state cache (MD-21; previous close from the quote or stored daily bars) + the current minute's bar built from ticks. The tick-built minute is live-only (charts); stored minutes come from providers' `bars.intraday` (P1-04b), since single-venue/last-trade feeds would make partial bars.
+3. Browser has one WS to `/ws`; subscribes to channels (`q:AAPL`, `b1m:AAPL`, `events`, `jobs`) and gets the cached state on subscribe; the server publishes each symbol at most 10×/s (dirty set flushed every 100 ms). `GET /api/v1/quotes` seeds, `GET /api/v1/quotes/status` feeds the status bar.
+4. Demo mode: replay engine emits simulated ticks from bundled intraday data (including SPY/QQQ/IWM for the index strip) so the UI always looks alive; demo is used only when no real provider offers quotes.
+5. Market status & holidays (MD-24): NYSE calendar in code (`cerno.market.calendar`, Rule 7.2 observance, early closes, listed special closures); `GET /api/v1/market/status`; also decides when a daily bar is final.
 
 ## 8. Jobs (in-process scheduler; all times US/Eastern; user-adjustable)
 | Job | Default schedule | Notes |

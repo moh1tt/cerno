@@ -45,6 +45,26 @@ SECTORS: dict[str, SectorModel] = {
     )
 }
 
+
+@dataclass(frozen=True, slots=True)
+class DemoEtf:
+    """An index ETF with simulated prices only (no company, filings or fundamentals): it
+    keeps the top bar's index strip alive in demo mode."""
+
+    symbol: str
+    model: SectorModel
+    close: float
+    """Final synthetic close (round numbers, not real prices)."""
+    volume: float
+
+
+ETFS: tuple[DemoEtf, ...] = (
+    DemoEtf("SPY", SectorModel("ETF SPY", 1.00, 0.00, 0.02, 0, 0.07, 0), 650.0, 70e6),
+    DemoEtf("QQQ", SectorModel("ETF QQQ", 1.20, 0.06, 0.03, 0, 0.09, 0), 580.0, 45e6),
+    DemoEtf("IWM", SectorModel("ETF IWM", 1.15, 0.08, 0.05, 0, 0.06, 0), 230.0, 30e6),
+)
+SECTORS.update({e.model.name: e.model for e in ETFS})
+
 # symbol → (sector, industry). Open, descriptive industry names (not a vendor taxonomy).
 TICKERS: dict[str, tuple[str, str]] = {
     "AAPL": ("Information Technology", "Consumer Electronics"),

@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export type MarketState = "open" | "pre" | "post" | "closed";
-export type StreamState = "live" | "polling" | "demo" | "off";
+export type StreamState = "live" | "delayed" | "polling" | "demo" | "off";
 
 export interface StatusBarProps {
   market?: { state: MarketState; label?: string };
-  stream?: { state: StreamState; provider?: string; symbols?: number };
+  stream?: { state: StreamState; provider?: string; symbols?: number; detail?: string };
   jobs?: { running: number; queued?: number; onClick?: () => void };
   warnings?: readonly string[];
   version?: string;
@@ -27,6 +27,7 @@ const MARKET = {
 
 const STREAM = {
   live: { text: "Live", dot: "bg-up" },
+  delayed: { text: "Delayed", dot: "bg-warn" },
   polling: { text: "Polling", dot: "bg-warn" },
   demo: { text: "Demo replay", dot: "bg-accent" },
   off: { text: "Stream off", dot: "bg-tertiary" },
@@ -54,7 +55,10 @@ export function StatusBar({
     ? [
         STREAM[stream.state].text,
         stream.provider,
-        stream.symbols != null ? `${stream.symbols} symbols` : undefined,
+        stream.detail,
+        stream.symbols != null
+          ? `${stream.symbols} symbol${stream.symbols === 1 ? "" : "s"}`
+          : undefined,
       ]
         .filter(Boolean)
         .join(" · ")

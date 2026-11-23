@@ -439,6 +439,19 @@
         "title": "Envelope[BarSeries]",
         "type": "object"
       },
+      "Envelope_FeedStatusOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FeedStatusOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[FeedStatusOut]",
+        "type": "object"
+      },
       "Envelope_FundamentalsTable_": {
         "properties": {
           "data": {
@@ -476,6 +489,19 @@
         },
         "required": ["data"],
         "title": "Envelope[IntradaySeries]",
+        "type": "object"
+      },
+      "Envelope_MarketStatusOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MarketStatusOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[MarketStatusOut]",
         "type": "object"
       },
       "Envelope_Onboarding_": {
@@ -576,6 +602,23 @@
         "title": "Envelope[list[ProviderInfo]]",
         "type": "object"
       },
+      "Envelope_list_QuoteOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[QuoteOut]]",
+        "type": "object"
+      },
       "Envelope_list_ScheduleInfo__": {
         "properties": {
           "data": {
@@ -591,6 +634,86 @@
         },
         "required": ["data"],
         "title": "Envelope[list[ScheduleInfo]]",
+        "type": "object"
+      },
+      "FeedStatusOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last stream error, if the stream is down.",
+            "title": "Error"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteMode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: no quotes are being followed."
+          },
+          "poll_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poll Provider"
+          },
+          "poll_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poll Seconds"
+          },
+          "polled": {
+            "title": "Polled",
+            "type": "integer"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Streaming provider.",
+            "title": "Provider"
+          },
+          "streamed": {
+            "title": "Streamed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "provider",
+          "streamed",
+          "polled",
+          "poll_provider",
+          "poll_seconds",
+          "error"
+        ],
+        "title": "FeedStatusOut",
         "type": "object"
       },
       "FundamentalCell": {
@@ -1087,6 +1210,65 @@
         "title": "LastError",
         "type": "object"
       },
+      "MarketState": {
+        "enum": ["pre", "open", "post", "closed"],
+        "title": "MarketState",
+        "type": "string"
+      },
+      "MarketStatusOut": {
+        "properties": {
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "early_close": {
+            "title": "Early Close",
+            "type": "boolean"
+          },
+          "holiday": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holiday"
+          },
+          "next_change": {
+            "format": "date-time",
+            "title": "Next Change",
+            "type": "string"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "session": {
+            "description": "Today if it trades, else the next trading day.",
+            "format": "date",
+            "title": "Session",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MarketState"
+          }
+        },
+        "required": [
+          "state",
+          "session",
+          "opens_at",
+          "closes_at",
+          "early_close",
+          "holiday",
+          "next_change"
+        ],
+        "title": "MarketStatusOut",
+        "type": "object"
+      },
       "Meta": {
         "properties": {
           "delayed": {
@@ -1432,6 +1614,154 @@
         "enum": ["ready", "missing_config", "invalid_config", "disabled", "unreadable"],
         "title": "ProviderState",
         "type": "string"
+      },
+      "QuoteMode": {
+        "enum": ["live", "delayed", "polling", "demo"],
+        "title": "QuoteMode",
+        "type": "string"
+      },
+      "QuoteOut": {
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ask"
+          },
+          "badge": {
+            "description": "Freshness label, e.g. \"Live (IEX)\" or \"Polling 60s\".",
+            "title": "Badge",
+            "type": "string"
+          },
+          "bid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fraction: 0.012 = +1.2%.",
+            "title": "Change Pct"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "last": {
+            "title": "Last",
+            "type": "number"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/QuoteMode"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "prev_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Close"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "venue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": ["symbol", "last", "ts", "provider", "mode", "badge"],
+        "title": "QuoteOut",
+        "type": "object"
       },
       "RateLimitInfo": {
         "properties": {
@@ -2402,6 +2732,26 @@
         "tags": ["jobs"]
       }
     },
+    "/api/v1/market/status": {
+      "get": {
+        "description": "NYSE session state from the built-in calendar (MD-24).",
+        "operationId": "getMarketStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_MarketStatusOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Market Status",
+        "tags": ["quotes"]
+      }
+    },
     "/api/v1/onboarding": {
       "get": {
         "description": "First-run state plus the starter lists the wizard offers.",
@@ -2619,6 +2969,68 @@
         },
         "summary": "Test Provider",
         "tags": ["providers"]
+      }
+    },
+    "/api/v1/quotes": {
+      "get": {
+        "description": "Last known quotes; symbols not seen yet are fetched now (one batched call).",
+        "operationId": "getQuotes",
+        "parameters": [
+          {
+            "description": "Comma-separated, e.g. AAPL,MSFT.",
+            "in": "query",
+            "name": "symbols",
+            "required": true,
+            "schema": {
+              "description": "Comma-separated, e.g. AAPL,MSFT.",
+              "title": "Symbols",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_QuoteOut__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Quotes",
+        "tags": ["quotes"]
+      }
+    },
+    "/api/v1/quotes/status": {
+      "get": {
+        "operationId": "getQuoteFeed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FeedStatusOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Feed",
+        "tags": ["quotes"]
       }
     }
   }

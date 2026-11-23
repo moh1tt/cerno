@@ -271,6 +271,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/market/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Market Status
+     * @description NYSE session state from the built-in calendar (MD-24).
+     */
+    get: operations["getMarketStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/onboarding": {
     parameters: {
       query?: never;
@@ -353,6 +373,43 @@ export interface paths {
      * @description Run the provider's healthcheck with the supplied values (not saved).
      */
     post: operations["testProvider"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Quotes
+     * @description Last known quotes; symbols not seen yet are fetched now (one batched call).
+     */
+    get: operations["getQuotes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotes/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Feed */
+    get: operations["getQuoteFeed"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -585,6 +642,11 @@ export interface components {
       data: components["schemas"]["BarSeries"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[FeedStatusOut] */
+    Envelope_FeedStatusOut_: {
+      data: components["schemas"]["FeedStatusOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[FundamentalsTable] */
     Envelope_FundamentalsTable_: {
       data: components["schemas"]["FundamentalsTable"];
@@ -598,6 +660,11 @@ export interface components {
     /** Envelope[IntradaySeries] */
     Envelope_IntradaySeries_: {
       data: components["schemas"]["IntradaySeries"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[MarketStatusOut] */
+    Envelope_MarketStatusOut_: {
+      data: components["schemas"]["MarketStatusOut"];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[Onboarding] */
@@ -635,11 +702,40 @@ export interface components {
       data: components["schemas"]["ProviderInfo"][];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[list[QuoteOut]] */
+    Envelope_list_QuoteOut__: {
+      /** Data */
+      data: components["schemas"]["QuoteOut"][];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[list[ScheduleInfo]] */
     Envelope_list_ScheduleInfo__: {
       /** Data */
       data: components["schemas"]["ScheduleInfo"][];
       meta?: components["schemas"]["Meta"];
+    };
+    /** FeedStatusOut */
+    FeedStatusOut: {
+      /**
+       * Error
+       * @description Last stream error, if the stream is down.
+       */
+      error: string | null;
+      /** @description None: no quotes are being followed. */
+      mode: components["schemas"]["QuoteMode"] | null;
+      /** Poll Provider */
+      poll_provider: string | null;
+      /** Poll Seconds */
+      poll_seconds: number | null;
+      /** Polled */
+      polled: number;
+      /**
+       * Provider
+       * @description Streaming provider.
+       */
+      provider: string | null;
+      /** Streamed */
+      streamed: number;
     };
     /** FundamentalCell */
     FundamentalCell: {
@@ -886,6 +982,40 @@ export interface components {
        */
       outcome: string;
     };
+    /**
+     * MarketState
+     * @enum {string}
+     */
+    MarketState: "pre" | "open" | "post" | "closed";
+    /** MarketStatusOut */
+    MarketStatusOut: {
+      /**
+       * Closes At
+       * Format: date-time
+       */
+      closes_at: string;
+      /** Early Close */
+      early_close: boolean;
+      /** Holiday */
+      holiday: string | null;
+      /**
+       * Next Change
+       * Format: date-time
+       */
+      next_change: string;
+      /**
+       * Opens At
+       * Format: date-time
+       */
+      opens_at: string;
+      /**
+       * Session
+       * Format: date
+       * @description Today if it trades, else the next trading day.
+       */
+      session: string;
+      state: components["schemas"]["MarketState"];
+    };
     /** Meta */
     Meta: {
       /**
@@ -1013,6 +1143,54 @@ export interface components {
      * @enum {string}
      */
     ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
+    /**
+     * QuoteMode
+     * @enum {string}
+     */
+    QuoteMode: "live" | "delayed" | "polling" | "demo";
+    /** QuoteOut */
+    QuoteOut: {
+      /** Ask */
+      ask?: number | null;
+      /**
+       * Badge
+       * @description Freshness label, e.g. "Live (IEX)" or "Polling 60s".
+       */
+      badge: string;
+      /** Bid */
+      bid?: number | null;
+      /** Change */
+      change?: number | null;
+      /**
+       * Change Pct
+       * @description Fraction: 0.012 = +1.2%.
+       */
+      change_pct?: number | null;
+      /** High */
+      high?: number | null;
+      /** Last */
+      last: number;
+      /** Low */
+      low?: number | null;
+      mode: components["schemas"]["QuoteMode"];
+      /** Open */
+      open?: number | null;
+      /** Prev Close */
+      prev_close?: number | null;
+      /** Provider */
+      provider: string;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Ts
+       * Format: date-time
+       */
+      ts: string;
+      /** Venue */
+      venue?: string | null;
+      /** Volume */
+      volume?: number | null;
+    };
     /** RateLimitInfo */
     RateLimitInfo: {
       /** Calls */
@@ -1561,6 +1739,26 @@ export interface operations {
       };
     };
   };
+  getMarketStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_MarketStatusOut_"];
+        };
+      };
+    };
+  };
   getOnboarding: {
     parameters: {
       query?: never;
@@ -1731,6 +1929,58 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getQuotes: {
+    parameters: {
+      query: {
+        /** @description Comma-separated, e.g. AAPL,MSFT. */
+        symbols: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_QuoteOut__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getQuoteFeed: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_FeedStatusOut_"];
         };
       };
     };

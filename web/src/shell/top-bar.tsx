@@ -3,22 +3,67 @@ import { Link } from "@tanstack/react-router";
 import { Bell, Menu, Search, Settings, Sparkles } from "lucide-react";
 import { Dialog } from "radix-ui";
 
-import { Tooltip, Wordmark, cn } from "@cerno/ui";
+import { DeltaBadge, Tooltip, Wordmark, cn, formatNumber } from "@cerno/ui";
+
+import { useQuote } from "../lib/live/quotes";
 
 import { modKey } from "./commands";
 import { NavList } from "./sidebar";
 import { useShell } from "./store";
 
-const INDEXES = ["SPY", "QQQ", "IWM", "VIX", "10Y"] as const;
+const ETFS = ["SPY", "QQQ", "IWM"] as const;
+/** Not tradable symbols: they need index and FRED data, which arrive with Markets. */
+const LATER = ["VIX", "10Y"] as const;
 
-/** Index strip (§4). Live index quotes arrive with the quotes API (P1-04). */
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function IndexQuote({ symbol }: { symbol: string }) {
+  const { quote, isLoading } = useQuote(symbol);
+  const pct = quote?.change_pct;
+  const tip = quote
+    ? `${symbol} ${formatNumber(quote.last, 2)} · ${quote.badge} · ${formatTime(quote.ts)} ET`
+    : isLoading
+      ? `Loading ${symbol}`
+      : `No quote for ${symbol}: add a provider with quotes (Settings › Providers)`;
+  return (
+    <li className="flex items-baseline gap-1.5 text-dense">
+      <Link
+        to="/t/$symbol"
+        params={{ symbol }}
+        className="font-mono font-medium text-secondary hover:text-primary"
+      >
+        {symbol}
+      </Link>
+      <Tooltip content={tip}>
+        <span tabIndex={0} aria-label={tip}>
+          {pct != null ? (
+            <DeltaBadge value={pct * 100} digits={2} glyph />
+          ) : (
+            <span className="tnum text-tertiary">—</span>
+          )}
+        </span>
+      </Tooltip>
+    </li>
+  );
+}
+
+/** Index strip (§4): live ETF quotes from the shared socket. */
 function IndexStrip() {
   return (
     <ul aria-label="Market indexes" className="hidden items-center gap-4 xl:flex">
-      {INDEXES.map((s) => (
+      {ETFS.map((s) => (
+        <IndexQuote key={s} symbol={s} />
+      ))}
+      {LATER.map((s) => (
         <li key={s} className="flex items-baseline gap-1.5 text-dense">
           <span className="font-mono font-medium text-secondary">{s}</span>
-          <Tooltip content="Index quotes arrive with live data (P1-04)">
+          <Tooltip content={`${s} arrives with the Markets page (index and FRED data)`}>
             <span tabIndex={0} className="tnum text-tertiary">
               —
             </span>

@@ -4,10 +4,12 @@ import { ArrowRight, Lock, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
 
-import { CapabilityGate, StatusBar, cn } from "@cerno/ui";
+import { CapabilityGate, type MarketState, StatusBar, type StreamState, cn } from "@cerno/ui";
 
 import { useHealth } from "../lib/api/use-health";
+import { type QuoteFeed, useMarketStatus, useQuoteFeed } from "../lib/api/use-market";
 import { isFinished, useJobs } from "../lib/api/use-jobs";
+import { useProviders } from "../lib/api/use-providers";
 import { NAV, SHORTCUTS, modKey } from "./commands";
 import { marketState } from "./market-hours";
 import { useShell } from "./store";
@@ -189,9 +191,46 @@ function useNow(intervalMs: number): Date {
 }
 
 /** Bottom status bar (§5.11) fed by the health endpoint and the market clock. */
+type QuoteMode = NonNullable<QuoteFeed["mode"]>;
+const MARKET_STATES: readonly string[] = ["pre", "open", "post", "closed"];
+
+const FEED_STATE = {
+  live: "live",
+  delayed: "delayed",
+  polling: "polling",
+  demo: "demo",
+} as const satisfies Record<QuoteMode, StreamState>;
+
+function pollEvery(seconds: number): string {
+  return seconds < 120 ? `every ${seconds}s` : `every ${Math.round(seconds / 60)}m`;
+}
+
+function closeTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/** Market label from the server calendar; the local clock if the server is unreachable. */
+function useMarket(now: Date): { state: MarketState; label?: string } {
+  const { data } = useMarketStatus();
+  if (!data || !MARKET_STATES.includes(data.state)) return { state: marketState(now) };
+  if (data.holiday) return { state: data.state, label: `Market closed · ${data.holiday}` };
+  if (data.state === "open" && data.early_close) {
+    return { state: "open", label: `Market open · closes ${closeTime(data.closes_at)} ET` };
+  }
+  return { state: data.state };
+}
+
 export function ShellStatusBar() {
   const { data, isError } = useHealth();
   const now = useNow(30_000);
+  const market = useMarket(now);
+  const feed = useQuoteFeed().data;
+  const providers = useProviders().data;
+  const providerName = (id: string) => providers?.find((p) => p.id === id)?.display_name ?? id;
   const navigate = useNavigate();
   const jobs = useJobs().data ?? [];
   const running = jobs.filter((j) => j.state === "running").length;
@@ -202,8 +241,21 @@ export function ShellStatusBar() {
   ];
   return (
     <StatusBar
-      market={{ state: marketState(now) }}
-      {...(data ? { stream: { state: data.mode === "demo" ? "demo" : "off" } } : {})}
+      market={market}
+      stream={
+        feed?.mode && feed.mode in FEED_STATE
+          ? {
+              state: FEED_STATE[feed.mode],
+              ...((feed.provider ?? feed.poll_provider)
+                ? { provider: providerName(feed.provider ?? feed.poll_provider ?? "") }
+                : {}),
+              ...(feed.mode === "polling" && feed.poll_seconds != null
+                ? { detail: pollEvery(feed.poll_seconds) }
+                : {}),
+              symbols: feed.streamed + feed.polled,
+            }
+          : { state: "off" }
+      }
       jobs={{ running, queued, onClick: () => void navigate({ to: "/settings/jobs" }) }}
       warnings={warnings}
       {...(data ? { version: data.version } : {})}
