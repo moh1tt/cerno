@@ -64,6 +64,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/onboarding": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Onboarding
+     * @description First-run state plus the starter lists the wizard offers.
+     */
+    get: operations["getOnboarding"];
+    /**
+     * Update Onboarding
+     * @description Record the welcome-screen choice, preset and what to track (fields left out are kept).
+     */
+    put: operations["updateOnboarding"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/providers": {
     parameters: {
       query?: never;
@@ -213,6 +237,11 @@ export interface components {
       data: components["schemas"]["Health"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[Onboarding] */
+    Envelope_Onboarding_: {
+      data: components["schemas"]["Onboarding"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[list[CapabilityRoute]] */
     Envelope_list_CapabilityRoute__: {
       /** Data */
@@ -272,6 +301,41 @@ export interface components {
        */
       provider?: string | null;
     };
+    /** Onboarding */
+    Onboarding: {
+      /** Available Lists */
+      available_lists: components["schemas"]["StarterListInfo"][];
+      /** Preset */
+      preset?: ("zero" | "starter" | "max" | "paid") | null;
+      /**
+       * Starter Lists
+       * @description Ids of the starter lists the user picked.
+       */
+      starter_lists: string[];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "demo" | "done";
+      /**
+       * Tickers
+       * @description Tickers imported by paste or CSV.
+       */
+      tickers: string[];
+      /** Updated At */
+      updated_at?: string | null;
+    };
+    /** OnboardingUpdate */
+    OnboardingUpdate: {
+      /** Preset */
+      preset?: ("zero" | "starter" | "max" | "paid") | null;
+      /** Starter Lists */
+      starter_lists?: string[] | null;
+      /** Status */
+      status?: ("new" | "demo" | "done") | null;
+      /** Tickers */
+      tickers?: string[] | null;
+    };
     /** PriorityUpdate */
     PriorityUpdate: {
       /**
@@ -306,6 +370,11 @@ export interface components {
       /** Id */
       id: string;
       last_test?: components["schemas"]["TestResult"] | null;
+      /**
+       * Rate Limits
+       * @description Declared free-tier limits.
+       */
+      rate_limits: components["schemas"]["RateLimitInfo"][];
       /** Requires Key */
       requires_key: boolean;
       /** Signup Url */
@@ -321,6 +390,27 @@ export interface components {
      * @enum {string}
      */
     ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
+    /** RateLimitInfo */
+    RateLimitInfo: {
+      /** Calls */
+      calls: number;
+      /**
+       * Window
+       * @description "second", "minute", "hour", "day" or "month".
+       */
+      window: string;
+    };
+    /** StarterListInfo */
+    StarterListInfo: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Tickers */
+      tickers: string[];
+    };
     /** StorageStatus */
     StorageStatus: {
       /** Duckdb */
@@ -447,6 +537,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_Health_"];
+        };
+      };
+    };
+  };
+  getOnboarding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_Onboarding_"];
+        };
+      };
+    };
+  };
+  updateOnboarding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_Onboarding_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

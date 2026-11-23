@@ -56,6 +56,11 @@ class CapabilityInfo(BaseModel):
     restricted: bool = Field(description="Skipped for now: the provider's plan lacks it.")
 
 
+class RateLimitInfo(BaseModel):
+    calls: int
+    window: str = Field(description='"second", "minute", "hour", "day" or "month".')
+
+
 class BudgetWindow(BaseModel):
     window: str
     limit: int
@@ -85,6 +90,7 @@ class ProviderInfo(BaseModel):
     enabled: bool
     fields: list[ConfigField]
     capabilities: list[CapabilityInfo]
+    rate_limits: list[RateLimitInfo] = Field(description="Declared free-tier limits.")
     budget: list[BudgetWindow]
     circuit: str = Field(description='"closed" (healthy), "open" or "half_open".')
     last_test: TestResult | None = None
@@ -171,6 +177,7 @@ def _info(layer: ProviderLayer, cls: type[Provider]) -> ProviderInfo:
             )
             for c, s in cls.capabilities.items()
         ],
+        rate_limits=[RateLimitInfo(calls=r.calls, window=r.per.value) for r in cls.rate_limits],
         budget=_budget(layer, pid),
         circuit=layer.router.breaker.state(pid).value,
         last_test=_result(*check) if check else None,

@@ -20,6 +20,27 @@ const SECTIONS = [
   ["/settings/about", "About"],
 ] as const;
 
+// Smoke tests start past first run; against a real server a fresh data dir would otherwise
+// send Home to the welcome screen. The welcome flow has its own test below.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/onboarding", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({
+          json: {
+            data: {
+              status: "demo",
+              preset: null,
+              starter_lists: [],
+              tickers: [],
+              available_lists: [],
+            },
+            meta: {},
+          },
+        })
+      : route.fallback(),
+  );
+});
+
 test("home page renders inside the shell", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Cerno" })).toBeAttached();
@@ -68,4 +89,20 @@ test("theme setting persists across reloads", async ({ page }) => {
 test("unknown routes show a not-found page", async ({ page }) => {
   await page.goto("/definitely-not-a-page");
   await expect(page.getByText("Nothing here")).toBeVisible();
+});
+
+test("welcome screen opens the setup wizard", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/welcome");
+  await expect(
+    page.getByRole("heading", { name: /Your research terminal/, level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Connect data" }).click();
+  await expect(page).toHaveURL(/\/setup\?step=preset$/);
+  await expect(page.getByRole("heading", { name: "Choose a preset", level: 1 })).toBeVisible();
+  await page.getByRole("radio", { name: /Zero keys/ }).check({ force: true });
+  await page.getByRole("button", { name: "Continue with Zero keys" }).click();
+  await expect(page.getByRole("heading", { name: "Add keys", level: 1 })).toBeVisible();
+  expect(errors).toEqual([]);
 });

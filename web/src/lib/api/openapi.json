@@ -158,6 +158,19 @@
         "title": "Envelope[Health]",
         "type": "object"
       },
+      "Envelope_Onboarding_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Onboarding"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[Onboarding]",
+        "type": "object"
+      },
       "Envelope_list_CapabilityRoute__": {
         "properties": {
           "data": {
@@ -281,6 +294,124 @@
         "title": "Meta",
         "type": "object"
       },
+      "Onboarding": {
+        "properties": {
+          "available_lists": {
+            "items": {
+              "$ref": "#/components/schemas/StarterListInfo"
+            },
+            "title": "Available Lists",
+            "type": "array"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "enum": ["zero", "starter", "max", "paid"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "starter_lists": {
+            "description": "Ids of the starter lists the user picked.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Starter Lists",
+            "type": "array"
+          },
+          "status": {
+            "enum": ["new", "demo", "done"],
+            "title": "Status",
+            "type": "string"
+          },
+          "tickers": {
+            "description": "Tickers imported by paste or CSV.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Tickers",
+            "type": "array"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": ["status", "starter_lists", "tickers", "available_lists"],
+        "title": "Onboarding",
+        "type": "object"
+      },
+      "OnboardingUpdate": {
+        "properties": {
+          "preset": {
+            "anyOf": [
+              {
+                "enum": ["zero", "starter", "max", "paid"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "starter_lists": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starter Lists"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": ["new", "demo", "done"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "tickers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tickers"
+          }
+        },
+        "title": "OnboardingUpdate",
+        "type": "object"
+      },
       "PriorityUpdate": {
         "properties": {
           "providers": {
@@ -365,6 +496,14 @@
               }
             ]
           },
+          "rate_limits": {
+            "description": "Declared free-tier limits.",
+            "items": {
+              "$ref": "#/components/schemas/RateLimitInfo"
+            },
+            "title": "Rate Limits",
+            "type": "array"
+          },
           "requires_key": {
             "title": "Requires Key",
             "type": "boolean"
@@ -412,6 +551,7 @@
           "enabled",
           "fields",
           "capabilities",
+          "rate_limits",
           "budget",
           "circuit"
         ],
@@ -422,6 +562,48 @@
         "enum": ["ready", "missing_config", "invalid_config", "disabled", "unreadable"],
         "title": "ProviderState",
         "type": "string"
+      },
+      "RateLimitInfo": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "window": {
+            "description": "\"second\", \"minute\", \"hour\", \"day\" or \"month\".",
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": ["calls", "window"],
+        "title": "RateLimitInfo",
+        "type": "object"
+      },
+      "StarterListInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tickers",
+            "type": "array"
+          }
+        },
+        "required": ["id", "name", "description", "tickers"],
+        "title": "StarterListInfo",
+        "type": "object"
       },
       "StorageStatus": {
         "properties": {
@@ -632,6 +814,64 @@
         },
         "summary": "Health",
         "tags": ["system"]
+      }
+    },
+    "/api/v1/onboarding": {
+      "get": {
+        "description": "First-run state plus the starter lists the wizard offers.",
+        "operationId": "getOnboarding",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Onboarding_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Onboarding",
+        "tags": ["onboarding"]
+      },
+      "put": {
+        "description": "Record the welcome-screen choice, preset and what to track (fields left out are kept).",
+        "operationId": "updateOnboarding",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Onboarding_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Onboarding",
+        "tags": ["onboarding"]
       }
     },
     "/api/v1/providers": {
