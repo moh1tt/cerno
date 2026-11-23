@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/moh1tt/cerno/compare/v0.1.7...v0.1.8) (2026-11-23)
+
+
+### Features
+
+* **quotes:** live quotes, NYSE calendar, index strip, status bar (P1-04c) ([466c0fb](https://github.com/moh1tt/cerno/commit/466c0fba2db1738d220b419a19eb7011574191f2))
+
 ## [0.1.7](https://github.com/moh1tt/cerno/compare/v0.1.6...v0.1.7) (2026-11-23)
 
 
