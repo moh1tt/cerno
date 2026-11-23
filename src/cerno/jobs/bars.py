@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from cerno.bars.store import last_close, state, write_actions, write_daily
+from cerno.bars.store import clear, last_close, state, write_actions, write_daily
 from cerno.plugin_sdk import NotFoundError, Window
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import Adjustment, Bar, BarsRequest, SymbolRangeRequest
@@ -42,6 +42,7 @@ RESERVE = 0.2
 """Share of each daily/monthly budget background jobs leave for interactive use."""
 LONG_WINDOWS = (Window.DAY, Window.MONTH)
 MAX_PER_RUN = 600
+DEMO = "demo"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,23 +55,38 @@ class NoHeadroomError(Exception):
     """Every provider's daily/monthly budget is down to the interactive reserve."""
 
 
+def sources(layer: ProviderLayer, capability: Capability) -> list[str]:
+    """Configured providers of `capability`, best first. Simulated demo data is only used
+    when no real provider is configured: it must never fill gaps in real price history."""
+    chain = [p.id for p in layer.router.chain(capability)]
+    real = [pid for pid in chain if pid != DEMO]
+    return real or chain
+
+
+def real_source(layer: ProviderLayer) -> bool:
+    return any(pid != DEMO for pid in sources(layer, Capability.BARS_DAILY))
+
+
 def headroom(layer: ProviderLayer, capability: Capability) -> list[str]:
-    """Configured providers of `capability`, best first, that may be used in the background:
-    every daily/monthly window keeps more than `RESERVE` of its limit."""
+    """`sources` that may be used in the background: every daily/monthly window keeps more
+    than `RESERVE` of its limit."""
     usable = []
-    for provider in layer.router.chain(capability):
-        windows = [u for u in layer.router.budgets.usage(provider.id) if u.window in LONG_WINDOWS]
+    for pid in sources(layer, capability):
+        windows = [u for u in layer.router.budgets.usage(pid) if u.window in LONG_WINDOWS]
         if all(u.remaining > u.limit * RESERVE for u in windows):
-            usable.append(provider.id)
+            usable.append(pid)
     return usable
 
 
-def _providers(layer: ProviderLayer, capability: Capability, background: bool) -> list[str] | None:
-    """None (the whole chain) for interactive calls; the headroom chain in the background."""
+def route(layer: ProviderLayer, capability: Capability, background: bool) -> list[str] | None:
+    """`sources` for interactive calls (None when there are none: the router reports the
+    missing capability); the headroom subset in the background."""
     if not background:
-        return None
+        return sources(layer, capability) or None
     usable = headroom(layer, capability)
     if not usable:
+        if not sources(layer, capability):
+            raise MissingCapabilityError(capability)
         raise NoHeadroomError(capability.value)
     return usable
 
@@ -103,6 +119,10 @@ async def fetch_recent(
     `MissingCapabilityError` or (background) `NoHeadroomError`; `NotFoundError` from every
     provider means no bars exist, which is remembered until the next close."""
     current = await asyncio.to_thread(state, duck, listing.security_id)
+    if current.provider == DEMO and real_source(layer):
+        # Simulated prices from before a real provider was added: start over with real ones.
+        await asyncio.to_thread(clear, duck, listing.security_id)
+        current = await asyncio.to_thread(state, duck, listing.security_id)
     end = last_close(now)
     if current.last is not None and current.last >= end:
         return None
@@ -113,7 +133,7 @@ async def fetch_recent(
         routed = await layer.router.call(
             Capability.BARS_DAILY,
             BarsRequest(symbol=listing.ticker, start=start, end=end, adjust=Adjustment.RAW),
-            providers=_providers(layer, Capability.BARS_DAILY, background),
+            providers=route(layer, Capability.BARS_DAILY, background),
             use_cache=False,  # stored here; no second copy in the response cache
         )
         bars: list[Bar] = routed.data
@@ -149,7 +169,7 @@ async def backfill_one(
         routed = await layer.router.call(
             Capability.BARS_DAILY,
             BarsRequest(symbol=listing.ticker, start=start, end=end, adjust=Adjustment.RAW),
-            providers=_providers(layer, Capability.BARS_DAILY, background),
+            providers=route(layer, Capability.BARS_DAILY, background),
             use_cache=False,
         )
         bars: list[Bar] = routed.data
@@ -185,7 +205,7 @@ async def refresh_actions(
             routed = await layer.router.call(
                 capability,
                 SymbolRangeRequest(symbol=listing.ticker),
-                providers=_providers(layer, capability, background),
+                providers=route(layer, capability, background),
                 use_cache=False,
             )
             found[kind] = list(routed.data)

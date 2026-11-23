@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Daily, weekly and monthly bars with adjustments and market cap (MD-30..33, MD-44)."""
+"""Daily, weekly, monthly and intraday bars with adjustments and market cap (MD-30..33,
+MD-44)."""
 
 from __future__ import annotations
 
@@ -12,10 +13,15 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from cerno.app.schemas import Envelope, Meta
+from cerno.bars.intraday import IntradayTf, read_intraday
+from cerno.bars.intraday import state as minute_state
 from cerno.bars.store import Timeframe, last_close, read_daily, state
+from cerno.core.settings import Settings
 from cerno.jobs.bars import Listing, fetch_recent
+from cerno.jobs.intraday import fetch_recent as fetch_minutes
+from cerno.jobs.intraday import stored_source
 from cerno.plugin_sdk.capabilities import Capability
-from cerno.plugin_sdk.schemas import Adjustment
+from cerno.plugin_sdk.schemas import Adjustment, IntradayBarsRequest
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
 from cerno.storage import Storage
@@ -114,3 +120,112 @@ async def get_bars(
             missing_capabilities=layer.router.missing(needs),
         ),
     )  # fmt: skip
+
+
+INTRADAY_SPAN = {
+    IntradayTf.MIN1: timedelta(days=4),  # always reaches back over a weekend
+    IntradayTf.MIN5: timedelta(days=7),
+    IntradayTf.MIN15: timedelta(days=14),
+    IntradayTf.HOUR: timedelta(days=30),
+}
+
+
+class IntradayPoint(BaseModel):
+    t: datetime = Field(description="Bucket start (UTC).")
+    o: float
+    h: float
+    l: float  # noqa: E741 - OHLC convention
+    c: float
+    v: float
+
+
+class IntradaySeries(BaseModel):
+    symbol: str
+    security_id: str
+    tf: IntradayTf
+    adjust: Adjustment
+    extended: bool
+    start: datetime
+    end: datetime
+    bars: list[IntradayPoint] = Field(description="Oldest first.")
+    stored: bool = Field(
+        description="From the stored window; false for demo's simulated replay (not stored)."
+    )
+    window_from: datetime | None = Field(description="Oldest time the window covers.")
+
+
+@router.get(
+    "/bars/{symbol}/intraday",
+    response_model=Envelope[IntradaySeries],
+    operation_id="getIntradayBars",
+)
+async def get_intraday(
+    request: Request,
+    symbol: str,
+    tf: IntradayTf = IntradayTf.MIN1,
+    adjust: Adjustment = Adjustment.SPLIT,
+    extended: Annotated[
+        bool, Query(description="Include pre- and after-market minutes (04:00-20:00 ET).")
+    ] = False,
+    start: Annotated[
+        datetime | None, Query(alias="from", description="Default: depends on `tf`.")
+    ] = None,
+    end: Annotated[datetime | None, Query(alias="to", description="Default: now.")] = None,
+) -> Envelope[IntradaySeries]:
+    """Intraday bars: the minutes since the last stored one are fetched first (one call)."""
+    storage: Storage = request.app.state.storage
+    layer: ProviderLayer = request.app.state.providers
+    settings: Settings = request.app.state.settings
+    found = await asyncio.to_thread(_listing, storage.duck, symbol)
+    if found is None:
+        raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
+    listing, _ = found
+    now = datetime.now(UTC)
+    end = (end or now).astimezone(UTC)
+    start = (start or end - INTRADAY_SPAN[tf]).astimezone(UTC)
+    if start >= end:
+        raise HTTPException(422, "`from` is not before `to`")
+    missing = layer.router.missing([Capability.BARS_INTRADAY])
+
+    def envelope(
+        points: list[IntradayPoint],
+        provider: str | None,
+        fetched: datetime | None,
+        stored: bool,
+        window_from: datetime | None,
+    ) -> Envelope[IntradaySeries]:
+        return Envelope(
+            data=IntradaySeries(
+                symbol=listing.ticker, security_id=listing.security_id, tf=tf, adjust=adjust,
+                extended=extended, start=start, end=end, bars=points, stored=stored,
+                window_from=window_from,
+            ),
+            meta=Meta(provider=provider, fetched_at=fetched, missing_capabilities=missing),
+        )  # fmt: skip
+
+    if not stored_source(layer):
+        if missing:
+            return envelope([], None, None, False, None)
+        # Demo: a simulated session replayed around now; served as is, never stored.
+        try:
+            routed = await layer.router.call(
+                Capability.BARS_INTRADAY,
+                IntradayBarsRequest(symbol=listing.ticker, start=start, end=end,
+                                    interval_minutes=tf.minutes),
+            )  # fmt: skip
+        except (MissingCapabilityError, AllProvidersFailedError):
+            return envelope([], None, None, False, None)
+        points = [IntradayPoint(t=b.ts, o=b.open, h=b.high, l=b.low, c=b.close, v=b.volume)
+                  for b in routed.data]  # fmt: skip
+        return envelope(points, routed.provider, now, False, None)
+
+    with contextlib.suppress(MissingCapabilityError, AllProvidersFailedError):
+        await fetch_minutes(layer, storage.duck, listing, now, settings.cerno_intraday_days)
+    rows = await asyncio.to_thread(
+        read_intraday, storage.duck, listing.security_id, start, end, tf, adjust,
+        extended=extended,
+    )  # fmt: skip
+    current = await asyncio.to_thread(minute_state, storage.duck, listing.security_id)
+    points = [IntradayPoint(t=r.ts, o=r.open, h=r.high, l=r.low, c=r.close, v=r.volume)
+              for r in rows]  # fmt: skip
+    return envelope(points, current.provider, current.fetched_at, True, current.covered_from)

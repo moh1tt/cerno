@@ -42,7 +42,9 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
             storage, use_keyring=settings.cerno_keyring and not settings.cerno_container
         )
         app.state.providers = providers
-        register_builtin_jobs(app.state.jobs, providers, storage)
+        register_builtin_jobs(
+            app.state.jobs, providers, storage, intraday_days=settings.cerno_intraday_days
+        )
         scheduler = JobScheduler(app.state.jobs, storage.sessions)
         app.state.scheduler = scheduler
         scheduler.start()

@@ -236,9 +236,10 @@ class AlpacaProvider(Provider):
         rows = await self._paged(
             f"v2/stocks/{symbol}/bars",
             {"timeframe": TIMEFRAME[req.interval_minutes], "start": _rfc3339(req.start),
-             "end": _rfc3339(end), "adjustment": "split", "feed": "sip", "limit": 10000},
+             "end": _rfc3339(end), "adjustment": "raw", "feed": "sip", "limit": 10000},
             "bars",
         )  # fmt: skip
+        # Raw like every provider's minutes: Cerno applies splits/dividends on read.
         return parse.bars(rows, daily=False, total_return=False)
 
     async def news_headlines(self, req: NewsRequest) -> list[NewsItem]:

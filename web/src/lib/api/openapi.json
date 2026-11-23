@@ -465,6 +465,19 @@
         "title": "Envelope[Health]",
         "type": "object"
       },
+      "Envelope_IntradaySeries_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IntradaySeries"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[IntradaySeries]",
+        "type": "object"
+      },
       "Envelope_Onboarding_": {
         "properties": {
           "data": {
@@ -822,6 +835,116 @@
         "required": ["status", "version", "mode", "storage", "configured_providers"],
         "title": "Health",
         "type": "object"
+      },
+      "IntradayPoint": {
+        "properties": {
+          "c": {
+            "title": "C",
+            "type": "number"
+          },
+          "h": {
+            "title": "H",
+            "type": "number"
+          },
+          "l": {
+            "title": "L",
+            "type": "number"
+          },
+          "o": {
+            "title": "O",
+            "type": "number"
+          },
+          "t": {
+            "description": "Bucket start (UTC).",
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          },
+          "v": {
+            "title": "V",
+            "type": "number"
+          }
+        },
+        "required": ["t", "o", "h", "l", "c", "v"],
+        "title": "IntradayPoint",
+        "type": "object"
+      },
+      "IntradaySeries": {
+        "properties": {
+          "adjust": {
+            "$ref": "#/components/schemas/Adjustment"
+          },
+          "bars": {
+            "description": "Oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/IntradayPoint"
+            },
+            "title": "Bars",
+            "type": "array"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "extended": {
+            "title": "Extended",
+            "type": "boolean"
+          },
+          "security_id": {
+            "title": "Security Id",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stored": {
+            "description": "From the stored window; false for demo's simulated replay (not stored).",
+            "title": "Stored",
+            "type": "boolean"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "tf": {
+            "$ref": "#/components/schemas/IntradayTf"
+          },
+          "window_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Oldest time the window covers.",
+            "title": "Window From"
+          }
+        },
+        "required": [
+          "symbol",
+          "security_id",
+          "tf",
+          "adjust",
+          "extended",
+          "start",
+          "end",
+          "bars",
+          "stored",
+          "window_from"
+        ],
+        "title": "IntradaySeries",
+        "type": "object"
+      },
+      "IntradayTf": {
+        "enum": ["1m", "5m", "15m", "1h"],
+        "title": "IntradayTf",
+        "type": "string"
       },
       "JobInfo": {
         "properties": {
@@ -1751,6 +1874,115 @@
           }
         },
         "summary": "Get Bars",
+        "tags": ["bars"]
+      }
+    },
+    "/api/v1/bars/{symbol}/intraday": {
+      "get": {
+        "description": "Intraday bars: the minutes since the last stored one are fetched first (one call).",
+        "operationId": "getIntradayBars",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tf",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IntradayTf",
+              "default": "1m"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adjust",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Adjustment",
+              "default": "split"
+            }
+          },
+          {
+            "description": "Include pre- and after-market minutes (04:00-20:00 ET).",
+            "in": "query",
+            "name": "extended",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Include pre- and after-market minutes (04:00-20:00 ET).",
+              "title": "Extended",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Default: depends on `tf`.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: depends on `tf`.",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Default: now.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: now.",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_IntradaySeries_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Intraday",
         "tags": ["bars"]
       }
     },
