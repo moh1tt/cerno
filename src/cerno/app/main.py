@@ -12,6 +12,7 @@ from cerno import __version__
 from cerno.app import (
     routes_capabilities,
     routes_health,
+    routes_jobs,
     routes_onboarding,
     routes_providers,
     spa,
@@ -20,6 +21,7 @@ from cerno.app import (
 from cerno.app.auth import PasswordMiddleware
 from cerno.core.paths import DataDir
 from cerno.core.settings import Settings, get_settings
+from cerno.jobs.tracker import JobTracker
 from cerno.providers import build_provider_layer
 from cerno.storage import open_storage
 
@@ -38,6 +40,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
         try:
             yield
         finally:
+            await app.state.jobs.aclose()
             await providers.aclose()
             storage.close()
 
@@ -52,6 +55,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     )
     app.state.settings = settings
     app.state.hub = ws.Hub()
+    app.state.jobs = JobTracker(publish=app.state.hub.publish)
 
     app.include_router(routes_health.router)
     app.include_router(routes_capabilities.router)
@@ -59,6 +63,8 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_providers.mutating)
     app.include_router(routes_onboarding.router)
     app.include_router(routes_onboarding.mutating)
+    app.include_router(routes_jobs.router)
+    app.include_router(routes_jobs.mutating)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.

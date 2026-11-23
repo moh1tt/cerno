@@ -54,6 +54,7 @@
   --animate-flash-up: flash-up var(--duration-flash) var(--ease-standard);
   --animate-flash-down: flash-down var(--duration-flash) var(--ease-standard);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
 
   @keyframes flash-up {
     from {
@@ -68,6 +69,14 @@
   @keyframes shimmer {
     50% {
       opacity: 0.55;
+    }
+  }
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
     }
   }
 }

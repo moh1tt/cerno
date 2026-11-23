@@ -61,6 +61,9 @@ The first time you open Cerno it asks how you'd like to start:
   import tickers (paste them, or a broker CSV with a *Symbol* column — only the tickers are
   kept). Every step can be skipped.
 
+The last step starts a first sync and shows its progress; you can start exploring right away.
+Background work is listed live in **Settings › Jobs** (also from the status bar).
+
 You can reopen the wizard any time from the command palette (**Connect a data provider**)
 or the demo banner. A key that passes **Test** is saved straight away.
 

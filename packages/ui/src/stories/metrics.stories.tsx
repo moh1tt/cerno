@@ -4,6 +4,7 @@ import type { Story } from "@ladle/react";
 import { ConfidencePill } from "../components/confidence-pill";
 import { DeltaBadge } from "../components/delta-badge";
 import { PercentileBar } from "../components/percentile-bar";
+import { ProgressBar } from "../components/progress-bar";
 import { StatGrid } from "../components/stat-grid";
 
 export const StatGrids: Story = () => (
@@ -59,6 +60,25 @@ export const ConfidencePills: Story = () => (
   <div className="flex gap-3">
     {[0.95, 0.82, 0.64, 0.5, 0.31].map((c) => (
       <ConfidencePill key={c} confidence={c} />
+    ))}
+  </div>
+);
+
+export const ProgressBars: Story = () => (
+  <div className="flex max-w-sm flex-col gap-3">
+    {(
+      [
+        ["Universe", null, "default"],
+        ["Prices", 0.42, "default"],
+        ["Fundamentals", 1, "success"],
+        ["News", 0.3, "error"],
+        ["Graph", 0, "muted"],
+      ] as const
+    ).map(([label, value, tone]) => (
+      <div key={label} className="flex items-center gap-3">
+        <span className="w-24 text-dense text-secondary">{label}</span>
+        <ProgressBar label={label} value={value} tone={tone} className="flex-1" />
+      </div>
     ))}
   </div>
 );

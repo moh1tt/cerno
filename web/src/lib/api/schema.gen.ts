@@ -64,6 +64,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Jobs
+     * @description Running and queued jobs, then recently finished ones.
+     */
+    get: operations["listJobs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/bootstrap": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Bootstrap
+     * @description Datasets the first sync fills, with the latest job for each (nothing is started).
+     */
+    get: operations["getBootstrap"];
+    put?: never;
+    /**
+     * Start Bootstrap
+     * @description Start the first sync: bootstrap jobs that never ran, or whose last run failed.
+     *
+     *     Skipped jobs (nothing to do, e.g. no provider) are left for the scheduler to rerun when
+     *     providers change, so reopening the wizard doesn't pile up identical skipped runs.
+     */
+    post: operations["startBootstrap"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/onboarding": {
     parameters: {
       query?: never;
@@ -156,6 +203,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** BootstrapItem */
+    BootstrapItem: {
+      /**
+       * Available
+       * @description A job exists for this dataset in this version.
+       */
+      available: boolean;
+      /** Dataset */
+      dataset: string;
+      /** @description Latest job filling this dataset. */
+      job?: components["schemas"]["JobInfo"] | null;
+      /** Label */
+      label: string;
+    };
     /** BudgetWindow */
     BudgetWindow: {
       /** Limit */
@@ -242,10 +303,22 @@ export interface components {
       data: components["schemas"]["Onboarding"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[list[BootstrapItem]] */
+    Envelope_list_BootstrapItem__: {
+      /** Data */
+      data: components["schemas"]["BootstrapItem"][];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[list[CapabilityRoute]] */
     Envelope_list_CapabilityRoute__: {
       /** Data */
       data: components["schemas"]["CapabilityRoute"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[JobInfo]] */
+    Envelope_list_JobInfo__: {
+      /** Data */
+      data: components["schemas"]["JobInfo"][];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[list[ProviderInfo]] */
@@ -277,6 +350,63 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** JobInfo */
+    JobInfo: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Dataset
+       * @description Dataset it fills, e.g. "prices".
+       */
+      dataset?: string | null;
+      /**
+       * Done
+       * @default 0
+       */
+      done: number;
+      /** Eta Seconds */
+      eta_seconds?: number | null;
+      /** Finished At */
+      finished_at?: string | null;
+      /** Id */
+      id: string;
+      /**
+       * Kind
+       * @description Job type, e.g. "sync_universe".
+       */
+      kind: string;
+      /** Label */
+      label: string;
+      /**
+       * Message
+       * @description Plain-language status; never a traceback.
+       * @default
+       */
+      message: string;
+      /** Next Run At */
+      next_run_at?: string | null;
+      /** Started At */
+      started_at?: string | null;
+      state: components["schemas"]["JobState"];
+      /**
+       * Total
+       * @description None while the size is unknown.
+       */
+      total?: number | null;
+      /**
+       * Unit
+       * @default items
+       */
+      unit: string;
+    };
+    /**
+     * JobState
+     * @enum {string}
+     */
+    JobState: "queued" | "running" | "succeeded" | "failed" | "skipped";
     /** Meta */
     Meta: {
       /**
@@ -537,6 +667,66 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_Health_"];
+        };
+      };
+    };
+  };
+  listJobs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_JobInfo__"];
+        };
+      };
+    };
+  };
+  getBootstrap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
+        };
+      };
+    };
+  };
+  startBootstrap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
         };
       };
     };
