@@ -109,7 +109,9 @@ def main() -> int:
         "retrieved": datetime.now(UTC).date().isoformat(),
         "columns": "ticker, company name, date added, SEC CIK",
     }
-    (OUT / "sp500.source.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
+    (OUT / "sp500.source.json").write_text(
+        json.dumps(source, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"wrote {len(rows)} constituents from revision {body['revid']}")
     return 0
 
