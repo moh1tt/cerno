@@ -23,6 +23,7 @@ def isolated_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
             monkeypatch.delenv(field.upper(), raising=False)
     monkeypatch.chdir(tmp_path)  # no stray .env
     monkeypatch.setenv("CERNO_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CERNO_KEYRING", "0")  # never touch the developer's OS keychain
 
 
 def make_settings(tmp_path: Path, **kwargs: object) -> Settings:

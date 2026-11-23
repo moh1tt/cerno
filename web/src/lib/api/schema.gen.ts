@@ -24,6 +24,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/capabilities/{capability}/priority": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Priority
+     * @description Set the provider order for one capability (MD-3); returns the resulting chain.
+     */
+    put: operations["setCapabilityPriority"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -44,10 +64,107 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Providers
+     * @description Installed providers with config state, capabilities, budgets and last test result.
+     */
+    get: operations["listProviders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/providers/{provider_id}/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Config
+     * @description Save keys/options (encrypted) and/or enable or disable a provider.
+     */
+    put: operations["updateProviderConfig"];
+    post?: never;
+    /**
+     * Clear Config
+     * @description Forget keys saved in the app (environment values are untouched).
+     */
+    delete: operations["clearProviderConfig"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/providers/{provider_id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Test Provider
+     * @description Run the provider's healthcheck with the supplied values (not saved).
+     */
+    post: operations["testProvider"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** BudgetWindow */
+    BudgetWindow: {
+      /** Limit */
+      limit: number;
+      /**
+       * Resets At
+       * Format: date-time
+       */
+      resets_at: string;
+      /** Used */
+      used: number;
+      /** Window */
+      window: string;
+    };
+    /** CapabilityInfo */
+    CapabilityInfo: {
+      /** Capability */
+      capability: string;
+      /** Latency */
+      latency: string;
+      /**
+       * Notes
+       * @default
+       */
+      notes: string;
+      /** Quality */
+      quality: number;
+      /**
+       * Restricted
+       * @description Skipped for now: the provider's plan lacks it.
+       */
+      restricted: boolean;
+    };
     /** CapabilityRoute */
     CapabilityRoute: {
       /** Capability */
@@ -57,6 +174,39 @@ export interface components {
        * @description Configured providers, in the order they're tried.
        */
       providers: string[];
+    };
+    /** ConfigField */
+    ConfigField: {
+      /** Env Var */
+      env_var: string;
+      /** Name */
+      name: string;
+      /** Required */
+      required: boolean;
+      /** Secret */
+      secret: boolean;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "env" | "saved" | "none";
+      /**
+       * Value
+       * @description Current value of non-secret fields.
+       */
+      value?: string | null;
+    };
+    /** ConfigUpdate */
+    ConfigUpdate: {
+      /** Enabled */
+      enabled?: boolean | null;
+      /**
+       * Values
+       * @description Field name → new value; null or empty removes it.
+       */
+      values?: {
+        [key: string]: string | null;
+      };
     };
     /** Envelope[Health] */
     Envelope_Health_: {
@@ -68,6 +218,17 @@ export interface components {
       /** Data */
       data: components["schemas"]["CapabilityRoute"][];
       meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[ProviderInfo]] */
+    Envelope_list_ProviderInfo__: {
+      /** Data */
+      data: components["schemas"]["ProviderInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
     };
     /** Health */
     Health: {
@@ -111,12 +272,100 @@ export interface components {
        */
       provider?: string | null;
     };
+    /** PriorityUpdate */
+    PriorityUpdate: {
+      /**
+       * Providers
+       * @description Provider ids in order; empty resets to default.
+       */
+      providers: string[];
+    };
+    /** ProviderInfo */
+    ProviderInfo: {
+      /** Author */
+      author: string;
+      /** Budget */
+      budget: components["schemas"]["BudgetWindow"][];
+      /** Capabilities */
+      capabilities: components["schemas"]["CapabilityInfo"][];
+      /**
+       * Circuit
+       * @description "closed" (healthy), "open" or "half_open".
+       */
+      circuit: string;
+      /** Display Name */
+      display_name: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Error */
+      error?: string | null;
+      /** Fields */
+      fields: components["schemas"]["ConfigField"][];
+      /** Homepage */
+      homepage: string;
+      /** Id */
+      id: string;
+      last_test?: components["schemas"]["TestResult"] | null;
+      /** Requires Key */
+      requires_key: boolean;
+      /** Signup Url */
+      signup_url: string | null;
+      state: components["schemas"]["ProviderState"];
+      /** Terms Url */
+      terms_url: string | null;
+      /** Version */
+      version: string;
+    };
+    /**
+     * ProviderState
+     * @enum {string}
+     */
+    ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
     /** StorageStatus */
     StorageStatus: {
       /** Duckdb */
       duckdb: boolean;
       /** Sqlite */
       sqlite: boolean;
+    };
+    /** TestRequest */
+    TestRequest: {
+      /**
+       * Values
+       * @description Field name → value to try; others use saved/env.
+       */
+      values?: {
+        [key: string]: string;
+      };
+    };
+    /** TestResult */
+    TestResult: {
+      /** Latency Ms */
+      latency_ms?: number | null;
+      /** Message */
+      message: string;
+      /** Ok */
+      ok: boolean;
+      /** Plan */
+      plan?: string | null;
+      /**
+       * Tested At
+       * Format: date-time
+       */
+      tested_at: string;
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Context */
+      ctx?: Record<string, never>;
+      /** Input */
+      input?: unknown;
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
     };
   };
   responses: never;
@@ -147,6 +396,41 @@ export interface operations {
       };
     };
   };
+  setCapabilityPriority: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        capability: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PriorityUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": string[];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;
@@ -163,6 +447,127 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_Health_"];
+        };
+      };
+    };
+  };
+  listProviders: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_ProviderInfo__"];
+        };
+      };
+    };
+  };
+  updateProviderConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfigUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProviderInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  clearProviderConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProviderInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  testProvider: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

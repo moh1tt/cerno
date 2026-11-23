@@ -50,3 +50,18 @@ The launcher builds the UI on first run, then starts the app on
 <http://localhost:3000> and opens your browser. Data goes to `~/.cerno`
 (`CERNO_DATA_DIR` to change). `./cerno dev` runs with hot reload and
 `./cerno doctor` checks your setup.
+
+## Where your keys are kept
+
+You can put keys in `.env` or enter them in the app (**Settings › Providers** or the setup
+wizard). Either way they stay on your machine and are never sent to the browser or logged.
+
+- **`.env` / environment variables** always win. The app shows these as
+  "Managed by .env" and won't change them.
+- **Keys entered in the app** are encrypted and saved in the data folder. The encryption
+  key is kept in your OS keychain (macOS Keychain, Windows Credential Manager, or the
+  Secret Service on Linux). In Docker, or with `CERNO_KEYRING=false`, it's kept in
+  `secret.key` inside the data folder instead, readable only by you.
+
+If you copy the data folder to another computer, keys entered in the app can't be
+decrypted there unless `secret.key` came along; Cerno will ask you to enter them again.

@@ -68,6 +68,13 @@ class Settings(BaseSettings):
         default=None, description="Override the directory of the built SPA."
     )
     cerno_telemetry: bool = False
+    cerno_keyring: bool = Field(
+        default=True,
+        description=(
+            "Keep the encryption key for keys saved in the app in the OS keychain. "
+            "Off (or in a container) → `<data_dir>/secret.key` with 0600 permissions."
+        ),
+    )
     cerno_container: bool = Field(
         default=False,
         description=(

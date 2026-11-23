@@ -19,6 +19,7 @@ from dotenv import dotenv_values
 from pydantic import BaseModel, ValidationError
 
 from cerno.plugin_sdk import PROVIDER_ID_RE, Capability, Provider, ProviderContext
+from cerno.providers.config_store import StoredProvider
 
 log = logging.getLogger(__name__)
 ENTRY_POINT_GROUP = "cerno.providers"
@@ -28,6 +29,9 @@ class ProviderState(StrEnum):
     READY = "ready"
     MISSING_CONFIG = "missing_config"
     INVALID_CONFIG = "invalid_config"
+    DISABLED = "disabled"
+    UNREADABLE = "unreadable"
+    """Keys were saved in the app but can't be decrypted on this machine."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +84,14 @@ def load_environ(dotenv_path: Path | None = Path(".env")) -> dict[str, str]:
     return merged
 
 
+def config_vars(cls: type[Provider]) -> dict[str, str]:
+    """Config field name → env var name, in declaration order."""
+    return {
+        name: env_name(cls.id, name, info.validation_alias)
+        for name, info in cls.config_schema.model_fields.items()
+    }
+
+
 def load_config(
     cls: type[Provider], environ: Mapping[str, str]
 ) -> tuple[BaseModel | None, ProviderStatus]:
@@ -104,24 +116,60 @@ def load_config(
 
 
 class ProviderRegistry:
-    """Installed provider classes plus the instances that are configured and usable."""
+    """Installed provider classes plus the instances that are configured and usable.
+
+    Config comes from `environ` (`.env` + real env vars) merged over values saved in the
+    app (`stored`); the environment wins field by field.
+    """
 
     def __init__(
         self,
         classes: Iterable[type[Provider]],
         environ: Mapping[str, str],
         ctx: ProviderContext,
+        stored: Mapping[str, StoredProvider] | None = None,
     ) -> None:
         self.classes: dict[str, type[Provider]] = {}
         self.instances: dict[str, Provider] = {}
         self.statuses: dict[str, ProviderStatus] = {}
+        self.environ = dict(environ)
+        self.ctx = ctx
         for cls in classes:
             validate_provider_class(cls)
             self.classes[cls.id] = cls
-            config, status = load_config(cls, environ)
-            self.statuses[cls.id] = status
-            if config is not None:
-                self.instances[cls.id] = cls(config, ctx)
+            self._configure(cls, (stored or {}).get(cls.id, StoredProvider()))
+
+    def _configure(self, cls: type[Provider], stored: StoredProvider) -> None:
+        if not stored.enabled:
+            self.statuses[cls.id] = ProviderStatus(cls.id, ProviderState.DISABLED)
+            return
+        merged = {**stored.values, **self.environ}
+        config, status = load_config(cls, merged)
+        if config is None and stored.unreadable and status.state is ProviderState.MISSING_CONFIG:
+            status = ProviderStatus(
+                cls.id,
+                ProviderState.UNREADABLE,
+                status.missing,
+                "Saved keys can't be decrypted on this machine; enter them again",
+            )
+        self.statuses[cls.id] = status
+        if config is not None:
+            self.instances[cls.id] = cls(config, self.ctx)
+
+    async def reconfigure(self, provider_id: str, stored: StoredProvider) -> None:
+        """Rebuild one provider after its saved config changed."""
+        cls = self.classes[provider_id]
+        old = self.instances.pop(provider_id, None)
+        if old is not None:
+            try:
+                await old.aclose()
+            except Exception:
+                log.exception("Error closing provider %s", provider_id)
+        self._configure(cls, stored)
+
+    def env_managed(self, provider_id: str) -> set[str]:
+        """Env var names of this provider that come from the environment (read-only)."""
+        return {v for v in config_vars(self.classes[provider_id]).values() if v in self.environ}
 
     def get(self, provider_id: str) -> Provider | None:
         return self.instances.get(provider_id)

@@ -1,6 +1,59 @@
 {
   "components": {
     "schemas": {
+      "BudgetWindow": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "resets_at": {
+            "format": "date-time",
+            "title": "Resets At",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": ["window", "limit", "used", "resets_at"],
+        "title": "BudgetWindow",
+        "type": "object"
+      },
+      "CapabilityInfo": {
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "latency": {
+            "title": "Latency",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "quality": {
+            "title": "Quality",
+            "type": "integer"
+          },
+          "restricted": {
+            "description": "Skipped for now: the provider's plan lacks it.",
+            "title": "Restricted",
+            "type": "boolean"
+          }
+        },
+        "required": ["capability", "quality", "latency", "restricted"],
+        "title": "CapabilityInfo",
+        "type": "object"
+      },
       "CapabilityRoute": {
         "properties": {
           "capability": {
@@ -18,6 +71,78 @@
         },
         "required": ["capability", "providers"],
         "title": "CapabilityRoute",
+        "type": "object"
+      },
+      "ConfigField": {
+        "properties": {
+          "env_var": {
+            "title": "Env Var",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": ["env", "saved", "none"],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Current value of non-secret fields.",
+            "title": "Value"
+          }
+        },
+        "required": ["name", "env_var", "secret", "required", "source"],
+        "title": "ConfigField",
+        "type": "object"
+      },
+      "ConfigUpdate": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Field name \u2192 new value; null or empty removes it.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "title": "ConfigUpdate",
         "type": "object"
       },
       "Envelope_Health_": {
@@ -48,6 +173,36 @@
         },
         "required": ["data"],
         "title": "Envelope[list[CapabilityRoute]]",
+        "type": "object"
+      },
+      "Envelope_list_ProviderInfo__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderInfo"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[ProviderInfo]]",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
         "type": "object"
       },
       "Health": {
@@ -126,6 +281,148 @@
         "title": "Meta",
         "type": "object"
       },
+      "PriorityUpdate": {
+        "properties": {
+          "providers": {
+            "description": "Provider ids in order; empty resets to default.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": ["providers"],
+        "title": "PriorityUpdate",
+        "type": "object"
+      },
+      "ProviderInfo": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "budget": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetWindow"
+            },
+            "title": "Budget",
+            "type": "array"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityInfo"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "circuit": {
+            "description": "\"closed\" (healthy), \"open\" or \"half_open\".",
+            "title": "Circuit",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "homepage": {
+            "title": "Homepage",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requires_key": {
+            "title": "Requires Key",
+            "type": "boolean"
+          },
+          "signup_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signup Url"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ProviderState"
+          },
+          "terms_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Url"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "homepage",
+          "signup_url",
+          "terms_url",
+          "version",
+          "author",
+          "requires_key",
+          "state",
+          "enabled",
+          "fields",
+          "capabilities",
+          "budget",
+          "circuit"
+        ],
+        "title": "ProviderInfo",
+        "type": "object"
+      },
+      "ProviderState": {
+        "enum": ["ready", "missing_config", "invalid_config", "disabled", "unreadable"],
+        "title": "ProviderState",
+        "type": "string"
+      },
       "StorageStatus": {
         "properties": {
           "duckdb": {
@@ -139,6 +436,98 @@
         },
         "required": ["sqlite", "duckdb"],
         "title": "StorageStatus",
+        "type": "object"
+      },
+      "TestRequest": {
+        "properties": {
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Field name \u2192 value to try; others use saved/env.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "title": "TestRequest",
+        "type": "object"
+      },
+      "TestResult": {
+        "properties": {
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "tested_at": {
+            "format": "date-time",
+            "title": "Tested At",
+            "type": "string"
+          }
+        },
+        "required": ["ok", "message", "tested_at"],
+        "title": "TestResult",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -170,6 +559,61 @@
         "tags": ["providers"]
       }
     },
+    "/api/v1/capabilities/{capability}/priority": {
+      "put": {
+        "description": "Set the provider order for one capability (MD-3); returns the resulting chain.",
+        "operationId": "setCapabilityPriority",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capability",
+            "required": true,
+            "schema": {
+              "title": "Capability",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Setcapabilitypriority",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Priority",
+        "tags": ["providers"]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Liveness and basic configuration. Open even when a password is set.",
@@ -188,6 +632,167 @@
         },
         "summary": "Health",
         "tags": ["system"]
+      }
+    },
+    "/api/v1/providers": {
+      "get": {
+        "description": "Installed providers with config state, capabilities, budgets and last test result.",
+        "operationId": "listProviders",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_ProviderInfo__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Providers",
+        "tags": ["providers"]
+      }
+    },
+    "/api/v1/providers/{provider_id}/config": {
+      "delete": {
+        "description": "Forget keys saved in the app (environment values are untouched).",
+        "operationId": "clearProviderConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider_id",
+            "required": true,
+            "schema": {
+              "title": "Provider Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear Config",
+        "tags": ["providers"]
+      },
+      "put": {
+        "description": "Save keys/options (encrypted) and/or enable or disable a provider.",
+        "operationId": "updateProviderConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider_id",
+            "required": true,
+            "schema": {
+              "title": "Provider Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Config",
+        "tags": ["providers"]
+      }
+    },
+    "/api/v1/providers/{provider_id}/test": {
+      "post": {
+        "description": "Run the provider's healthcheck with the supplied values (not saved).",
+        "operationId": "testProvider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider_id",
+            "required": true,
+            "schema": {
+              "title": "Provider Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test Provider",
+        "tags": ["providers"]
       }
     }
   }
