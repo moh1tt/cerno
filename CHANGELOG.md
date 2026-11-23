@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/moh1tt/cerno/compare/v0.1.3...v0.1.4) (2026-11-23)
+
+
+### Features
+
+* **fundamentals:** quarterly cash flows from year-to-date filings and gap-filling overlay (MD-41, MD-42) ([7b7c045](https://github.com/moh1tt/cerno/commit/7b7c045c5065b107a486783b0cf7081c1a53cd10))
+* **fundamentals:** quarterly cash flows from YTD filings, gap-filling overlay (MD-41, MD-42) ([b8502f2](https://github.com/moh1tt/cerno/commit/b8502f217ce3a8d5ef7d9ed123c2c34c5ec19009))
+
 ## [0.1.3](https://github.com/moh1tt/cerno/compare/v0.1.2...v0.1.3) (2026-11-23)
 
 
