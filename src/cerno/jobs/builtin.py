@@ -10,7 +10,8 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from cerno.jobs import classify, filings, fundamentals, identify
+from cerno.bars.store import state as bar_state
+from cerno.jobs import bars, classify, filings, fundamentals, identify
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -504,15 +505,118 @@ def watch_filings(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
+async def _within_budget[T](layer: ProviderLayer, call: Callable[[], Awaitable[T]]) -> T:
+    """Run `call`, waiting out short (per-second/minute) budget windows; longer waits and
+    other failures propagate."""
+    while True:
+        try:
+            return await call()
+        except AllProvidersFailedError as error:
+            wait = layer.router.budget_wait(error)
+            if wait is None or wait > MAX_BUDGET_WAIT:
+                raise
+            await asyncio.sleep(wait.total_seconds() + 0.05)
+
+
+def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """Daily prices for tracked securities, then their history: `cerno.jobs.bars`."""
+
+    async def run(handle: JobHandle) -> str:
+        if not layer.router.chain(Capability.BARS_DAILY):
+            await handle.skip("No provider offers daily prices; add Tiingo or Polygon (free)")
+            return ""
+        now = datetime.now(UTC)
+        watched = await asyncio.to_thread(_watched, storage)
+        todo = (await asyncio.to_thread(bars.tracked, storage.duck, watched))[: bars.MAX_PER_RUN]
+        handle.info.unit = "securities"
+        await handle.progress(0, len(todo), f"Updating prices for {len(todo):,} securities")
+        updated = rows = failed = backfilled = 0
+        stopped = ""
+        for listing in todo:
+            try:
+                got = await _within_budget(
+                    layer,
+                    lambda item=listing: bars.fetch_recent(  # type: ignore[misc]
+                        layer, storage.duck, item, now, background=True
+                    ),
+                )
+                if got is not None:
+                    updated += 1
+                    rows += got[1]
+            except bars.NoHeadroomError:
+                stopped = "the rest of today's budget is kept for opening tickers"
+                break
+            except MissingCapabilityError:
+                stopped = "no provider offers daily prices"
+                break
+            except AllProvidersFailedError as error:
+                failed += 1
+                if failed >= MAX_FAILURES:
+                    stopped = _failure(layer, error)
+                    break
+            await handle.advance()
+
+        if not stopped:
+            await handle.progress(0, len(todo), "Backfilling history")
+            for listing in todo:
+                try:
+                    more = 0
+                    while not (
+                        await asyncio.to_thread(bar_state, storage.duck, listing.security_id)
+                    ).complete:
+                        n = await _within_budget(
+                            layer,
+                            lambda item=listing: bars.backfill_one(  # type: ignore[misc]
+                                layer, storage.duck, item, now
+                            ),
+                        )
+                        more += n
+                        if not n:
+                            break  # no stored bars to extend, or the provider had no more
+                    if more:
+                        backfilled += 1
+                        rows += more
+                except bars.NoHeadroomError:
+                    stopped = "history continues tomorrow (budget kept for opening tickers)"
+                    break
+                except (AllProvidersFailedError, MissingCapabilityError):
+                    failed += 1
+                    if failed >= MAX_FAILURES:
+                        stopped = "too many failures; continues tomorrow"
+                        break
+                await handle.advance()
+
+        parts = [
+            f"{_plural(updated, 'security', 'securities')} updated",
+            _plural(rows, "bar", "bars"),
+        ]
+        if backfilled:
+            parts.append(f"history extended for {_plural(backfilled, 'security', 'securities')}")
+        if failed:
+            parts.append(f"{failed:,} failed")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "sync_bars_daily",
+        "Daily prices",
+        "prices",
+        run,
+        schedule="30 17 * * 1-5",
+    )
+
+
 def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
     classification = classify_issuers(layer, storage)
 
     identification = identify_securities(layer, storage)
     statements = sync_fundamentals(layer, storage)
+    prices = sync_bars_daily(layer, storage)
 
     async def then_enrich() -> None:
         # First sync (setup wizard): run follow-ups now instead of waiting for 06:30.
-        for job in (classification, identification, statements):
+        for job in (classification, identification, statements, prices):
             if tracker.latest(job.kind) is None:
                 await tracker.launch(job)
 
@@ -520,4 +624,5 @@ def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: St
     tracker.register(classification)
     tracker.register(identification)
     tracker.register(statements)
+    tracker.register(prices)
     tracker.register(watch_filings(layer, storage))

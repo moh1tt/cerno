@@ -11,6 +11,13 @@
 - **Sector-neutral** variants: z-score computed within sector.
 - Financials (banks/insurers) and REITs use adapted metrics (P/B, P/TBV, ROE, FFO) — flagged in UI.
 
+### 1.1 Price adjustments & market cap (MD-32, MD-44; `cerno.quant.adjust`)
+- Bars are stored **raw**. A bar on day `d` is adjusted by every corporate action with ex-date `> d`; factors multiply.
+- **Split** of `r` new shares per old share (4-for-1: `r = 4`; 1-for-10 reverse: `r = 0.1`): price × `1/r`, volume × `r`.
+- **Dividend** `D` (cash per share as paid) with `C` = raw close of the last session before the ex-date: price × `(1 − D/C)` (total-return series only). `D` and `C` are both as of that day, so no split correction is needed. Dividends with no prior close or `D ≥ C` are skipped.
+- `split` series = split factors only; `total` = split × dividend factors; `raw` = none.
+- **Market cap** on day `d` = raw close × the issuer's cover-page shares outstanding (all classes) from the latest filing public on or before `d` (filing date in New York time; as-of date when no filing date). Multi-class issuers are priced at the listing's close (an approximation).
+
 ## 2. Factor definitions (composites = mean of available sub-metric z-scores, then re-z-scored)
 
 ### Value
