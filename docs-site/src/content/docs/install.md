@@ -67,6 +67,14 @@ Background work is listed live in **Settings › Jobs** (also from the status ba
 You can reopen the wizard any time from the command palette (**Connect a data provider**)
 or the demo banner. A key that passes **Test** is saved straight away.
 
+## Settings › Providers
+
+Each provider shows a status (Healthy, Degraded, Rate-limited or Off), what it supplies,
+how many of today's free calls are used, and its last error. From there you can **Test**
+a key, edit or forget it, or turn a provider off. Under **Routing** you choose which
+provider answers first for each kind of data — drag them, or use the arrows; if the first
+one fails or runs out of calls, the next one answers.
+
 ## Where your keys are kept
 
 You can put keys in `.env` or enter them in the app (**Settings › Providers** or the setup

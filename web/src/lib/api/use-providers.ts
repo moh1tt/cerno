@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Schemas, api } from "./client";
 
 export type ProviderInfo = Schemas["ProviderInfo"];
+export type CapabilityRoute = Schemas["CapabilityRoute"];
 export type TestResult = Schemas["TestResult"];
 export type Onboarding = Schemas["Onboarding"];
 export type OnboardingUpdate = Schemas["OnboardingUpdate"];
@@ -62,6 +63,95 @@ export function useSaveProvider(providerId: string) {
       void qc.invalidateQueries({ queryKey: ["health"] });
       void qc.invalidateQueries({ queryKey: ["capabilities"] });
     },
+  });
+}
+
+function useProviderUpdated() {
+  const qc = useQueryClient();
+  return (info: ProviderInfo) => {
+    qc.setQueryData<ProviderInfo[]>(["providers"], (old) =>
+      old?.map((p) => (p.id === info.id ? info : p)),
+    );
+    void qc.invalidateQueries({ queryKey: ["health"] });
+    void qc.invalidateQueries({ queryKey: ["capabilities"] });
+  };
+}
+
+/** Turn a provider on or off without touching its keys. */
+export function useSetProviderEnabled(providerId: string) {
+  const updated = useProviderUpdated();
+  return useMutation({
+    mutationFn: async (enabled: boolean): Promise<ProviderInfo> => {
+      const { data, error } = await api.PUT("/api/v1/providers/{provider_id}/config", {
+        params: { path: { provider_id: providerId } },
+        body: { enabled },
+      });
+      if (error || !data) throw new Error(detail(error, "Couldn't change the provider"));
+      return data;
+    },
+    onSuccess: updated,
+  });
+}
+
+/** Forget keys saved in the app (keys in .env are untouched). */
+export function useClearProvider(providerId: string) {
+  const updated = useProviderUpdated();
+  return useMutation({
+    mutationFn: async (): Promise<ProviderInfo> => {
+      const { data, error } = await api.DELETE("/api/v1/providers/{provider_id}/config", {
+        params: { path: { provider_id: providerId } },
+        // Mutating endpoints only accept JSON requests (cross-site protection).
+        headers: { "Content-Type": "application/json" },
+      });
+      if (error || !data) throw new Error(detail(error, "Couldn't forget the key"));
+      return data;
+    },
+    onSuccess: updated,
+  });
+}
+
+/** Provider order per capability (every installed candidate, configured or not). */
+export function useCapabilities() {
+  return useQuery({
+    queryKey: ["capabilities"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/capabilities");
+      if (error || !data) throw new Error("Couldn't load routing");
+      return data.data;
+    },
+  });
+}
+
+/** Save a capability's provider order (empty = back to the default); optimistic. */
+export function useSetPriority() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ capability, providers }: { capability: string; providers: string[] }) => {
+      const { data, error } = await api.PUT("/api/v1/capabilities/{capability}/priority", {
+        params: { path: { capability } },
+        body: { providers },
+      });
+      if (error || !data) throw new Error(detail(error, "Couldn't save the order"));
+      return data;
+    },
+    onMutate: ({ capability, providers }) => {
+      const previous = qc.getQueryData<CapabilityRoute[]>(["capabilities"]);
+      if (providers.length)
+        qc.setQueryData<CapabilityRoute[]>(["capabilities"], (old) =>
+          old?.map((r) =>
+            r.capability === capability
+              ? {
+                  ...r,
+                  custom: true,
+                  candidates: providers.flatMap((id) => r.candidates.filter((c) => c.id === id)),
+                }
+              : r,
+          ),
+        );
+      return { previous };
+    },
+    onError: (_e, _v, context) => qc.setQueryData(["capabilities"], context?.previous),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["capabilities"] }),
   });
 }
 

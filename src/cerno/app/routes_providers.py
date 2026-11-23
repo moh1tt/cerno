@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import typing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -21,6 +21,7 @@ from cerno.app.schemas import Envelope, Meta
 from cerno.plugin_sdk import Capability, Health, Provider
 from cerno.providers import ProviderLayer
 from cerno.providers.registry import ProviderState, config_vars, load_config
+from cerno.providers.router import ProviderFailure
 
 TEST_TIMEOUT = 20.0
 MAX_VALUE_LENGTH = 512
@@ -76,6 +77,17 @@ class TestResult(BaseModel):
     tested_at: datetime
 
 
+class LastError(BaseModel):
+    message: str
+    outcome: str = Field(description='e.g. "auth_error", "rate_limited", "timeout".')
+    at: datetime
+
+
+ProviderHealth = Literal["healthy", "degraded", "rate_limited", "off"]
+DEGRADED_FOR = timedelta(minutes=15)
+"""A failed call marks a provider degraded for this long (unless a later test passes)."""
+
+
 class ProviderInfo(BaseModel):
     id: str
     display_name: str
@@ -93,6 +105,11 @@ class ProviderInfo(BaseModel):
     rate_limits: list[RateLimitInfo] = Field(description="Declared free-tier limits.")
     budget: list[BudgetWindow]
     circuit: str = Field(description='"closed" (healthy), "open" or "half_open".')
+    health: ProviderHealth = Field(
+        description="off: not set up or disabled · rate_limited: a budget window is spent · "
+        "degraded: recent failures or circuit open · healthy: otherwise."
+    )
+    last_error: LastError | None = None
     last_test: TestResult | None = None
 
 
@@ -154,6 +171,9 @@ def _info(layer: ProviderLayer, cls: type[Provider]) -> ProviderInfo:
     restricted = set(layer.router.restricted_capabilities(pid))
     status = layer.registry.statuses[pid]
     check = layer.checks.get(pid)
+    failure = layer.router.last_failure.get(pid)
+    budget = _budget(layer, pid)
+    circuit = layer.router.breaker.state(pid).value
     return ProviderInfo(
         id=pid,
         display_name=cls.display_name,
@@ -178,10 +198,41 @@ def _info(layer: ProviderLayer, cls: type[Provider]) -> ProviderInfo:
             for c, s in cls.capabilities.items()
         ],
         rate_limits=[RateLimitInfo(calls=r.calls, window=r.per.value) for r in cls.rate_limits],
-        budget=_budget(layer, pid),
-        circuit=layer.router.breaker.state(pid).value,
+        budget=budget,
+        circuit=circuit,
+        health=_health(status.state, budget, circuit, failure, check),
+        last_error=(
+            LastError(
+                message=failure.message,
+                outcome=failure.outcome.value,
+                at=failure.at.replace(tzinfo=failure.at.tzinfo or UTC),
+            )
+            if failure
+            else None
+        ),
         last_test=_result(*check) if check else None,
     )
+
+
+def _health(
+    state: ProviderState,
+    budget: list[BudgetWindow],
+    circuit: str,
+    failure: ProviderFailure | None,
+    check: tuple[datetime, Health] | None,
+) -> ProviderHealth:
+    if state is not ProviderState.READY:
+        return "off"
+    if any(b.used >= b.limit for b in budget):
+        return "rate_limited"
+    if circuit != "closed":
+        return "degraded"
+    if failure is not None:
+        at = failure.at if failure.at.tzinfo else failure.at.replace(tzinfo=UTC)
+        passed_since = check is not None and check[1].ok and check[0] > at
+        if datetime.now(UTC) - at < DEGRADED_FOR and not passed_since:
+            return "degraded"
+    return "healthy"
 
 
 def _budget(layer: ProviderLayer, pid: str) -> list[BudgetWindow]:

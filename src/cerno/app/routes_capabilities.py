@@ -13,9 +13,18 @@ from cerno.providers import ProviderLayer
 router = APIRouter(prefix="/api/v1", tags=["providers"])
 
 
+class RouteCandidate(BaseModel):
+    id: str
+    configured: bool = Field(description="Set up and enabled, so it takes part in routing.")
+
+
 class CapabilityRoute(BaseModel):
     capability: str
     providers: list[str] = Field(description="Configured providers, in the order they're tried.")
+    candidates: list[RouteCandidate] = Field(
+        description="Every installed provider of this capability, in routing order."
+    )
+    custom: bool = Field(description="True when the user set this order in Settings.")
 
 
 @router.get(
@@ -24,10 +33,19 @@ class CapabilityRoute(BaseModel):
 async def capabilities(request: Request) -> Envelope[list[CapabilityRoute]]:
     """Active provider chain per capability; capabilities with none are listed as missing."""
     layer: ProviderLayer = request.app.state.providers
-    routes = [
-        CapabilityRoute(capability=c.value, providers=[p.id for p in layer.router.chain(c)])
-        for c in Capability
-    ]
+    routes = []
+    for c in Capability:
+        chain = [p.id for p in layer.router.chain(c)]
+        routes.append(
+            CapabilityRoute(
+                capability=c.value,
+                providers=chain,
+                candidates=[
+                    RouteCandidate(id=pid, configured=pid in chain) for pid in layer.router.order(c)
+                ],
+                custom=c in layer.router.priorities,
+            )
+        )
     return Envelope(
         data=routes,
         meta=Meta(

@@ -252,8 +252,18 @@ export interface components {
     };
     /** CapabilityRoute */
     CapabilityRoute: {
+      /**
+       * Candidates
+       * @description Every installed provider of this capability, in routing order.
+       */
+      candidates: components["schemas"]["RouteCandidate"][];
       /** Capability */
       capability: string;
+      /**
+       * Custom
+       * @description True when the user set this order in Settings.
+       */
+      custom: boolean;
       /**
        * Providers
        * @description Configured providers, in the order they're tried.
@@ -407,6 +417,21 @@ export interface components {
      * @enum {string}
      */
     JobState: "queued" | "running" | "succeeded" | "failed" | "skipped";
+    /** LastError */
+    LastError: {
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+      /** Message */
+      message: string;
+      /**
+       * Outcome
+       * @description e.g. "auth_error", "rate_limited", "timeout".
+       */
+      outcome: string;
+    };
     /** Meta */
     Meta: {
       /**
@@ -495,10 +520,17 @@ export interface components {
       error?: string | null;
       /** Fields */
       fields: components["schemas"]["ConfigField"][];
+      /**
+       * Health
+       * @description off: not set up or disabled · rate_limited: a budget window is spent · degraded: recent failures or circuit open · healthy: otherwise.
+       * @enum {string}
+       */
+      health: "healthy" | "degraded" | "rate_limited" | "off";
       /** Homepage */
       homepage: string;
       /** Id */
       id: string;
+      last_error?: components["schemas"]["LastError"] | null;
       last_test?: components["schemas"]["TestResult"] | null;
       /**
        * Rate Limits
@@ -529,6 +561,16 @@ export interface components {
        * @description "second", "minute", "hour", "day" or "month".
        */
       window: string;
+    };
+    /** RouteCandidate */
+    RouteCandidate: {
+      /**
+       * Configured
+       * @description Set up and enabled, so it takes part in routing.
+       */
+      configured: boolean;
+      /** Id */
+      id: string;
     };
     /** StarterListInfo */
     StarterListInfo: {

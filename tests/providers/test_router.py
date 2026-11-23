@@ -245,3 +245,51 @@ async def test_quotes_marked_delayed_unless_realtime() -> None:
     router = make_router(scripted("slow", capabilities=caps))
     routed = await router.call(Capability.QUOTES_SNAPSHOT, QuotesRequest(symbols=["AAPL"]))
     assert routed.delayed is True
+
+
+def test_order_lists_unconfigured_providers_in_routing_order() -> None:
+    clock = FakeClock()
+    classes = (scripted("zeta", quality=90), scripted("tiingo"), scripted("alpha", quality=10))
+    registry = ProviderRegistry(
+        classes,
+        {"ZETA_API_KEY": "k", "ALPHA_API_KEY": "k"},
+        ProviderContext(http=httpx.AsyncClient()),
+    )
+    router = CapabilityRouter(registry, BudgetManager(clock=clock), CircuitBreaker(clock=clock),
+                              ResponseCache(clock=clock), clock=clock)  # fmt: skip
+    assert router.order(Capability.BARS_DAILY) == ["tiingo", "zeta", "alpha"]
+    assert chain_ids(router) == ["zeta", "alpha"]  # tiingo has no key
+    router.priorities[Capability.BARS_DAILY] = ["alpha"]
+    assert router.order(Capability.BARS_DAILY) == ["alpha", "tiingo", "zeta"]
+
+
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (AuthError("Scripted rejected the API key"), "Scripted rejected the key"),
+        (RateLimitedError(), "Scripted rate limit reached; calls pause until it resets"),
+        (ProviderError("Scripted returned HTTP 502"), "Scripted returned HTTP 502"),
+        # httpx text can include the request URL — and a key in its query string
+        (
+            httpx.ConnectError("GET https://x.test/q?apikey=SECRET failed"),
+            "Scripted: network error (ConnectError)",
+        ),
+        (KeyError("plugin bug"), "Scripted call failed (KeyError)"),
+    ],
+)
+async def test_last_failure_is_recorded_without_secrets(failure: Exception, message: str) -> None:
+    router = make_router(scripted("pa", quality=90), scripted("pb"))
+    provider(router, "pa").behaviour[Capability.BARS_DAILY] = raise_(failure)
+    await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    recorded = router.last_failure["pa"]
+    assert recorded.message == message and "SECRET" not in recorded.message
+    assert "pb" not in router.last_failure
+    router.provider_changed("pa")  # new key → old failure forgotten
+    assert "pa" not in router.last_failure
+
+
+async def test_not_found_is_not_a_failure() -> None:
+    router = make_router(scripted("pa", quality=90), scripted("pb"))
+    provider(router, "pa").behaviour[Capability.BARS_DAILY] = raise_(NotFoundError("no AAPL"))
+    await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    assert router.last_failure == {}

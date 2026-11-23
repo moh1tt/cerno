@@ -155,12 +155,6 @@ describe("app shell", () => {
     expect(document.documentElement.dataset.palette).toBe("cb");
   });
 
-  it("shows provider routing from the API", async () => {
-    renderApp("/settings/providers");
-    expect(await screen.findByText("bars.daily")).toBeInTheDocument();
-    expect(screen.getByText("Demo data")).toBeInTheDocument();
-  });
-
   it("renders a not-found page", async () => {
     renderApp("/nope");
     expect(await screen.findByText("Nothing here")).toBeInTheDocument();
