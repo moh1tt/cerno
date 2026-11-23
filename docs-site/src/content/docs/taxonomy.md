@@ -24,7 +24,7 @@ not any vendor's classification.
 ## How a company is classified
 
 1. Every company filing with the SEC has a SIC industry code. The **Sectors & industries**
-   job looks it up on [SEC EDGAR](/providers/sec-edgar/) (free) and maps it to an
+   job looks it up on [SEC EDGAR](/cerno/providers/sec-edgar/) (free) and maps it to an
    industry; when several taxonomy entries contain a code, the narrowest wins.
 2. Where a SIC code misdescribes the business (Alphabet is filed under "computer
    programming services", Visa under "business services, not elsewhere classified"), a
