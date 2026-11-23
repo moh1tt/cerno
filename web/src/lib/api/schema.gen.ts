@@ -44,6 +44,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/datasets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Datasets
+     * @description Every dataset with row count, freshness, providers and failed checks.
+     */
+    get: operations["listDatasets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/datasets/{dataset_id}/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sync Dataset
+     * @description Refresh one dataset now (returns the running job if one is already going).
+     */
+    post: operations["syncDataset"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -270,6 +310,18 @@ export interface components {
        */
       providers: string[];
     };
+    /** CheckInfo */
+    CheckInfo: {
+      /**
+       * Failed
+       * @description Rows failing the check (0 = passing).
+       */
+      failed: number;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+    };
     /** ConfigField */
     ConfigField: {
       /** Env Var */
@@ -303,6 +355,43 @@ export interface components {
         [key: string]: string | null;
       };
     };
+    /** DatasetHealth */
+    DatasetHealth: {
+      /** Checks */
+      checks: components["schemas"]["CheckInfo"][];
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** @description Latest job filling this dataset. */
+      job?: components["schemas"]["JobInfo"] | null;
+      /** Label */
+      label: string;
+      /**
+       * Latest
+       * @description Newest value by the dataset's time column.
+       */
+      latest: string | null;
+      /**
+       * Max Age Hours
+       * @description Older than this counts as stale.
+       */
+      max_age_hours: number | null;
+      /** Providers */
+      providers: components["schemas"]["ProviderRows"][];
+      /** Rows */
+      rows: number;
+      /**
+       * Status
+       * @description "ok", "stale", "failing", "empty", or "demo" (served from the bundled demo dataset, nothing stored yet).
+       */
+      status: string;
+      /**
+       * Sync Available
+       * @description A job can refresh this dataset now.
+       */
+      sync_available: boolean;
+    };
     /** Envelope[Health] */
     Envelope_Health_: {
       data: components["schemas"]["Health"];
@@ -323,6 +412,12 @@ export interface components {
     Envelope_list_CapabilityRoute__: {
       /** Data */
       data: components["schemas"]["CapabilityRoute"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[DatasetHealth]] */
+    Envelope_list_DatasetHealth__: {
+      /** Data */
+      data: components["schemas"]["DatasetHealth"][];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[list[JobInfo]] */
@@ -547,6 +642,13 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** ProviderRows */
+    ProviderRows: {
+      /** Provider */
+      provider: string;
+      /** Rows */
+      rows: number;
+    };
     /**
      * ProviderState
      * @enum {string}
@@ -680,6 +782,57 @@ export interface operations {
         };
         content: {
           "application/json": string[];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listDatasets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_DatasetHealth__"];
+        };
+      };
+    };
+  };
+  syncDataset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        dataset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobInfo"];
         };
       };
       /** @description Validation Error */

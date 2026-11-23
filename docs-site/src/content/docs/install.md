@@ -75,6 +75,13 @@ a key, edit or forget it, or turn a provider off. Under **Routing** you choose w
 provider answers first for each kind of data — drag them, or use the arrows; if the first
 one fails or runs out of calls, the next one answers.
 
+## Settings › Data health
+
+Lists every dataset Cerno keeps — prices, fundamentals, news, factors, the graph — with its
+row count, how recent its newest value is, which providers filled it, and simple sanity
+checks (for example, price bars whose high is below their low, or graph links without a
+cited source). **Sync now** refreshes a dataset when a sync job exists for it.
+
 ## Where your keys are kept
 
 You can put keys in `.env` or enter them in the app (**Settings › Providers** or the setup
