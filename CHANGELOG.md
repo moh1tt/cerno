@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6](https://github.com/moh1tt/cerno/compare/v0.1.5...v0.1.6) (2026-11-23)
+
+
+### Features
+
+* **prices:** daily bars with on-open fetch, budgeted backfill, adjustments and market cap (MD-5, MD-30, MD-31, MD-32, MD-33, MD-44) ([2d32415](https://github.com/moh1tt/cerno/commit/2d32415510a51010de59d84d7336c937d7341ed3))
+* **prices:** daily bars, budgeted backfill, adjustments, market cap (P1-04a) ([11c8b4f](https://github.com/moh1tt/cerno/commit/11c8b4ff4b9df17c6d5952968203a6a6ff37bcbf))
+
 ## [0.1.5](https://github.com/moh1tt/cerno/compare/v0.1.4...v0.1.5) (2026-11-23)
 
 
