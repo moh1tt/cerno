@@ -8,8 +8,6 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
-
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday
@@ -40,7 +38,7 @@ from cerno.providers.router import AllProvidersFailedError, MissingCapabilityErr
 from cerno.reference.lists import SP500, core_etfs, sp500
 from cerno.reference.taxonomy import taxonomy
 from cerno.storage import Storage
-from cerno.storage.models import Txn, WatchlistItem
+from cerno.storage.watched import watched_symbols
 
 ET = ZoneInfo("America/New_York")
 
@@ -121,14 +119,6 @@ MAX_FAILURES = 10
 """Give up after this many lookups failed for reasons other than budget."""
 
 
-def _watched(storage: Storage) -> list[str]:
-    """Symbols on watchlists or in portfolios: classified first."""
-    with storage.sessions() as session:
-        symbols = list(session.scalars(select(WatchlistItem.symbol)).all())
-        symbols += session.scalars(select(Txn.symbol).distinct()).all()
-    return sorted({s.strip().upper() for s in symbols})
-
-
 def classify_issuers(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     """Sector and industry per company (MD-13): see `cerno.jobs.classify`."""
 
@@ -143,7 +133,7 @@ def classify_issuers(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             await handle.skip("No provider offers SIC codes; add SEC EDGAR (free)")
             return ""
         now = datetime.now(UTC)
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo, due = await asyncio.to_thread(classify.pending, storage.duck, now, watched=watched)
         handle.info.unit = "companies"
         await handle.progress(0, len(todo), f"Looking up {len(todo):,} companies")
@@ -249,7 +239,7 @@ def identify_securities(layer: ProviderLayer, storage: Storage) -> JobDefinition
             await handle.skip("Demo data only; runs once a real company list is synced")
             return ""
         now = datetime.now(UTC)
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo, due = await asyncio.to_thread(identify.pending, storage.duck, now, watched=watched)
         handle.info.unit = "listings"
         await handle.progress(0, len(todo), f"Looking up {len(todo):,} listings")
@@ -352,7 +342,7 @@ def sync_fundamentals(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             await handle.skip("No provider offers XBRL facts; add SEC EDGAR (free)")
             return ""
         now = datetime.now(UTC)
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo, due = await asyncio.to_thread(
             fundamentals.pending, storage.duck, now, watched=watched
         )
@@ -461,7 +451,7 @@ def watch_filings(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             return ""
         changed = await asyncio.to_thread(filings.record, storage.duck, seen)
 
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo, due = await asyncio.to_thread(
             fundamentals.pending,
             storage.duck,
@@ -536,7 +526,7 @@ def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             await handle.skip("No provider offers daily prices; add Tiingo or Polygon (free)")
             return ""
         now = datetime.now(UTC)
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo = (await asyncio.to_thread(bars.tracked, storage.duck, watched))[: bars.MAX_PER_RUN]
         handle.info.unit = "securities"
         await handle.progress(0, len(todo), f"Updating prices for {len(todo):,} securities")
@@ -641,7 +631,7 @@ def sync_bars_intraday(
             )
             return ""
         now = datetime.now(UTC)
-        watched = await asyncio.to_thread(_watched, storage)
+        watched = await asyncio.to_thread(watched_symbols, storage)
         todo = await asyncio.to_thread(intraday.listings, storage.duck, watched)
         handle.info.unit = "symbols"
         await handle.progress(0, len(todo), f"Updating minutes for {len(todo):,} watched symbols")

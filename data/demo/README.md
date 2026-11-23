@@ -26,6 +26,10 @@ sits at a sector-typical P/E on the company's real latest annual EPS, so valuati
 screens look plausible. The intraday loop is a Brownian bridge that starts and ends at
 the last close, so replay never jumps when it wraps.
 
+Three index ETFs (SPY, QQQ, IWM) have simulated prices only, with no company,
+filings or fundamentals. They keep the top bar's index strip moving in demo mode, and their
+final closes are round numbers, not real prices.
+
 At runtime the plugin shifts sessions so the last daily bar is the previous weekday, and
 the minute loop runs on the wall clock (holidays are not modelled).
 

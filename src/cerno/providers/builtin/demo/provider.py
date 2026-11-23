@@ -169,6 +169,13 @@ class DemoProvider(Provider):
             raise NotFoundError(f"{symbol} is not in the demo dataset")
         return sym
 
+    def _priced(self, symbol: str) -> str:
+        """Companies and the index ETFs (prices only)."""
+        sym = sec_parse.normalize_symbol(symbol)
+        if sym not in self.data.daily:
+            raise NotFoundError(f"{symbol} has no demo prices")
+        return sym
+
     # --- reference ----------------------------------------------------------------------
 
     async def healthcheck(self) -> Health:
@@ -208,15 +215,13 @@ class DemoProvider(Provider):
     async def quotes_snapshot(self, req: QuotesRequest) -> list[Quote]:
         now = self._now()
         quotes = [self._quote(s, now) for s in map(sec_parse.normalize_symbol, req.symbols)
-                  if s in self.data.securities]  # fmt: skip
+                  if s in self.data.daily]  # fmt: skip
         if not quotes:
             raise NotFoundError("none of these symbols are in the demo dataset")
         return quotes
 
     async def quotes_stream(self, req: StreamRequest) -> AsyncIterator[Quote]:
-        symbols = [
-            s for s in map(sec_parse.normalize_symbol, req.symbols) if s in self.data.securities
-        ]
+        symbols = [s for s in map(sec_parse.normalize_symbol, req.symbols) if s in self.data.daily]
         if not symbols:
             raise NotFoundError("none of these symbols are in the demo dataset")
         while True:
@@ -226,7 +231,7 @@ class DemoProvider(Provider):
             await asyncio.sleep(self.tick_interval)
 
     async def bars_daily(self, req: BarsRequest) -> list[Bar]:
-        bars = self.data.daily[self._symbol(req.symbol)]
+        bars = self.data.daily[self._priced(req.symbol)]
         dates = replay.session_dates(len(bars), self._now())
         return [
             Bar(ts=datetime.combine(d, time(), UTC), open=b.open, high=b.high, low=b.low,
@@ -236,7 +241,7 @@ class DemoProvider(Provider):
         ]  # fmt: skip
 
     async def bars_intraday(self, req: IntradayBarsRequest) -> list[Bar]:
-        sym = self._symbol(req.symbol)
+        sym = self._priced(req.symbol)
         return replay.minute_bars(
             self.data.minutes[sym], self._now(), req.start, req.end, req.interval_minutes
         )

@@ -21,6 +21,7 @@ export default defineConfig({
             { label: "Sectors & industries", slug: "taxonomy" },
             { label: "Financial statements", slug: "fundamentals" },
             { label: "Price history", slug: "prices" },
+            { label: "Live quotes", slug: "live-quotes" },
           ],
         },
         {

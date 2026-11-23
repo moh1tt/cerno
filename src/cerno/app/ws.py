@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -43,6 +44,8 @@ class Hub:
 
     def __init__(self) -> None:
         self._clients: set[Client] = set()
+        self.snapshot: Callable[[str], Any] | None = None
+        """Current state of a channel (e.g. the last quote), sent right after subscribing."""
 
     @property
     def client_count(self) -> int:
@@ -90,14 +93,20 @@ class Hub:
         if invalid:
             await client.send({"op": "error", "error": f"invalid channels: {invalid}"})
             return
+        added: list[str] = []
         if msg.op == "sub":
             if len(client.channels | set(msg.ch)) > MAX_SUBSCRIPTIONS:
                 await client.send({"op": "error", "error": "too many subscriptions"})
                 return
+            added = [ch for ch in dict.fromkeys(msg.ch) if ch not in client.channels]
             client.channels.update(msg.ch)
         else:
             client.channels.difference_update(msg.ch)
         await client.send({"op": "ack", "sub": sorted(client.channels)})
+        for channel in added:
+            data = self.snapshot(channel) if self.snapshot else None
+            if data is not None:
+                await client.send({"op": "msg", "ch": channel, "data": data})
 
 
 router = APIRouter()

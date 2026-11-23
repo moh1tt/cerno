@@ -82,6 +82,6 @@ In demo mode, a simulated trading session replays around the current time. It is
 
 ## Known gaps
 
-- **Exchange holidays** aren't in the calendar yet: on a holiday Cerno asks for a bar that
-  doesn't exist and tries again after the next close.
-- **Live quotes** arrive next.
+- A provider's data for the current day can lag; Cerno asks again after the next close.
+
+Live prices are covered in [Live quotes](/cerno/live-quotes/).

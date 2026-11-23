@@ -257,6 +257,9 @@ def test_last_close() -> None:
     assert last_close(at("2026-11-23", 17)) == date(2026, 11, 23)
     assert last_close(at("2026-11-22", 12)) == date(2026, 11, 20)  # Sunday
     assert last_close(at("2026-11-21", 18)) == date(2026, 11, 20)  # Saturday evening
+    assert last_close(at("2026-11-26", 18)) == date(2026, 11, 25)  # Thanksgiving
+    assert last_close(at("2026-11-27", 18)) == date(2026, 11, 27)  # early close, still a session
+    assert last_close(at("2027-01-04", 9)) == date(2026, 12, 31)  # over New Year's Day
 
 
 # --- fetching, backfill and budgets -----------------------------------------------------------

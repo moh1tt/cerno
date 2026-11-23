@@ -39,7 +39,7 @@ from cerno.providers.builtin.demo.store import (
     read_table,
     write_table,
 )
-from cerno.providers.builtin.demo.universe import FACT_CONCEPTS, TICKERS
+from cerno.providers.builtin.demo.universe import ETFS, FACT_CONCEPTS, TICKERS
 from cerno.providers.builtin.sec_edgar import SecEdgarConfig, SecEdgarProvider
 
 DATASET_VERSION = "0.1.0"
@@ -147,6 +147,8 @@ def build_synthetic(out: Path, seed: int = SEED, n_sessions: int = N_SESSIONS) -
             )
         )
 
+    company_specs = list(specs)
+    specs += [synth.PriceSpec(e.symbol, e.model.name, e.close, e.volume) for e in ETFS]
     daily = synth.simulate_daily(specs, n_sessions, seed)
     bars_1d = [
         {"symbol": s, "session": i, **vars_(bar)}
@@ -161,6 +163,7 @@ def build_synthetic(out: Path, seed: int = SEED, n_sessions: int = N_SESSIONS) -
             spec.symbol, spec.sector, daily[spec.symbol][-1].close, spec.avg_volume, seed
         )
         bars_1m += [{"symbol": spec.symbol, "minute": k, **vars_(b)} for k, b in enumerate(loop)]
+    for spec in company_specs:
         for e in synth.consensus(spec.symbol, spec.sector, facts[spec.symbol], seed):
             estimates.append(
                 {
@@ -184,7 +187,8 @@ def build_synthetic(out: Path, seed: int = SEED, n_sessions: int = N_SESSIONS) -
         "seed": seed,
         "anchor": ANCHOR.isoformat(),
         "sessions": n_sessions,
-        "tickers": len(specs),
+        "tickers": len(company_specs),
+        "etfs": [e.symbol for e in ETFS],
         "note": NOTE,
     }
     (out / "manifest.json").write_text(

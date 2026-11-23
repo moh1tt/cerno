@@ -26,9 +26,20 @@ function renderApp(path = "/", mode: "demo" | "live" = "demo") {
     "fetch",
     vi.fn(async (input: Request | string) => {
       const url = typeof input === "string" ? input : input.url;
+      const feed = {
+        mode: mode === "demo" ? "demo" : null,
+        provider: mode === "demo" ? "demo" : null,
+        streamed: 0,
+        polled: 0,
+        poll_provider: null,
+        poll_seconds: null,
+        error: null,
+      };
       const body = url.includes("/health")
         ? health(mode)
-        : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
+        : url.includes("/quotes/status")
+          ? { data: feed, meta: {} }
+          : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
       return new Response(JSON.stringify(body), {
         headers: { "Content-Type": "application/json" },
       });
