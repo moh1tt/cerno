@@ -1,3 +1,63 @@
 # Changelog
 
+## 0.1.0 (2026-11-23)
+
+
+### Features
+
+* **app:** FastAPI skeleton, storage, WebSocket hub and CLI (P0-03) ([0a86139](https://github.com/moh1tt/cerno/commit/0a861391e034f37be857e892f6910247b679e056))
+* **app:** FastAPI skeleton, storage, WebSocket hub and CLI (P0-03) ([b147317](https://github.com/moh1tt/cerno/commit/b1473173a04b10d50a3a8ea297eaa62cbe7d822e))
+* **install:** Docker image, compose, launchers and install matrix ([4206acf](https://github.com/moh1tt/cerno/commit/4206acf0db64873e2abc6f1f7df267f0544c4680))
+* **install:** Docker image, compose, launchers, install matrix (P0-06) ([b9234bb](https://github.com/moh1tt/cerno/commit/b9234bb7ec017ea649f220bc9b307ada85fa1a89))
+* **jobs:** live job tracker, Jobs panel and wizard first sync (MD-22) ([022d790](https://github.com/moh1tt/cerno/commit/022d790510e65efc761a1e0c83fd247b074a4646))
+* **jobs:** live job tracker, Jobs panel and wizard first sync (P1-02c) ([b208d95](https://github.com/moh1tt/cerno/commit/b208d95c7bdaa7cc0118414b1d85a02188d8dd24))
+* **jobs:** scheduler with run history, and sync_universe from SEC (MD-10, MD-11, MD-12, MD-22) ([0805245](https://github.com/moh1tt/cerno/commit/0805245d80a4d9a551806ae058fae0e686f91a61))
+* **jobs:** scheduler with run history, and sync_universe from SEC (P1-03a) ([8206e2f](https://github.com/moh1tt/cerno/commit/8206e2f9636c2a5648fb6676e22ae83e4ef1be51))
+* **providers:** add Alpaca market data plugin (MD-1) ([15b67eb](https://github.com/moh1tt/cerno/commit/15b67eb83c7763d19d972740bd43baa3ffa329e5))
+* **providers:** add Finnhub plugin with WebSocket support in the SDK (MD-1) ([7e12d7b](https://github.com/moh1tt/cerno/commit/7e12d7b628d9ccbacdd780802f2905956590470b))
+* **providers:** add FMP plugin and per-capability plan restrictions (MD-1, MD-4) ([740d589](https://github.com/moh1tt/cerno/commit/740d5899ca843f8630338bc205706bd61585f8c0))
+* **providers:** add Polygon, FRED and Alpha Vantage plugins (MD-1) ([9c47814](https://github.com/moh1tt/cerno/commit/9c4781440e26efa3292b82a593e083983b09825c))
+* **providers:** add SEC EDGAR provider plugin (MD-1, MD-52) ([a957d98](https://github.com/moh1tt/cerno/commit/a957d980a83261eb8805af59cb8b5f476a732245))
+* **providers:** add Tiingo plugin (MD-1) ([213b5d2](https://github.com/moh1tt/cerno/commit/213b5d2db8a68c6499a05e3252aa6957f0dba99f))
+* **providers:** Alpaca market data plugin (P1-01b) ([f53e3f5](https://github.com/moh1tt/cerno/commit/f53e3f5e25587c400677036ef78a0f13d55df39a))
+* **providers:** demo dataset + demo provider plugin (P0-05b, MD-1, MD-25) ([583d5ac](https://github.com/moh1tt/cerno/commit/583d5ac7b53f2df2dd31d24e908ca0a57fd0a0a5))
+* **providers:** demo dataset builder and demo provider plugin (MD-1, MD-25) ([8d40ec4](https://github.com/moh1tt/cerno/commit/8d40ec498026b23d83e5e2930b3480d2b03cf253))
+* **providers:** demo news + supply-chain graph subset (P0-05c) ([a158043](https://github.com/moh1tt/cerno/commit/a15804381c340e24e0d245e480929ab5c9c5eeb7))
+* **providers:** demo news and supply-chain graph subset (MD-1, NS-10, RG-4) ([c19f84d](https://github.com/moh1tt/cerno/commit/c19f84dc66bd09524923aacb3852e52f86047b42))
+* **providers:** encrypted key store + provider settings API (P1-02a) ([c5f1520](https://github.com/moh1tt/cerno/commit/c5f1520c087c543ef5d6e6fa3f85229046427908))
+* **providers:** encrypted key store and provider settings API (MD-3, MD-5, MD-6, MD-7) ([26aff24](https://github.com/moh1tt/cerno/commit/26aff246612903a1b67615066a4399c21795acec))
+* **providers:** Finnhub plugin + SDK WebSocket support (P1-01a) ([fe65ebf](https://github.com/moh1tt/cerno/commit/fe65ebf6c499643b142ac8468ce5e7a8a5c84b5a))
+* **providers:** FMP plugin + per-capability plan restrictions (P1-01c) ([c8f22e4](https://github.com/moh1tt/cerno/commit/c8f22e43857309d017121bf8e951fb64116d45e7))
+* **providers:** plugin SDK, capability router, budgets, cache and contract kit (P0-04) ([f32c933](https://github.com/moh1tt/cerno/commit/f32c93366606f14ce691ad9030e6eaeba469835f))
+* **providers:** plugin SDK, capability router, budgets, cache and contract kit (P0-04) ([098cf93](https://github.com/moh1tt/cerno/commit/098cf93903645a52a0af046551810038af5a7994))
+* **providers:** Polygon, FRED and Alpha Vantage plugins (P1-01e) ([77be737](https://github.com/moh1tt/cerno/commit/77be737c6d6fc889825d87848b1fdd722ee15513))
+* **providers:** SEC EDGAR provider plugin (P0-05a, MD-1, MD-52) ([bb69649](https://github.com/moh1tt/cerno/commit/bb6964926c23d5d6b97d7db9670fc33cf4f2b2e1))
+* **providers:** Tiingo plugin (P1-01d) ([de1931c](https://github.com/moh1tt/cerno/commit/de1931cc18045c59995edf689b5c2b828f16bb90))
+* scaffold monorepo and repo standards (P0-01) ([b4b89ea](https://github.com/moh1tt/cerno/commit/b4b89eafee26e66b4378d4c1b9b34abeb4c7c107))
+* scaffold monorepo and repo standards (P0-01) ([ba2c406](https://github.com/moh1tt/cerno/commit/ba2c406dd2ef57a123edb023af396659af02dcac))
+* **settings:** data health page with freshness, rows, providers and checks (MD-61) ([f511b19](https://github.com/moh1tt/cerno/commit/f511b1955343dcb5c782fc1ae7eea3ef90af4863))
+* **settings:** data health page with freshness, rows, providers and checks (P1-02e) ([6ef0156](https://github.com/moh1tt/cerno/commit/6ef015678af82c84a237673aef3c4be90ed41806))
+* **settings:** providers page with health, budgets and routing order (MD-3, MD-5, MD-6, MD-7) ([518b470](https://github.com/moh1tt/cerno/commit/518b47002726554be5e2ed6fb3ffea9f5492674d))
+* **settings:** providers page with health, budgets and routing order (P1-02d) ([ba611d5](https://github.com/moh1tt/cerno/commit/ba611d51d40934b7dcb28d82f6c7d75d2e5aca1c))
+* **ui:** design tokens + core component kit (P0-07a) ([72a0885](https://github.com/moh1tt/cerno/commit/72a08853b7d12b8ed24318cae4e8216c373f02e1))
+* **ui:** design tokens and core component kit with Ladle stories ([5cfe508](https://github.com/moh1tt/cerno/commit/5cfe508efc513d253e64ac6ec8c366d20f7d3aec))
+* **web:** app shell with sidebar, command palette, shortcuts and route skeletons ([c04088c](https://github.com/moh1tt/cerno/commit/c04088c7cdbf108890822c130f372fd658b8461a))
+* **web:** app shell, command palette, shortcuts and route skeletons (P0-07b) ([02cc525](https://github.com/moh1tt/cerno/commit/02cc525e7faf1c43a8b6a59e86cf952afc70fbda))
+* **web:** first-run welcome and setup wizard (MD-6, MD-7) ([00c0a82](https://github.com/moh1tt/cerno/commit/00c0a8211b0c64f9d1f0c6c4bee0c42c5d769ac9))
+* **web:** first-run welcome and setup wizard (P1-02b) ([e162045](https://github.com/moh1tt/cerno/commit/e162045f27312a2379426e8b4c66cae6794af88c))
+
+
+### Bug Fixes
+
+* **cli:** don't crash on unencodable output; fix data-dir check in CI ([5142bc4](https://github.com/moh1tt/cerno/commit/5142bc42e3eaca26fe4c0d015b044276a2c73c45))
+* **storage:** escape % in the Alembic URL so migrations run on Windows ([a90da31](https://github.com/moh1tt/cerno/commit/a90da31434b90b7d6471deee2b33d9f7f4c50da0))
+
+
+### Documentation
+
+* add planning docs, CLAUDE.md and decisions log ([682519e](https://github.com/moh1tt/cerno/commit/682519e79253a8a53348f407cc6c71ca162533c4))
+* add planning docs, CLAUDE.md and decisions log ([38512ba](https://github.com/moh1tt/cerno/commit/38512ba881e9087f65e2fb08c0c5209cc0f4df7e))
+
+## Changelog
+
 Generated by release-please from Conventional Commits.
