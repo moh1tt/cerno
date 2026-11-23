@@ -52,6 +52,7 @@ class DemoEtf:
     keeps the top bar's index strip alive in demo mode."""
 
     symbol: str
+    name: str
     model: SectorModel
     close: float
     """Final synthetic close (round numbers, not real prices)."""
@@ -59,9 +60,27 @@ class DemoEtf:
 
 
 ETFS: tuple[DemoEtf, ...] = (
-    DemoEtf("SPY", SectorModel("ETF SPY", 1.00, 0.00, 0.02, 0, 0.07, 0), 650.0, 70e6),
-    DemoEtf("QQQ", SectorModel("ETF QQQ", 1.20, 0.06, 0.03, 0, 0.09, 0), 580.0, 45e6),
-    DemoEtf("IWM", SectorModel("ETF IWM", 1.15, 0.08, 0.05, 0, 0.06, 0), 230.0, 30e6),
+    DemoEtf(
+        "SPY",
+        "SPDR S&P 500 ETF Trust",
+        SectorModel("ETF SPY", 1.00, 0.00, 0.02, 0, 0.07, 0),
+        650.0,
+        70e6,
+    ),
+    DemoEtf(
+        "QQQ",
+        "Invesco QQQ Trust",
+        SectorModel("ETF QQQ", 1.20, 0.06, 0.03, 0, 0.09, 0),
+        580.0,
+        45e6,
+    ),
+    DemoEtf(
+        "IWM",
+        "iShares Russell 2000 ETF",
+        SectorModel("ETF IWM", 1.15, 0.08, 0.05, 0, 0.06, 0),
+        230.0,
+        30e6,
+    ),
 )
 SECTORS.update({e.model.name: e.model for e in ETFS})
 

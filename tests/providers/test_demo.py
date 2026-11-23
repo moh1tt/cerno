@@ -166,7 +166,13 @@ async def test_unknown_symbols_are_not_found() -> None:
         await provider.quotes_snapshot(QuotesRequest(symbols=["ZZZZ"]))
     with pytest.raises(NotFoundError):
         await anext(provider.quotes_stream(StreamRequest(symbols=["ZZZZ"])))
-    assert await provider.reference_universe(UniverseRequest(security_types=["etf"])) == []
+    assert await provider.reference_universe(UniverseRequest(security_types=["adr"])) == []
+    etfs = await provider.reference_universe(UniverseRequest(security_types=["etf"]))
+    assert [(r.symbol, r.security_type) for r in etfs] == [
+        ("SPY", "etf"),
+        ("QQQ", "etf"),
+        ("IWM", "etf"),
+    ]  # the index ETFs: prices only
 
 
 async def test_facts_filter_by_period() -> None:

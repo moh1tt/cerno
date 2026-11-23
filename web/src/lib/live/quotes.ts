@@ -81,3 +81,26 @@ export function useQuote(symbol: string | undefined) {
     isMissing: !quote && seed.isSuccess,
   };
 }
+
+/**
+ * Seed the store for a short list (search results) in one request. No subscription: only
+ * symbols a view follows with `useQuote` stream, so browsing results costs no feed slots.
+ */
+export function useQuoteBatch(symbols: string[]) {
+  const put = useQuoteStore((s) => s.put);
+  const wanted = [...new Set(symbols.map((s) => s.toUpperCase()))].slice(0, 20);
+  return useQuery({
+    queryKey: ["quote-batch", wanted.join(",")],
+    enabled: wanted.length > 0,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/quotes", {
+        params: { query: { symbols: wanted.join(",") } },
+      });
+      if (error || !data) throw new Error("quote request failed");
+      for (const q of data.data) put(q);
+      return data.data.length;
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}

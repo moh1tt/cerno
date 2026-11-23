@@ -25,7 +25,7 @@ from typing import Any
 
 from cerno.market.calendar import MarketState, previous_session
 from cerno.market.calendar import status as market_status
-from cerno.plugin_sdk import Latency, ProviderError, Window
+from cerno.plugin_sdk import Latency, NotFoundError, ProviderError, Window
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import Quote, QuotesRequest, StreamRequest
 from cerno.providers import ProviderLayer
@@ -385,7 +385,8 @@ class QuoteService:
                     providers=providers or None,
                     use_cache=False,
                 )
-            except (AllProvidersFailedError, MissingCapabilityError) as exc:
+            except (AllProvidersFailedError, MissingCapabilityError, NotFoundError) as exc:
+                # NotFound: no provider knows any symbol in this batch.
                 if background:
                     log.info("Quote poll failed: %s", exc)
                 continue

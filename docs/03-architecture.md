@@ -224,6 +224,9 @@ Universe scope is configurable: default sync = watchlists + portfolio + S&P 500 
 4. Demo mode: replay engine emits simulated ticks from bundled intraday data (including SPY/QQQ/IWM for the index strip) so the UI always looks alive; demo is used only when no real provider offers quotes.
 5. Market status & holidays (MD-24): NYSE calendar in code (`cerno.market.calendar`, Rule 7.2 observance, early closes, listed special closures); `GET /api/v1/market/status`; also decides when a daily bar is final.
 
+### 7.1 Security search (P1-05)
+`GET /api/v1/securities/search` ranks over an in-memory index (`cerno.search`) built from DuckDB `security` ⨝ `issuer` plus `ticker_history` (former tickers) and `data/universe/aliases.csv` (brand names). The index is rebuilt when a cheap aggregate over those tables changes (checked at most every 10 s); a query scans ~12k rows with a substring prefilter in 2–8 ms. Ranking: exact ticker → alias → exact core name (entity suffixes dropped) → ticker prefix / name prefix → all words prefix any order → substring (≥ 3 chars); ties: S&P 500 + core ETFs, other common/ETF, other types, delisted. Before the first universe sync it indexes the routed provider's `reference.universe` (cached 1 h; plus core ETFs unless that provider is demo), else falls back to `reference.search`. ⌘K seeds result prices with one `/quotes` batch (no WS subscriptions), streams only the highlighted row, and prefetches its daily bars after 150 ms.
+
 ## 8. Jobs (in-process scheduler; all times US/Eastern; user-adjustable)
 | Job | Default schedule | Notes |
 |---|---|---|

@@ -416,6 +416,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/securities/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search Securities
+     * @description Tickers, company names, brand names and former tickers, best match first.
+     */
+    get: operations["searchSecurities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -712,6 +732,12 @@ export interface components {
     Envelope_list_ScheduleInfo__: {
       /** Data */
       data: components["schemas"]["ScheduleInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[SearchHitOut]] */
+    Envelope_list_SearchHitOut__: {
+      /** Data */
+      data: components["schemas"]["SearchHitOut"][];
       meta?: components["schemas"]["Meta"];
     };
     /** FeedStatusOut */
@@ -1260,6 +1286,37 @@ export interface components {
        * @default false
        */
       reset: boolean;
+    };
+    /** SearchHitOut */
+    SearchHitOut: {
+      /**
+       * Active
+       * @description False for delisted listings.
+       * @default true
+       */
+      active: boolean;
+      /** Exchange */
+      exchange?: string | null;
+      /**
+       * Match
+       * @description What matched: the ticker, an alias (brand or former ticker), or the name.
+       * @enum {string}
+       */
+      match: "ticker" | "alias" | "name";
+      /** Name */
+      name: string;
+      /**
+       * Note
+       * @description Why an alias matched, e.g. "formerly FB" or "Google".
+       */
+      note?: string | null;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Type
+       * @description "common", "etf", "adr", …
+       */
+      type?: string | null;
     };
     /** SharesPoint */
     SharesPoint: {
@@ -1981,6 +2038,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_FeedStatusOut_"];
+        };
+      };
+    };
+  };
+  searchSecurities: {
+    parameters: {
+      query: {
+        /** @description Ticker or name. */
+        q: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_SearchHitOut__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

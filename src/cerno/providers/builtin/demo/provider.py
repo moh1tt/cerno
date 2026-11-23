@@ -55,6 +55,7 @@ from cerno.providers.builtin.demo import replay
 from cerno.providers.builtin.demo.news import DemoNews, load_news
 from cerno.providers.builtin.demo.store import Row, default_data_dir, group_by_symbol, read_table
 from cerno.providers.builtin.demo.synth import Ohlcv
+from cerno.providers.builtin.demo.universe import ETFS
 from cerno.providers.builtin.sec_edgar import parse as sec_parse
 
 QUARTER = timedelta(days=91)
@@ -195,9 +196,15 @@ class DemoProvider(Provider):
         return sec_parse.search_tickers(self._rows(), req.query, req.limit)
 
     async def reference_universe(self, req: UniverseRequest) -> list[SecurityRef]:
-        if req.security_types and "common" not in req.security_types:
-            return []
-        return [r.ref() for r in self._rows()]
+        types = set(req.security_types)
+        companies = [r.ref() for r in self._rows()] if not types or "common" in types else []
+        # The index ETFs have prices only, but they are listed so search and charts find them.
+        etfs = [
+            SecurityRef(symbol=e.symbol, name=e.name, security_type="etf")
+            for e in ETFS
+            if e.symbol in self.data.daily and (not types or "etf" in types)
+        ]
+        return companies + etfs
 
     async def reference_profile(self, req: SymbolRequest) -> Profile:
         r = self.data.securities[self._symbol(req.symbol)]

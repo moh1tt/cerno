@@ -9,7 +9,7 @@ Press <kbd>?</kbd> anywhere in Cerno to see this list. On Windows and Linux, use
 
 | Keys | Action |
 | --- | --- |
-| <kbd>⌘</kbd> <kbd>K</kbd> or <kbd>/</kbd> | Command palette: type a ticker (e.g. `NVDA`) to open it, or search screens, settings and actions |
+| <kbd>⌘</kbd> <kbd>K</kbd> or <kbd>/</kbd> | Command palette: find a ticker or company ([Search](/cerno/search/)), or screens, settings and actions |
 | <kbd>⌘</kbd> <kbd>J</kbd> | Open or close the Copilot panel |
 | <kbd>⌘</kbd> <kbd>\\</kbd> | Collapse or expand the sidebar |
 | <kbd>?</kbd> | Show keyboard shortcuts |

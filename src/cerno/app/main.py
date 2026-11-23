@@ -19,6 +19,7 @@ from cerno.app import (
     routes_onboarding,
     routes_providers,
     routes_quotes,
+    routes_securities,
     spa,
     ws,
 )
@@ -30,6 +31,7 @@ from cerno.jobs.scheduler import JobScheduler
 from cerno.jobs.tracker import JobTracker
 from cerno.providers import build_provider_layer
 from cerno.quotes.service import QuoteService
+from cerno.search.service import SearchService
 from cerno.storage import open_storage
 from cerno.storage.watched import watched_symbols
 
@@ -57,6 +59,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
             storage.duck,
         )  # fmt: skip
         app.state.quotes = quotes
+        app.state.search = SearchService(storage.duck, providers)
         hub.snapshot = quotes.cached
         quotes.start()
         try:
@@ -94,6 +97,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_fundamentals.router)
     app.include_router(routes_bars.router)
     app.include_router(routes_quotes.router)
+    app.include_router(routes_securities.router)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.

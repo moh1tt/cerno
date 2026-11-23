@@ -318,3 +318,11 @@ def test_market_status_endpoint(client: TestClient) -> None:
     data = client.get("/api/v1/market/status").json()["data"]
     assert data["state"] in {"pre", "open", "post", "closed"}
     assert datetime.fromisoformat(data["next_change"]) > datetime.now(UTC) - timedelta(seconds=5)
+
+
+def test_quotes_for_unknown_symbols_are_left_out(client: TestClient) -> None:
+    body = client.get("/api/v1/quotes", params={"symbols": "SPY,ZZZZ"})
+    assert body.status_code == 200
+    assert [q["symbol"] for q in body.json()["data"]] == ["SPY"]
+    alone = client.get("/api/v1/quotes", params={"symbols": "ZZZZ,YYYY"})
+    assert alone.status_code == 200 and alone.json()["data"] == []
