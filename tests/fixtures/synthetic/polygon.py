@@ -18,7 +18,8 @@ MIDNIGHT_ET_NOV_2 = 1_793_595_600_000  # 2026-11-02 00:00 EST (05:00 UTC), ms
 TICKER = {"ticker": "AAPL", "name": "Apple Inc.", "market": "stocks", "locale": "us", "primary_exchange": "XNAS",
           "type": "CS", "active": True, "currency_name": "usd", "cik": "0000320193", "composite_figi": "BBG000B9XRY4",
           "description": "Synthetic fixture description.", "homepage_url": "https://www.apple.com",
-          "list_date": "1980-12-12", "total_employees": 164000, "sic_description": "ELECTRONIC COMPUTERS"}  # fmt: skip
+          "list_date": "1980-12-12", "total_employees": 164000, "sic_code": "3571",
+          "sic_description": "ELECTRONIC COMPUTERS"}  # fmt: skip
 
 
 def agg(i: int, c: float) -> dict[str, object]:

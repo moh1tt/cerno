@@ -31,6 +31,8 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY README.md LICENSE ./
 COPY LICENSES LICENSES
 COPY data/demo data/demo
+COPY data/taxonomy data/taxonomy
+COPY data/universe data/universe
 COPY src src
 COPY --from=web /src/web/dist src/cerno/web_dist
 RUN uv sync --locked --no-dev --no-editable \

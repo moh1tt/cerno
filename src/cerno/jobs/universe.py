@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
 import duckdb
 
 from cerno.plugin_sdk.schemas import SecurityRef
+from cerno.reference.lists import Etf, IndexMember
 from cerno.storage.duck import DuckDB
 
 MIN_SHARE_FOR_DELISTING = 0.9
@@ -167,8 +168,8 @@ CHUNK = 400
 """Rows per multi-row INSERT (row-by-row executemany is ~100x slower in DuckDB)."""
 
 
-def _stage(
-    cur: duckdb.DuckDBPyConnection, table: str, columns: str, rows: list[tuple[object, ...]]
+def stage_rows(
+    cur: duckdb.DuckDBPyConnection, table: str, columns: str, rows: Sequence[tuple[object, ...]]
 ) -> None:
     """Load rows into a fresh temp table (temp tables are private to this cursor)."""
     cur.execute(f"CREATE OR REPLACE TEMP TABLE {table} ({columns})")
@@ -193,7 +194,7 @@ def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
     with duck.cursor() as cur:
         cur.execute("BEGIN TRANSACTION")
         try:
-            _stage(
+            stage_rows(
                 cur,
                 "stage_issuer",
                 "id VARCHAR, name VARCHAR, cik VARCHAR",
@@ -204,7 +205,7 @@ def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
                 "ON CONFLICT (id) DO UPDATE SET name = excluded.name, "
                 "cik = coalesce(excluded.cik, issuer.cik)"
             )
-            _stage(
+            stage_rows(
                 cur,
                 "stage_security",
                 "id VARCHAR, issuer_id VARCHAR, figi VARCHAR, ticker VARCHAR, exchange VARCHAR, "
@@ -240,7 +241,7 @@ def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
                 [today],
             )
             if plan.delisted:
-                _stage(cur, "stage_delisted", "id VARCHAR", [(i,) for i in plan.delisted])
+                stage_rows(cur, "stage_delisted", "id VARCHAR", [(i,) for i in plan.delisted])
                 cur.execute(
                     "UPDATE security SET active = FALSE, delisted_at = ? "
                     "WHERE id IN (SELECT id FROM stage_delisted)",
@@ -251,6 +252,128 @@ def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
                     "AND security_id IN (SELECT id FROM stage_delisted)",
                     [today],
                 )
+            cur.execute("COMMIT")
+        except Exception:
+            cur.execute("ROLLBACK")
+            raise
+
+
+# --- repo lists: core ETFs and index membership (MD-14) ----------------------------------
+
+
+def with_core_etfs(refs: Iterable[SecurityRef], etfs: Iterable[Etf]) -> list[SecurityRef]:
+    """Provider listings plus the repo's core ETFs, typed `etf`.
+
+    Some ETF trusts are in SEC's list (SPY, DIA, GLD) untyped and with their own CIK; those
+    keep the provider's data and are only re-typed. The rest are added without a CIK.
+    """
+    by_ticker = {e.ticker: e for e in etfs}
+    out: list[SecurityRef] = []
+    for ref in refs:
+        symbol = ref.symbol.strip().upper()
+        if symbol in by_ticker:
+            out.append(ref.model_copy(update={"security_type": "etf"}))
+            del by_ticker[symbol]
+        else:
+            out.append(ref)
+    out.extend(e.ref() for e in by_ticker.values())
+    return out
+
+
+@dataclass(slots=True)
+class IndexPlan:
+    added: list[tuple[str, date]] = field(default_factory=list)
+    """(security_id, valid_from)."""
+    removed: list[str] = field(default_factory=list)
+    unmatched: list[str] = field(default_factory=list)
+    """Listed tickers with no active security (not synced yet, or a ticker change)."""
+    members: int = 0
+
+
+def plan_index(
+    members: Iterable[IndexMember],
+    *,
+    current: Mapping[str, str],
+    active: Mapping[str, str],
+    seen_before: Iterable[str],
+    today: date,
+) -> IndexPlan:
+    """Membership changes for one index.
+
+    `current`: open memberships, security_id → its ticker now. `active`: ticker → active
+    security_id. `seen_before`: securities with any past membership row. A first-time
+    member starts on its listed `added` date when known; a returning one starts today.
+    A member leaves only when the list no longer has its ticker, never because a ticker
+    didn't resolve.
+    """
+    listed = {m.ticker: m for m in members}
+    history = set(seen_before)
+    plan = IndexPlan(members=len(listed))
+    for ticker, member in listed.items():
+        sec_id = active.get(ticker)
+        if sec_id is None:
+            plan.unmatched.append(ticker)
+        elif sec_id not in current:
+            start = member.added if member.added and sec_id not in history else today
+            plan.added.append((sec_id, min(start, today)))
+    plan.removed = [sid for sid, ticker in current.items() if ticker not in listed]
+    return plan
+
+
+def load_index_state(
+    duck: DuckDB, index_id: str
+) -> tuple[dict[str, str], dict[str, str], set[str]]:
+    """(open memberships → current ticker, active ticker → security_id, securities seen)."""
+    with duck.cursor() as cur:
+        current = cur.execute(
+            "SELECT m.security_id, s.ticker FROM index_member m "
+            "JOIN security s ON s.id = m.security_id "
+            "WHERE m.index_id = ? AND m.valid_to IS NULL",
+            [index_id],
+        ).fetchall()
+        active = cur.execute("SELECT ticker, id FROM security WHERE active").fetchall()
+        seen = cur.execute(
+            "SELECT DISTINCT security_id FROM index_member WHERE index_id = ?", [index_id]
+        ).fetchall()
+    return (
+        {str(r[0]): str(r[1]) for r in current},
+        {str(r[0]): str(r[1]) for r in active},
+        {str(r[0]) for r in seen},
+    )
+
+
+def apply_lists(
+    duck: DuckDB, index_id: str, plan: IndexPlan, etfs: Iterable[Etf], today: date
+) -> None:
+    """Write index membership changes and what each ETF tracks, in one transaction."""
+    with duck.cursor() as cur:
+        cur.execute("BEGIN TRANSACTION")
+        try:
+            if plan.added:
+                stage_rows(cur, "stage_member", "id VARCHAR, valid_from DATE", list(plan.added))
+                cur.execute(
+                    "INSERT INTO index_member (index_id, security_id, valid_from) "
+                    "SELECT ?, id, valid_from FROM stage_member "
+                    "ON CONFLICT (index_id, security_id, valid_from) DO UPDATE SET valid_to = NULL",
+                    [index_id],
+                )
+            if plan.removed:
+                stage_rows(cur, "stage_left", "id VARCHAR", [(i,) for i in plan.removed])
+                cur.execute(
+                    "UPDATE index_member SET valid_to = ? WHERE index_id = ? "
+                    "AND valid_to IS NULL AND security_id IN (SELECT id FROM stage_left)",
+                    [today, index_id],
+                )
+            stage_rows(
+                cur,
+                "stage_etf",
+                "ticker VARCHAR, tracks VARCHAR",
+                [(e.ticker, e.tracks) for e in etfs],
+            )
+            cur.execute(
+                "UPDATE security SET type = 'etf', tracks = stage_etf.tracks FROM stage_etf "
+                "WHERE security.ticker = stage_etf.ticker AND security.active"
+            )
             cur.execute("COMMIT")
         except Exception:
             cur.execute("ROLLBACK")

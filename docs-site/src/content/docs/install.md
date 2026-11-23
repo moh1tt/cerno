@@ -85,7 +85,9 @@ cited source). **Sync now** refreshes a dataset when a sync job exists for it.
 ## Settings › Jobs
 
 Background syncs run on a schedule (US Eastern time). The company list (**Universe**) refreshes
-daily at 6:00 AM from SEC EDGAR — free, it only needs a contact email as its User-Agent. Under
+daily at 6:00 AM from SEC EDGAR — free, it only needs a contact email as its User-Agent — and
+adds core ETFs and S&P 500 membership. **Sectors & industries** follows at 6:30 AM (see
+[Sectors & industries](/taxonomy/)). Under
 **Schedules** you can run a job now, change when it runs, or turn it off; history is kept
 across restarts, and a scheduled run that fails is retried twice.
 

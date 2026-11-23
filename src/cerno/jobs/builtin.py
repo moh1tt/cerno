@@ -4,16 +4,32 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+
+from cerno.jobs import classify
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
-from cerno.jobs.universe import apply_plan, load_existing, plan_universe
+from cerno.jobs.universe import (
+    apply_lists,
+    apply_plan,
+    load_existing,
+    load_index_state,
+    plan_index,
+    plan_universe,
+    with_core_etfs,
+)
+from cerno.plugin_sdk import NotFoundError
 from cerno.plugin_sdk.capabilities import Capability
-from cerno.plugin_sdk.schemas import SecurityRef, UniverseRequest
+from cerno.plugin_sdk.schemas import Profile, SecurityRef, SymbolRequest, UniverseRequest
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
+from cerno.reference.lists import SP500, core_etfs, sp500
+from cerno.reference.taxonomy import taxonomy
 from cerno.storage import Storage
+from cerno.storage.models import Txn, WatchlistItem
 
 ET = ZoneInfo("America/New_York")
 
@@ -27,7 +43,17 @@ def _failure(layer: ProviderLayer, error: AllProvidersFailedError) -> str:
     return "No provider answered"
 
 
-def sync_universe(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+def _source(layer: ProviderLayer, provider_id: str) -> str:
+    provider = layer.registry.get(provider_id)
+    return type(provider).display_name if provider else provider_id
+
+
+def sync_universe(
+    layer: ProviderLayer, storage: Storage, then: Callable[[], Awaitable[object]] | None = None
+) -> JobDefinition:
+    """Companies and listings from the provider, plus the repo's core ETFs and S&P 500
+    membership; `then` runs after a successful sync (classification)."""
+
     async def run(handle: JobHandle) -> str:
         await handle.start(message="Fetching the company list")
         try:
@@ -42,16 +68,27 @@ def sync_universe(layer: ProviderLayer, storage: Storage) -> JobDefinition:
         except AllProvidersFailedError as error:
             await handle.fail(_failure(layer, error))
             return ""
-        refs: list[SecurityRef] = routed.data
+        # The demo dataset is a closed world: real ETFs would have no demo prices.
+        etfs = core_etfs() if routed.provider != "demo" else ()
+        refs: list[SecurityRef] = with_core_etfs(routed.data, etfs)
         await handle.progress(0, len(refs), f"Matching {len(refs):,} listings")
         existing = await asyncio.to_thread(load_existing, storage.duck)
         plan = plan_universe(existing, refs)
         today = datetime.now(ET).date()
         await asyncio.to_thread(apply_plan, storage.duck, plan, today)
-        provider = layer.registry.get(routed.provider)
-        source = type(provider).display_name if provider else routed.provider
+        current, active, seen = await asyncio.to_thread(load_index_state, storage.duck, SP500)
+        index = plan_index(sp500(), current=current, active=active, seen_before=seen, today=today)
+        await asyncio.to_thread(apply_lists, storage.duck, SP500, index, etfs, today)
         handle.info.unit = "listings"
-        return f"{plan.summary(len(plan.issuers))} · from {source}"
+        if then is not None:
+            await then()
+        members = f"{index.members - len(index.unmatched):,} S&P 500 members"
+        if index.unmatched and routed.provider != "demo":  # demo only has 50 companies
+            members += f" ({len(index.unmatched):,} not found)"
+        return (
+            f"{plan.summary(len(plan.issuers))} · {members}"
+            f" · from {_source(layer, routed.provider)}"
+        )
 
     return JobDefinition(
         "sync_universe",
@@ -63,5 +100,128 @@ def sync_universe(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
+BATCH = 50
+"""Profiles written per database round trip."""
+MAX_BUDGET_WAIT = timedelta(seconds=60)
+"""Longer than this until a provider has budget again → stop; the next run continues."""
+MAX_FAILURES = 10
+"""Give up after this many lookups failed for reasons other than budget."""
+
+
+def _watched(storage: Storage) -> list[str]:
+    """Symbols on watchlists or in portfolios: classified first."""
+    with storage.sessions() as session:
+        symbols = list(session.scalars(select(WatchlistItem.symbol)).all())
+        symbols += session.scalars(select(Txn.symbol).distinct()).all()
+    return sorted({s.strip().upper() for s in symbols})
+
+
+def classify_issuers(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """Sector and industry per company (MD-13): see `cerno.jobs.classify`."""
+
+    async def run(handle: JobHandle) -> str:
+        tax = taxonomy()
+        await handle.start(message="Applying the taxonomy")
+        issuers = await asyncio.to_thread(classify.load_for_reclassify, storage.duck)
+        reclassified = await asyncio.to_thread(
+            classify.write_classes, storage.duck, classify.reclassify(tax, issuers)
+        )
+        if not any(layer.registry.get(p) for p in classify.SIC_PROVIDERS):
+            await handle.skip("No provider offers SIC codes; add SEC EDGAR (free)")
+            return ""
+        now = datetime.now(UTC)
+        watched = await asyncio.to_thread(_watched, storage)
+        todo, due = await asyncio.to_thread(classify.pending, storage.duck, now, watched=watched)
+        handle.info.unit = "companies"
+        await handle.progress(0, len(todo), f"Looking up {len(todo):,} companies")
+
+        found: list[classify.Profiled] = []
+        missing: list[str] = []
+        looked_up = failed = 0
+        stopped = ""
+
+        async def flush() -> None:
+            if found:
+                await asyncio.to_thread(classify.write_profiles, storage.duck, found[:], tax, now)
+            await asyncio.to_thread(classify.mark_profiled, storage.duck, missing[:], None, now)
+            found.clear()
+            missing.clear()
+
+        for item in todo:
+            outcome = await _lookup(layer, item)
+            if isinstance(outcome, classify.Profiled):
+                found.append(outcome)
+            elif outcome == "missing":
+                missing.append(item.issuer_id)
+            elif outcome == "budget":
+                stopped = "request budget used up; continues on the next run"
+            elif outcome == "unavailable":
+                stopped = "no provider offers SIC codes"
+            else:
+                failed += 1
+                if failed >= MAX_FAILURES:
+                    stopped = outcome
+            if stopped:
+                break
+            looked_up += 1
+            await handle.advance()
+            if looked_up % BATCH == 0:
+                await flush()
+        await flush()
+
+        parts = [f"{looked_up:,} companies looked up"]
+        if reclassified:
+            parts.append(f"{reclassified:,} reclassified")
+        if failed:
+            parts.append(f"{failed:,} failed")
+        if due - looked_up > 0:
+            parts.append(f"{due - looked_up:,} left for later runs")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "classify_issuers",
+        "Sectors & industries",
+        "classification",
+        run,
+        schedule="30 6 * * *",
+    )
+
+
+async def _lookup(layer: ProviderLayer, item: classify.Pending) -> classify.Profiled | str:
+    """One profile, waiting out short budget pauses. Returns the profile, or "missing",
+    "budget", "unavailable", or a plain-language failure message."""
+    while True:
+        try:
+            routed = await layer.router.call(
+                Capability.REFERENCE_PROFILE,
+                SymbolRequest(symbol=item.ticker),
+                providers=classify.SIC_PROVIDERS,
+            )
+        except NotFoundError:
+            return "missing"
+        except MissingCapabilityError:
+            return "unavailable"
+        except AllProvidersFailedError as error:
+            wait = layer.router.budget_wait(error)
+            if wait is None:
+                return _failure(layer, error)
+            if wait > MAX_BUDGET_WAIT:
+                return "budget"
+            await asyncio.sleep(wait.total_seconds() + 0.05)
+            continue
+        profile: Profile = routed.data
+        return classify.Profiled(item.issuer_id, profile.sic, profile.country, routed.provider)
+
+
 def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
-    tracker.register(sync_universe(layer, storage))
+    classification = classify_issuers(layer, storage)
+
+    async def then_classify() -> None:
+        # First sync (setup wizard): classify right away instead of waiting for 06:30.
+        if tracker.latest(classification.kind) is None:
+            await tracker.launch(classification)
+
+    tracker.register(sync_universe(layer, storage, then=then_classify))
+    tracker.register(classification)

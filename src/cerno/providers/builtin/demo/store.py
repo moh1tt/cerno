@@ -11,11 +11,12 @@ import csv
 import tempfile
 from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
 import duckdb
+
+from cerno.core.bundled import bundled_data
 
 Row = dict[str, Any]
 
@@ -64,10 +65,7 @@ SEC_TABLES = ("securities", "facts", "shares", "filings")
 
 def default_data_dir() -> Path:
     """Bundled data: inside the wheel (`cerno/_data/demo`) or the source checkout."""
-    packaged = resources.files("cerno") / "_data" / "demo"
-    if packaged.is_dir():
-        return Path(str(packaged))
-    return Path(__file__).resolve().parents[5] / "data" / "demo"
+    return bundled_data("demo")
 
 
 def _cell(value: Any) -> Any:

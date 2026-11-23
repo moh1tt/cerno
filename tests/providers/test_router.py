@@ -293,3 +293,32 @@ async def test_not_found_is_not_a_failure() -> None:
     provider(router, "pa").behaviour[Capability.BARS_DAILY] = raise_(NotFoundError("no AAPL"))
     await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
     assert router.last_failure == {}
+
+
+async def test_providers_narrow_and_order_the_chain() -> None:
+    router = make_router(scripted("pa", quality=90), scripted("pb", quality=10), scripted("pc"))
+    routed = await router.call(Capability.BARS_DAILY, BARS, providers=("pb", "pa", "nope"))
+    assert routed.provider == "pb"
+    assert provider(router, "pa").calls == 0
+    # A cached answer from a provider outside the list is not used.
+    await router.call(Capability.BARS_DAILY, BARS, use_cache=False)  # pa answers, cached
+    again = await router.call(Capability.BARS_DAILY, BARS, providers=("pc",))
+    assert again.provider == "pc" and not again.cached
+    with pytest.raises(MissingCapabilityError):
+        await router.call(Capability.BARS_DAILY, BARS, providers=("nope",))
+
+
+async def test_budget_wait_says_when_a_spent_provider_is_back() -> None:
+    limited = scripted("pa", rate_limits=(RateLimit(1, Window.MINUTE),))
+    failing = scripted("pb")
+    router = make_router(limited, failing)
+    provider(router, "pb").behaviour[Capability.BARS_DAILY] = raise_(ProviderError("x"))
+    await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    with pytest.raises(AllProvidersFailedError) as exc:
+        await router.call(Capability.BARS_DAILY, BARS, use_cache=False)
+    wait = router.budget_wait(exc.value)
+    assert wait is not None and 0 < wait.total_seconds() <= 60
+
+    with pytest.raises(AllProvidersFailedError) as only_errors:
+        await router.call(Capability.BARS_DAILY, BARS, use_cache=False, providers=("pb",))
+    assert router.budget_wait(only_errors.value) is None

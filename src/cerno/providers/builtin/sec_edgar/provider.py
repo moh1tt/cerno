@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections import OrderedDict
 from datetime import datetime, timedelta
 from typing import Any, ClassVar
 from urllib.parse import urlsplit
@@ -59,6 +60,9 @@ INSIDER_FILINGS = 8
 MAX_DOCUMENT_BYTES = 64_000_000  # large inline-XBRL 10-Ks (e.g. banks) exceed 30 MB
 REFERENCE_TTL = timedelta(hours=12)
 SUBMISSIONS_TTL = timedelta(minutes=10)
+SUBMISSIONS_CACHED = 32
+"""Submissions documents kept in memory (each is up to a few MB parsed): enough for one
+company's filings/insiders/profile burst; bulk jobs (classification) stream through."""
 
 
 class SecEdgarConfig(BaseModel):
@@ -126,7 +130,7 @@ class SecEdgarProvider(Provider):
         self._headers = {"User-Agent": config.user_agent, "Accept-Encoding": "gzip, deflate"}
         self._pacer = _Pacer(per_second=10)
         self._tickers: tuple[datetime, dict[str, parse.TickerRow]] | None = None
-        self._submissions: dict[int, tuple[datetime, dict[str, Any]]] = {}
+        self._submissions: OrderedDict[int, tuple[datetime, dict[str, Any]]] = OrderedDict()
 
     # --- HTTP ---------------------------------------------------------------------------
 
@@ -167,6 +171,9 @@ class SecEdgarProvider(Provider):
             body = await self._json(f"{DATA}/submissions/CIK{parse.cik10(cik)}.json")
             cached = (self.ctx.clock.now(), body)
             self._submissions[cik] = cached
+        self._submissions.move_to_end(cik)
+        while len(self._submissions) > SUBMISSIONS_CACHED:
+            self._submissions.popitem(last=False)
         return cached[1]
 
     # --- capabilities -------------------------------------------------------------------

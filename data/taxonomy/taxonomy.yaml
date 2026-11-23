@@ -1,0 +1,336 @@
+# Cerno open sector / industry taxonomy (MD-13). License: CC0-1.0 (see README.md).
+#
+# 11 sectors, each with industries. Industries are mapped from SEC SIC codes: `sic` lists
+# single codes ("3674") or inclusive ranges ("2000-2099"). When several entries contain a
+# code, the narrowest one wins, so broad catch-all ranges sit beside specific codes.
+# Company-specific fixes go in overrides.csv, not here.
+#
+# Ids are stable: never rename or reuse one. Names are plain descriptive English and
+# deliberately not any vendor's classification.
+version: 1
+
+sectors:
+  - id: technology
+    name: Technology
+    industries:
+      - id: semiconductors
+        name: Semiconductors
+        sic: ["3674"]
+      - id: semiconductor_equipment
+        name: Semiconductor Equipment
+        sic: ["3559"]
+      - id: electronic_components
+        name: Electronic Components & Distribution
+        sic: ["3670-3679", "3695", "5045", "5065"]
+      - id: computer_hardware
+        name: Computers, Devices & Storage
+        sic: ["3570-3579", "3651", "3861"]
+      - id: communications_equipment
+        name: Communications Equipment
+        sic: ["3576", "3660-3669"]
+      - id: software
+        name: Software
+        sic: ["7371-7372"]
+      - id: it_services
+        name: IT Services & Consulting
+        sic: ["7370-7379", "5734"]
+      - id: electronic_instruments
+        name: Electronic Instruments & Controls
+        sic: ["3820-3829"]
+
+  - id: communications
+    name: Communications
+    industries:
+      - id: telecom_services
+        name: Telecom Services
+        sic: ["4800-4829", "4899", "7385"]
+      - id: broadcasting_cable
+        name: Broadcasting & Cable
+        sic: ["4830-4849"]
+      - id: entertainment
+        name: Entertainment & Media
+        sic: ["7800-7849", "3652", "5735"]
+      - id: interactive_media
+        name: Interactive Media & Internet Platforms
+        sic: []  # no SIC isolates these; assigned in overrides.csv
+      - id: publishing
+        name: Publishing
+        sic: ["2710-2749"]
+      - id: advertising
+        name: Advertising & Marketing
+        sic: ["7310-7331"]
+
+  - id: consumer_cyclical
+    name: Consumer Cyclical
+    industries:
+      - id: automobiles
+        name: Automobiles
+        sic: ["3711", "3716", "3751"]
+      - id: auto_parts
+        name: Auto Parts & Dealers
+        sic: ["3010-3019", "3714", "5010-5013", "5500-5599"]
+      - id: homebuilding
+        name: Homebuilding & Manufactured Homes
+        sic: ["1520-1531", "2451-2452", "5271"]
+      - id: household_durables
+        name: Home Furnishings & Appliances
+        sic: ["2510-2599", "2273", "3260-3269", "3630-3639", "5020", "5064"]
+      - id: leisure_products
+        name: Leisure & Recreational Products
+        sic: ["3790-3799", "3930-3949"]
+      - id: apparel_footwear
+        name: Apparel, Footwear & Accessories
+        sic: ["2200-2399", "3020-3021", "3100-3199", "3870-3879", "3910-3919", "3960-3969", "5094", "5130"]
+      - id: broadline_retail
+        name: Broadline & Internet Retail
+        sic: ["5311", "5960-5969"]
+      - id: specialty_retail
+        name: Specialty Retail
+        sic: ["5600-5799", "5900-5999"]
+      - id: home_improvement_retail
+        name: Home Improvement Retail
+        sic: ["5200-5299"]
+      - id: restaurants
+        name: Restaurants
+        sic: ["5810-5819"]
+      - id: lodging_leisure
+        name: Lodging, Cruises, Gaming & Leisure
+        sic: ["7000-7099", "7900-7999"]
+      - id: travel_services
+        name: Travel Services
+        sic: ["4700-4729"]
+      - id: consumer_services
+        name: Consumer Services & Education
+        sic: ["7200-7299", "7500-7549", "7600-7699", "8200-8399", "8600-8699"]
+
+  - id: consumer_defensive
+    name: Consumer Defensive
+    industries:
+      - id: farm_products
+        name: Farm Products & Agribusiness
+        sic: ["0100-0999", "2070-2079", "5150-5159"]
+      - id: packaged_foods
+        name: Packaged Foods
+        sic: ["2000-2099"]
+      - id: beverages
+        name: Beverages
+        sic: ["2080-2089", "5180-5189"]
+      - id: tobacco
+        name: Tobacco
+        sic: ["2100-2199"]
+      - id: household_personal_products
+        name: Household & Personal Products
+        sic: ["2840-2849", "3950-3959"]
+      - id: food_retail
+        name: Grocery & Convenience Stores
+        sic: ["5400-5499"]
+      - id: discount_stores
+        name: Discount & Warehouse Stores
+        sic: ["5331", "5399"]
+      - id: food_distribution
+        name: Food Distribution
+        sic: ["5140-5149"]
+
+  - id: healthcare
+    name: Healthcare
+    industries:
+      - id: pharmaceuticals
+        name: Pharmaceuticals
+        sic: ["2833-2834"]
+      - id: biotechnology
+        name: Biotechnology
+        sic: ["2836"]
+      - id: diagnostics_research
+        name: Diagnostics, Research & Life-Science Tools
+        sic: ["2835", "3821", "3826", "8071", "8731-8734"]
+      - id: medical_devices
+        name: Medical Devices & Supplies
+        sic: ["3840-3851"]
+      - id: health_insurance
+        name: Health Insurance & Managed Care
+        sic: ["6324"]
+      - id: healthcare_providers
+        name: Hospitals & Care Providers
+        sic: ["8000-8099"]
+      - id: healthcare_distribution
+        name: Healthcare Distribution & Pharmacies
+        sic: ["5047", "5122", "5912"]
+
+  - id: financials
+    name: Financials
+    industries:
+      - id: banks
+        name: Banks
+        sic: ["6020-6036"]
+      - id: credit_services
+        name: Consumer & Commercial Credit
+        sic: ["6100-6199"]
+      - id: payments
+        name: Payments & Transaction Processing
+        sic: ["6099"]
+      - id: capital_markets
+        name: Brokerage & Investment Banking
+        sic: ["6211-6221"]
+      - id: exchanges_data
+        name: Exchanges, Ratings & Financial Data
+        sic: ["6200", "7320-7323"]
+      - id: asset_management
+        name: Asset Management & Investment Holding
+        sic: ["6282", "6700-6799"]
+      - id: life_insurance
+        name: Life & Supplemental Insurance
+        sic: ["6310-6321"]
+      - id: property_casualty_insurance
+        name: Property & Casualty Insurance
+        sic: ["6330-6399"]
+      - id: insurance_brokers
+        name: Insurance Brokers
+        sic: ["6400-6499"]
+      - id: shell_companies
+        name: Blank-Check & Shell Companies
+        sic: ["6770"]
+
+  - id: industrials
+    name: Industrials
+    industries:
+      - id: aerospace_defense
+        name: Aerospace & Defense
+        sic: ["3480-3489", "3720-3729", "3730-3732", "3760-3769", "3812"]
+      - id: airlines
+        name: Airlines & Airport Services
+        sic: ["4510-4599"]
+      - id: freight_logistics
+        name: Freight, Trucking & Logistics
+        sic: ["4210-4299", "4513", "4731"]
+      - id: rail_ground_transport
+        name: Railroads & Ground Transport
+        sic: ["4010-4199"]
+      - id: marine_shipping
+        name: Marine Shipping
+        sic: ["4400-4499"]
+      - id: building_products
+        name: Building Products & HVAC
+        sic: ["2430-2439", "2950-2959", "3250-3259", "3430-3449", "3585", "3822", "5030-5039", "5070-5079"]
+      - id: construction_engineering
+        name: Construction & Engineering
+        sic: ["1540-1799", "8711"]
+      - id: electrical_equipment
+        name: Electrical Equipment
+        sic: ["3357", "3600-3699"]
+      - id: industrial_machinery
+        name: Industrial Machinery & Components
+        sic: ["3050-3069", "3420-3499", "3500-3599", "3743", "3990-3999"]
+      - id: heavy_machinery
+        name: Farm, Construction & Heavy Machinery
+        sic: ["3523-3524", "3530-3537", "3713", "3715"]
+      - id: industrial_distribution
+        name: Industrial Distribution
+        sic: ["5000-5199"]
+      - id: commercial_services
+        name: Commercial Services & Rental
+        sic: ["2750-2799", "7330-7359", "7380-7389", "7510-7519", "8744", "8900-8999"]
+      - id: professional_services
+        name: Professional & Staffing Services
+        sic: ["7360-7369", "8100-8199", "8700-8749"]
+      - id: waste_management
+        name: Waste Management & Environmental Services
+        sic: ["4950-4959"]
+      - id: conglomerates
+        name: Industrial Conglomerates
+        sic: []  # assigned in overrides.csv
+
+  - id: energy
+    name: Energy
+    industries:
+      - id: oil_gas_integrated
+        name: Integrated Oil & Gas
+        sic: []  # SIC files integrated majors under refining; assigned in overrides.csv
+      - id: oil_gas_production
+        name: Oil & Gas Exploration & Production
+        sic: ["1300-1379", "6792"]
+      - id: oil_gas_services
+        name: Oil & Gas Equipment & Services
+        sic: ["1380-1389", "3533"]
+      - id: oil_gas_refining
+        name: Oil & Gas Refining & Marketing
+        sic: ["2900-2999", "5171-5172"]
+      - id: oil_gas_midstream
+        name: Pipelines & Midstream
+        sic: ["4610-4619", "4922-4923"]
+      - id: coal
+        name: Coal
+        sic: ["1200-1299"]
+
+  - id: basic_materials
+    name: Basic Materials
+    industries:
+      - id: chemicals
+        name: Chemicals
+        sic: ["2800-2829", "2860-2869", "5160-5169"]
+      - id: specialty_chemicals
+        name: Specialty Chemicals & Coatings
+        sic: ["2850-2859", "2890-2899"]
+      - id: agricultural_inputs
+        name: Agricultural Inputs
+        sic: ["2870-2879"]
+      - id: metals_mining
+        name: Metals & Mining
+        sic: ["1000-1099", "3330-3399", "5050-5051", "6795"]
+      - id: gold_precious_metals
+        name: Gold & Precious Metals
+        sic: ["1040-1049"]
+      - id: steel
+        name: Steel
+        sic: ["3310-3329"]
+      - id: construction_materials
+        name: Construction Materials & Glass
+        sic: ["1400-1499", "3200-3299"]
+      - id: packaging
+        name: Packaging & Containers
+        sic: ["2650-2679", "3080-3089", "3221", "3410-3412"]
+      - id: paper_forest
+        name: Paper & Forest Products
+        sic: ["0800-0899", "2400-2429", "2600-2649", "5110"]
+
+  - id: utilities
+    name: Utilities
+    industries:
+      - id: electric_utilities
+        name: Electric Utilities
+        sic: ["4910-4911"]
+      - id: multi_utilities
+        name: Multi-Utilities
+        sic: ["4900", "4930-4939", "4960-4969"]
+      - id: gas_utilities
+        name: Gas Utilities
+        sic: ["4924-4925"]
+      - id: water_utilities
+        name: Water Utilities
+        sic: ["4940-4949"]
+      - id: independent_power
+        name: Independent Power & Renewables
+        sic: ["4990-4999"]
+
+  - id: real_estate
+    name: Real Estate
+    industries:
+      - id: reits
+        name: REITs
+        sic: ["6798"]
+      - id: real_estate_operating
+        name: Real Estate Operating Companies
+        sic: ["6500-6519"]
+      - id: real_estate_services
+        name: Real Estate Services
+        sic: ["6530-6531"]
+      - id: real_estate_development
+        name: Real Estate Development
+        sic: ["6532", "6550-6559"]
+
+# SIC codes that say nothing about the business: left unclassified on purpose.
+unclassified_sic:
+  - "6189"  # asset-backed securities (securitization trusts)
+  - "8880"  # American depositary receipts (the receipt facility, not the company)
+  - "8888"  # foreign governments
+  - "9721"  # international affairs
+  - "9995"  # non-operating establishments

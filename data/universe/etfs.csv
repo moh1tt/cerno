@@ -1,0 +1,44 @@
+ticker,name,category,tracks
+SPY,SPDR S&P 500 ETF Trust,broad_market,
+IVV,iShares Core S&P 500 ETF,broad_market,
+VOO,Vanguard S&P 500 ETF,broad_market,
+VTI,Vanguard Total Stock Market ETF,broad_market,
+QQQ,Invesco QQQ Trust,broad_market,
+DIA,SPDR Dow Jones Industrial Average ETF Trust,broad_market,
+IWM,iShares Russell 2000 ETF,broad_market,
+RSP,Invesco S&P 500 Equal Weight ETF,broad_market,
+MDY,SPDR S&P MidCap 400 ETF Trust,broad_market,
+XLK,Technology Select Sector SPDR Fund,sector,technology
+XLC,Communication Services Select Sector SPDR Fund,sector,communications
+XLY,Consumer Discretionary Select Sector SPDR Fund,sector,consumer_cyclical
+XLP,Consumer Staples Select Sector SPDR Fund,sector,consumer_defensive
+XLV,Health Care Select Sector SPDR Fund,sector,healthcare
+XLF,Financial Select Sector SPDR Fund,sector,financials
+XLI,Industrial Select Sector SPDR Fund,sector,industrials
+XLE,Energy Select Sector SPDR Fund,sector,energy
+XLB,Materials Select Sector SPDR Fund,sector,basic_materials
+XLU,Utilities Select Sector SPDR Fund,sector,utilities
+XLRE,Real Estate Select Sector SPDR Fund,sector,real_estate
+SMH,VanEck Semiconductor ETF,industry,semiconductors
+XBI,SPDR S&P Biotech ETF,industry,biotechnology
+KRE,SPDR S&P Regional Banking ETF,industry,banks
+ITB,iShares U.S. Home Construction ETF,industry,homebuilding
+AGG,iShares Core U.S. Aggregate Bond ETF,bond,
+TLT,iShares 20+ Year Treasury Bond ETF,bond,
+IEF,iShares 7-10 Year Treasury Bond ETF,bond,
+SHY,iShares 1-3 Year Treasury Bond ETF,bond,
+TIP,iShares TIPS Bond ETF,bond,
+LQD,iShares iBoxx $ Investment Grade Corporate Bond ETF,bond,
+HYG,iShares iBoxx $ High Yield Corporate Bond ETF,bond,
+GLD,SPDR Gold Shares,commodity,
+SLV,iShares Silver Trust,commodity,
+USO,United States Oil Fund,commodity,
+DBC,Invesco DB Commodity Index Tracking Fund,commodity,
+EFA,iShares MSCI EAFE ETF,international,
+EEM,iShares MSCI Emerging Markets ETF,international,
+VEA,Vanguard FTSE Developed Markets ETF,international,
+VWO,Vanguard FTSE Emerging Markets ETF,international,
+MTUM,iShares MSCI USA Momentum Factor ETF,factor,
+QUAL,iShares MSCI USA Quality Factor ETF,factor,
+USMV,iShares MSCI USA Min Vol Factor ETF,factor,
+VLUE,iShares MSCI USA Value Factor ETF,factor,

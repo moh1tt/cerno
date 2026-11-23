@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
+from cerno.reference.taxonomy import taxonomy
 from cerno.storage.duck import DuckDB
 
 
@@ -38,10 +39,32 @@ class DatasetSpec:
 
 
 DAY = timedelta(days=1)
+
+
+def _unknown_industry() -> Check:
+    """Industries no longer in the taxonomy (ids are constants from the bundled file)."""
+    ids = ", ".join(f"'{i}'" for i in sorted(taxonomy().industries))
+    return Check(
+        "unknown_industry",
+        "Companies filed under an industry that's not in the taxonomy",
+        f"industry IS NOT NULL AND industry NOT IN ({ids})",
+    )
+
+
 _BAD_BAR = Check("bar_shape", "Bars with high below low or a non-positive close", "h < l OR c <= 0")
 
 DATASETS: tuple[DatasetSpec, ...] = (
     DatasetSpec("universe", "Universe", "security", "Listed securities and their tickers."),
+    DatasetSpec(
+        "classification",
+        "Sectors & industries",
+        "issuer",
+        "Each company's sector and industry, from SEC SIC codes and the open taxonomy.",
+        time_column="profiled_at",
+        provider_column="profile_provider",
+        max_age=120 * DAY,
+        checks=(_unknown_industry(),),
+    ),
     DatasetSpec(
         "prices",
         "Daily prices",
@@ -163,7 +186,7 @@ def inspect(duck: DuckDB, spec: DatasetSpec, now: datetime) -> DatasetStats:
         if spec.provider_column and rows:
             for pid, n in cur.execute(
                 f"SELECT {spec.provider_column}, count(*) FROM {spec.table} "  # noqa: S608
-                "GROUP BY 1 ORDER BY 2 DESC"
+                f"WHERE {spec.provider_column} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC"
             ).fetchall():
                 providers[str(pid)] = int(n)
         checks = []

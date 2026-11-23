@@ -293,3 +293,18 @@ def test_config_reads_cerno_sec_user_agent() -> None:
     assert status.state is ProviderState.INVALID_CONFIG
     config, status = load_config(SecEdgarProvider, {"CERNO_SEC_USER_AGENT": UA})
     assert isinstance(config, SecEdgarConfig) and config.user_agent == UA
+
+
+async def test_submissions_cache_is_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cerno.providers.builtin.sec_edgar import provider as module
+
+    monkeypatch.setattr(module, "SUBMISSIONS_CACHED", 2)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        cik = int(str(request.url).rsplit("CIK", 1)[1].removesuffix(".json"))
+        return httpx.Response(200, json={"cik": cik, "name": f"Co {cik}"})
+
+    provider = _provider(handler)
+    for cik in (1, 2, 1, 3):  # 1 is used again, so 2 is the oldest when 3 arrives
+        await provider._submissions_for(cik)
+    assert list(provider._submissions) == [1, 3]

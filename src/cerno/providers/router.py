@@ -12,7 +12,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -200,8 +200,19 @@ class CapabilityRouter:
         return [c.value for c in capabilities if not self.registry.supporting(c)]
 
     async def call(
-        self, capability: Capability, request: Model, *, use_cache: bool = True
+        self,
+        capability: Capability,
+        request: Model,
+        *,
+        use_cache: bool = True,
+        providers: Sequence[str] | None = None,
     ) -> Routed[Any]:
+        """Call the best available provider, falling back down the chain.
+
+        `providers` narrows the chain to those ids, tried in the order given; for jobs that
+        need a field only some providers fill (e.g. SIC codes) and must not spend other
+        providers' budgets. Budgets, circuit breakers and caching still apply.
+        """
         signature = capability.signature
         if signature.streaming:
             raise TypeError(f"{capability.value} is a stream; use CapabilityRouter.stream()")
@@ -210,11 +221,15 @@ class CapabilityRouter:
                 f"{capability.value} expects {signature.request.__name__}, "
                 f"got {type(request).__name__}"
             )
-        if use_cache and (hit := self.cache.get(capability, request)) is not None:
+        hit = self.cache.get(capability, request) if use_cache else None
+        if hit is not None and (providers is None or hit.provider in providers):
             delayed = self._delayed(hit.provider, capability)
             return Routed(hit.value, hit.provider, hit.fetched_at, delayed, cached=True)
 
         chain = self.chain(capability)
+        if providers is not None:
+            by_id = {p.id: p for p in chain}
+            chain = [by_id[pid] for pid in providers if pid in by_id]
         if not chain:
             raise MissingCapabilityError(capability)
 
@@ -235,6 +250,17 @@ class CapabilityRouter:
         if all(a.outcome is Outcome.NOT_FOUND for a in attempts):
             raise NotFoundError(f"{capability.value}: no provider has data for this request")
         raise AllProvidersFailedError(capability, attempts)
+
+    def budget_wait(self, error: AllProvidersFailedError) -> timedelta | None:
+        """How long until the first provider that was out of budget can be called again;
+        None when none was (waiting won't help)."""
+        waits = [
+            self.budgets.next_available(a.provider)
+            - self._clock.now().astimezone(UTC).replace(tzinfo=None)
+            for a in error.attempts
+            if a.outcome in (Outcome.NO_BUDGET, Outcome.RATE_LIMITED)
+        ]
+        return max(min(waits), timedelta(0)) if waits else None
 
     async def stream(
         self, capability: Capability, request: Model
