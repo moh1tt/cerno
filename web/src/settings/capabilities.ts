@@ -5,6 +5,7 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   "reference.search": "Ticker search",
   "reference.profile": "Company profiles",
   "reference.universe": "List of securities",
+  "reference.identifiers": "Security identifiers (FIGI)",
   "quotes.snapshot": "Quotes",
   "quotes.stream": "Live quote stream",
   "bars.daily": "Daily prices",

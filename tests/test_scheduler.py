@@ -39,8 +39,9 @@ def test_parse_cron() -> None:
 
 def test_schedules_api(client: TestClient) -> None:
     schedules = {s["kind"]: s for s in client.get("/api/v1/jobs/schedules").json()["data"]}
-    assert list(schedules) == ["sync_universe", "classify_issuers"]
+    assert list(schedules) == ["sync_universe", "classify_issuers", "identify_securities"]
     assert schedules["classify_issuers"]["cron"] == "30 6 * * *"
+    assert schedules["identify_securities"]["cron"] == "45 6 * * *"
     universe = schedules["sync_universe"]
     assert universe["cron"] == "0 6 * * *"
     assert universe["default_cron"] == "0 6 * * *" and universe["enabled"] is True

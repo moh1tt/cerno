@@ -1,0 +1,23 @@
+interactions:
+- request:
+    body: '[{"idType":"TICKER","idValue":"AAPL","exchCode":"US"},{"idType":"TICKER","idValue":"TSM","exchCode":"US"},{"idType":"TICKER","idValue":"SPY","exchCode":"US"},{"idType":"TICKER","idValue":"BRK/B","exchCode":"US"},{"idType":"TICKER","idValue":"ZZZZQ","exchCode":"US"}]'
+    headers: {}
+    method: POST
+    uri: https://api.openfigi.com/v3/mapping
+  response:
+    body:
+      string: '[{"data":[{"figi":"BBG000SYNAAP","name":"SYNTHETIC APPLE INC","ticker":"AAPL","exchCode":"US","compositeFIGI":"BBG000SYNAAP","securityType":"Common
+        Stock","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHAAP","securityType2":"Common Stock","securityDescription":"AAPL"}]},{"data":[{"figi":"BBG000SYNTSM","name":"SYNTHETIC
+        SEMI-SP ADR","ticker":"TSM","exchCode":"US","compositeFIGI":"BBG000SYNTSM","securityType":"ADR","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHTSM","securityType2":"Depositary
+        Receipt","securityDescription":"TSM"}]},{"data":[{"figi":"BBG000SYNSPY","name":"SYNTHETIC S&P
+        500 ETF","ticker":"SPY","exchCode":"US","compositeFIGI":"BBG000SYNSPY","securityType":"ETP","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHSPY","securityType2":"Mutual
+        Fund","securityDescription":"SPY"}]},{"data":[{"figi":"BBG000SYNBRK","name":"SYNTHETIC HOLDINGS-CL
+        B","ticker":"BRK/B","exchCode":"US","compositeFIGI":"BBG000SYNBRK","securityType":"Common Stock","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHBRK","securityType2":"Common
+        Stock","securityDescription":"BRK/B"}]},{"warning":"No identifier found."}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

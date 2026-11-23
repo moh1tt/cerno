@@ -222,7 +222,8 @@ def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
                 "ON CONFLICT (id) DO UPDATE SET issuer_id = excluded.issuer_id, "
                 "ticker = excluded.ticker, "
                 "exchange = coalesce(excluded.exchange, security.exchange), "
-                "type = coalesce(excluded.type, security.type), "
+                "type = CASE WHEN security.identified_at IS NULL "
+                "THEN coalesce(excluded.type, security.type) ELSE security.type END, "
                 "figi = coalesce(excluded.figi, security.figi), "
                 "active = TRUE, delisted_at = NULL",
                 [today],

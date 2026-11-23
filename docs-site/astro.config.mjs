@@ -26,6 +26,7 @@ export default defineConfig({
           items: [
             { label: "Demo data", slug: "providers/demo" },
             { label: "SEC EDGAR", slug: "providers/sec-edgar" },
+            { label: "OpenFIGI", slug: "providers/openfigi" },
             { label: "Finnhub", slug: "providers/finnhub" },
             { label: "Alpaca", slug: "providers/alpaca" },
             { label: "Financial Modeling Prep", slug: "providers/fmp" },

@@ -17,6 +17,7 @@ FIXED_TTL: dict[C, timedelta] = {
     C.REFERENCE_SEARCH: timedelta(days=1),
     C.REFERENCE_PROFILE: timedelta(days=7),
     C.REFERENCE_UNIVERSE: timedelta(days=1),
+    C.REFERENCE_IDENTIFIERS: timedelta(days=7),
     C.QUOTES_SNAPSHOT: timedelta(seconds=5),
     C.BARS_INTRADAY: timedelta(minutes=1),
     C.FUNDAMENTALS_STATEMENTS: timedelta(days=1),

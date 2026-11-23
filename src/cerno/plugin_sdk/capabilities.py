@@ -18,6 +18,7 @@ class Capability(StrEnum):
     REFERENCE_SEARCH = "reference.search"
     REFERENCE_PROFILE = "reference.profile"
     REFERENCE_UNIVERSE = "reference.universe"
+    REFERENCE_IDENTIFIERS = "reference.identifiers"
     QUOTES_SNAPSHOT = "quotes.snapshot"
     QUOTES_STREAM = "quotes.stream"
     BARS_DAILY = "bars.daily"
@@ -63,6 +64,7 @@ SIGNATURES: dict[Capability, CapabilitySignature] = {
     C.REFERENCE_SEARCH: CapabilitySignature(s.SearchRequest, list[s.SecurityRef]),
     C.REFERENCE_PROFILE: CapabilitySignature(s.SymbolRequest, s.Profile),
     C.REFERENCE_UNIVERSE: CapabilitySignature(s.UniverseRequest, list[s.SecurityRef]),
+    C.REFERENCE_IDENTIFIERS: CapabilitySignature(s.IdentifiersRequest, list[s.SecurityIdentifiers]),
     C.QUOTES_SNAPSHOT: CapabilitySignature(s.QuotesRequest, list[s.Quote]),
     C.QUOTES_STREAM: CapabilitySignature(s.StreamRequest, s.Quote, streaming=True),
     C.BARS_DAILY: CapabilitySignature(s.BarsRequest, list[s.Bar]),

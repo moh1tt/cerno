@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: '[{"idType":"TICKER","idValue":"AAPL","exchCode":"US"}]'
+    headers: {}
+    method: POST
+    uri: https://api.openfigi.com/v3/mapping
+  response:
+    body:
+      string: '[{"data":[{"figi":"BBG000SYNAAP","name":"SYNTHETIC APPLE INC","ticker":"AAPL","exchCode":"US","compositeFIGI":"BBG000SYNAAP","securityType":"Common
+        Stock","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHAAP","securityType2":"Common Stock","securityDescription":"AAPL"}]}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

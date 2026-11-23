@@ -115,6 +115,7 @@ cerno/
 |---|---|---|---|---|---|---|---|---|---|---|
 | **Demo (bundled)** | No | Simulated replay | ✅ 50 tickers | ✅ | ✅ (SEC) | 🟡 synthetic | ✅ sample | 🟡 sample | Graph | Offline, always on |
 | **SEC EDGAR** | No (User-Agent email) | — | — | — | ✅ XBRL as-reported | — | 8-K feed | — | Filings, Form 4, 13F, 10-K text | 10 req/s; public domain |
+| **OpenFIGI** | No | — | — | — | — | — | — | — | FIGIs, security types (ADR/ETF) | 25 req/min keyless, 10 tickers/req |
 | **FRED** | Free key | — | Macro series | — | — | — | — | — | Rates, inflation, spreads | Generous |
 | **Finnhub** | Free key | ✅ WS trades (≤ 50 symbols) | paid | paid | 🟡 basic | 🟡 surprises only | ✅ company news | paid | Earnings calendar, peers, insider | ~60 calls/min |
 | **Alpaca Market Data** | Free account | ✅ IEX WS (limited symbols) | ✅ | ✅ (IEX) | — | — | ✅ (Benzinga feed) | — | Reference, splits & dividends | IEX venue only on free; SIP history > 15 min old |
@@ -143,7 +144,7 @@ cerno/
 
 ### 5.1 Capabilities (typed protocols in `cerno.plugin_sdk`)
 ```
-reference.search, reference.profile, reference.universe
+reference.search, reference.profile, reference.universe, reference.identifiers
 quotes.snapshot, quotes.stream
 bars.daily, bars.intraday
 fundamentals.statements, fundamentals.facts_asreported, fundamentals.shares

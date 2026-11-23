@@ -14,10 +14,19 @@ router = APIRouter(prefix="/api/v1", tags=["system"])
 
 
 def app_mode(layer: ProviderLayer) -> str:
-    """ "live" once a market-data provider is configured (from .env or the wizard). Demo is
-    always on; sec_edgar alone (just a User-Agent) doesn't make the app live."""
-    return (
-        "live" if any(p not in {"demo", "sec_edgar"} for p in layer.registry.instances) else "demo"
+    """ "live" once a provider that needs a key is configured (from .env or the wizard).
+    Keyless ones (demo, SEC EDGAR's User-Agent, OpenFIGI) don't make the app live."""
+    keyed = (p for p in layer.registry.instances.values() if type(p).requires_key)
+    return "live" if any(keyed) else "demo"
+
+
+def user_configured(layer: ProviderLayer) -> list[str]:
+    """Providers the user set up; ones with nothing to configure (demo, OpenFIGI) are
+    always on and not listed."""
+    return sorted(
+        pid
+        for pid, p in layer.registry.instances.items()
+        if pid != "demo" and type(p).config_schema.model_fields
     )
 
 
@@ -27,7 +36,7 @@ async def health(request: Request) -> Envelope[Health]:
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     checks = storage.check()
-    providers = sorted(p for p in layer.registry.instances if p != "demo")
+    providers = user_configured(layer)
     return Envelope(
         data=Health(
             status="ok" if all(checks.values()) else "degraded",

@@ -31,6 +31,10 @@ class SearchRequest(Model):
     limit: int = Field(default=20, ge=1, le=100)
 
 
+class IdentifiersRequest(Model):
+    symbols: list[str] = Field(min_length=1, max_length=100)
+
+
 class UniverseRequest(Model):
     security_types: list[str] = Field(default_factory=list, description="Empty = all types.")
 
@@ -152,6 +156,19 @@ class SecurityRef(Model):
     cik: str | None = None
     figi: str | None = None
     active: bool = True
+
+
+class SecurityIdentifiers(Model):
+    """Identifiers and type of one listed security (`reference.identifiers`)."""
+
+    symbol: str = Field(description="As requested.")
+    figi: str | None = Field(default=None, description="Composite (country-level) FIGI.")
+    share_class_figi: str | None = None
+    security_type: str | None = Field(
+        default=None,
+        description='"common", "adr", "etf", "fund", "preferred", "partnership", "unit", …',
+    )
+    name: str | None = None
 
 
 class Profile(Model):
