@@ -18,7 +18,9 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as SectorsRouteImport } from './routes/sectors'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as WatchlistsRouteImport } from './routes/watchlists'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsAboutRouteImport } from './routes/settings.about'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
@@ -74,9 +76,19 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchlistsRoute = WatchlistsRouteImport.update({
   id: '/watchlists',
   path: '/watchlists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -135,7 +147,9 @@ export interface FileRoutesByFullPath {
   '/screener': typeof ScreenerRoute
   '/sectors': typeof SectorsRoute
   '/settings': typeof SettingsRouteWithChildren
+  '/setup': typeof SetupRoute
   '/watchlists': typeof WatchlistsRoute
+  '/welcome': typeof WelcomeRoute
   '/settings/about': typeof SettingsAboutRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/data-health': typeof SettingsDataHealthRoute
@@ -155,7 +169,9 @@ export interface FileRoutesByTo {
   '/research': typeof ResearchRoute
   '/screener': typeof ScreenerRoute
   '/sectors': typeof SectorsRoute
+  '/setup': typeof SetupRoute
   '/watchlists': typeof WatchlistsRoute
+  '/welcome': typeof WelcomeRoute
   '/settings/about': typeof SettingsAboutRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/data-health': typeof SettingsDataHealthRoute
@@ -177,7 +193,9 @@ export interface FileRoutesById {
   '/screener': typeof ScreenerRoute
   '/sectors': typeof SectorsRoute
   '/settings': typeof SettingsRouteWithChildren
+  '/setup': typeof SetupRoute
   '/watchlists': typeof WatchlistsRoute
+  '/welcome': typeof WelcomeRoute
   '/settings/about': typeof SettingsAboutRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/data-health': typeof SettingsDataHealthRoute
@@ -200,7 +218,9 @@ export interface FileRouteTypes {
     | '/screener'
     | '/sectors'
     | '/settings'
+    | '/setup'
     | '/watchlists'
+    | '/welcome'
     | '/settings/about'
     | '/settings/appearance'
     | '/settings/data-health'
@@ -220,7 +240,9 @@ export interface FileRouteTypes {
     | '/research'
     | '/screener'
     | '/sectors'
+    | '/setup'
     | '/watchlists'
+    | '/welcome'
     | '/settings/about'
     | '/settings/appearance'
     | '/settings/data-health'
@@ -241,7 +263,9 @@ export interface FileRouteTypes {
     | '/screener'
     | '/sectors'
     | '/settings'
+    | '/setup'
     | '/watchlists'
+    | '/welcome'
     | '/settings/about'
     | '/settings/appearance'
     | '/settings/data-health'
@@ -263,7 +287,9 @@ export interface RootRouteChildren {
   ScreenerRoute: typeof ScreenerRoute
   SectorsRoute: typeof SectorsRoute
   SettingsRoute: typeof SettingsRouteWithChildren
+  SetupRoute: typeof SetupRoute
   WatchlistsRoute: typeof WatchlistsRoute
+  WelcomeRoute: typeof WelcomeRoute
   TSymbolRoute: typeof TSymbolRoute
 }
 
@@ -332,11 +358,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watchlists': {
       id: '/watchlists'
       path: '/watchlists'
       fullPath: '/watchlists'
       preLoaderRoute: typeof WatchlistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/': {
@@ -441,7 +481,9 @@ const rootRouteChildren: RootRouteChildren = {
   ScreenerRoute: ScreenerRoute,
   SectorsRoute: SectorsRoute,
   SettingsRoute: SettingsRouteWithChildren,
+  SetupRoute: SetupRoute,
   WatchlistsRoute: WatchlistsRoute,
+  WelcomeRoute: WelcomeRoute,
   TSymbolRoute: TSymbolRoute,
 }
 export const routeTree = rootRouteImport

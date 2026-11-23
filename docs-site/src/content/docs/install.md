@@ -51,6 +51,19 @@ The launcher builds the UI on first run, then starts the app on
 (`CERNO_DATA_DIR` to change). `./cerno dev` runs with hot reload and
 `./cerno doctor` checks your setup.
 
+## First run
+
+The first time you open Cerno it asks how you'd like to start:
+
+- **Explore demo** — simulated prices and real SEC data, no keys needed. Every screen works.
+- **Connect data** — a short setup wizard: pick a preset (**Free starter** is about five
+  minutes of free sign-ups), paste each key and press **Test**, then choose starter lists or
+  import tickers (paste them, or a broker CSV with a *Symbol* column — only the tickers are
+  kept). Every step can be skipped.
+
+You can reopen the wizard any time from the command palette (**Connect a data provider**)
+or the demo banner. A key that passes **Test** is saved straight away.
+
 ## Where your keys are kept
 
 You can put keys in `.env` or enter them in the app (**Settings › Providers** or the setup

@@ -65,10 +65,12 @@ def test_list_reports_sources_without_secret_values(api: TestClient) -> None:
     env = listed["envonly"]
     assert env["state"] == "ready" and env["circuit"] == "closed"
     assert [(b["window"], b["limit"], b["used"]) for b in env["budget"]] == [("minute", 100, 0)]
+    assert env["rate_limits"] == [{"calls": 100, "window": "minute"}]
     assert env["fields"] == [{"name": "api_key", "env_var": "ENVONLY_API_KEY", "secret": True,
                               "required": True, "source": "env", "value": None}]  # fmt: skip
     keyed = listed["keyed"]
     assert keyed["state"] == "missing_config" and keyed["budget"] == []
+    assert keyed["rate_limits"] == []  # declared limits show even before a key is saved
     assert {f["name"]: f["source"] for f in keyed["fields"]} == {"api_key": "none", "feed": "none"}
     assert "from-env" not in api.get("/api/v1/providers").text
 

@@ -173,9 +173,9 @@ export function CommandPalette() {
           </Item>
           <Item
             value="Connect data provider"
-            keywords={["keys", "api", "live"]}
+            keywords={["keys", "api", "live", "setup", "wizard"]}
             icon={ArrowRight}
-            onSelect={() => go("/settings/providers")}
+            onSelect={() => go("/setup")}
           >
             Connect a data provider
           </Item>

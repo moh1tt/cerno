@@ -156,7 +156,11 @@ export function DemoBanner() {
       <span className="truncate">
         <span className="hidden sm:inline">Demo data — prices are simulated. </span>
         <span className="sm:hidden">Simulated prices. </span>
-        <Link to="/settings/providers" className="font-medium text-accent hover:underline">
+        <Link
+          to="/setup"
+          search={{ step: "keys" }}
+          className="font-medium text-accent hover:underline"
+        >
           <span className="hidden sm:inline">Connect a free provider to go live</span>
           <span className="sm:hidden">Go live</span>
           <ArrowRight aria-hidden className="ml-0.5 inline size-3" />

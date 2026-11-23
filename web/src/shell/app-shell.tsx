@@ -10,7 +10,8 @@ import { applyPrefs, useShell } from "./store";
 import { TopBar } from "./top-bar";
 import { useShortcuts } from "./use-shortcuts";
 
-function usePrefsOnHtml() {
+/** Apply theme/density/palette preferences to <html>; used by the shell and bare routes. */
+export function usePrefsOnHtml() {
   const theme = useShell((s) => s.theme);
   const density = useShell((s) => s.density);
   const colorBlind = useShell((s) => s.colorBlind);

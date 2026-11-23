@@ -9,7 +9,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from cerno import __version__
-from cerno.app import routes_capabilities, routes_health, routes_providers, spa, ws
+from cerno.app import (
+    routes_capabilities,
+    routes_health,
+    routes_onboarding,
+    routes_providers,
+    spa,
+    ws,
+)
 from cerno.app.auth import PasswordMiddleware
 from cerno.core.paths import DataDir
 from cerno.core.settings import Settings, get_settings
@@ -50,6 +57,8 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_capabilities.router)
     app.include_router(routes_providers.router)
     app.include_router(routes_providers.mutating)
+    app.include_router(routes_onboarding.router)
+    app.include_router(routes_onboarding.mutating)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.
