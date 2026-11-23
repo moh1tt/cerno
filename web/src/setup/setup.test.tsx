@@ -6,33 +6,10 @@ import userEvent from "@testing-library/user-event";
 
 import type { ProviderInfo } from "../lib/api/use-providers";
 import { routeTree } from "../routeTree.gen";
+import { provider } from "../test-fixtures";
 import { PRESETS, formatLimits, presetById, signupLabel, signupsNeeded } from "./presets";
 import { failureLabel } from "./provider-row";
 import { parseTickers } from "./tickers";
-
-function provider(id: string, over: Partial<ProviderInfo> = {}): ProviderInfo {
-  return {
-    id,
-    display_name: id[0]?.toUpperCase() + id.slice(1),
-    homepage: "https://example.com",
-    signup_url: `https://example.com/${id}/signup`,
-    terms_url: null,
-    version: "0.1.0",
-    author: "",
-    requires_key: true,
-    state: "missing_config",
-    enabled: true,
-    fields: [
-      { name: "api_key", env_var: `${id.toUpperCase()}_API_KEY`, secret: true, required: true,
-        source: "none" }, // prettier-ignore
-    ],
-    capabilities: [],
-    rate_limits: [{ calls: 60, window: "minute" }],
-    budget: [],
-    circuit: "closed",
-    ...over,
-  };
-}
 
 describe("presets", () => {
   const installed = [

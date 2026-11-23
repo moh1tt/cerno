@@ -87,9 +87,22 @@
       },
       "CapabilityRoute": {
         "properties": {
+          "candidates": {
+            "description": "Every installed provider of this capability, in routing order.",
+            "items": {
+              "$ref": "#/components/schemas/RouteCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
           "capability": {
             "title": "Capability",
             "type": "string"
+          },
+          "custom": {
+            "description": "True when the user set this order in Settings.",
+            "title": "Custom",
+            "type": "boolean"
           },
           "providers": {
             "description": "Configured providers, in the order they're tried.",
@@ -100,7 +113,7 @@
             "type": "array"
           }
         },
-        "required": ["capability", "providers"],
+        "required": ["capability", "providers", "candidates", "custom"],
         "title": "CapabilityRoute",
         "type": "object"
       },
@@ -434,6 +447,27 @@
         "title": "JobState",
         "type": "string"
       },
+      "LastError": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "e.g. \"auth_error\", \"rate_limited\", \"timeout\".",
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": ["message", "outcome", "at"],
+        "title": "LastError",
+        "type": "object"
+      },
       "Meta": {
         "properties": {
           "delayed": {
@@ -663,6 +697,12 @@
             "title": "Fields",
             "type": "array"
           },
+          "health": {
+            "description": "off: not set up or disabled \u00b7 rate_limited: a budget window is spent \u00b7 degraded: recent failures or circuit open \u00b7 healthy: otherwise.",
+            "enum": ["healthy", "degraded", "rate_limited", "off"],
+            "title": "Health",
+            "type": "string"
+          },
           "homepage": {
             "title": "Homepage",
             "type": "string"
@@ -670,6 +710,16 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastError"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "last_test": {
             "anyOf": [
@@ -738,7 +788,8 @@
           "capabilities",
           "rate_limits",
           "budget",
-          "circuit"
+          "circuit",
+          "health"
         ],
         "title": "ProviderInfo",
         "type": "object"
@@ -762,6 +813,22 @@
         },
         "required": ["calls", "window"],
         "title": "RateLimitInfo",
+        "type": "object"
+      },
+      "RouteCandidate": {
+        "properties": {
+          "configured": {
+            "description": "Set up and enabled, so it takes part in routing.",
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "configured"],
+        "title": "RouteCandidate",
         "type": "object"
       },
       "StarterListInfo": {

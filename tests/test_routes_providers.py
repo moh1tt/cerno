@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 import pytest
@@ -13,7 +14,8 @@ from pydantic import BaseModel, SecretStr
 import cerno.providers
 from cerno.app.main import create_app
 from cerno.core.settings import Settings
-from cerno.plugin_sdk import Capability, CapabilitySpec, Health, Provider
+from cerno.plugin_sdk import Capability, CapabilitySpec, Health, Provider, Window
+from cerno.providers.router import Outcome, ProviderFailure
 from tests.providers.fakes import ScriptedProvider
 
 GOOD = "good-key-123"
@@ -136,3 +138,46 @@ def test_capability_priority(api: TestClient) -> None:
     bad = api.put("/api/v1/capabilities/news.headlines/priority", json={"providers": ["envonly"]})
     assert bad.status_code == 422
     assert api.put("/api/v1/capabilities/nope/priority", json={"providers": []}).status_code == 404
+
+
+def test_health_reflects_state_failures_tests_and_budgets(api: TestClient) -> None:
+    listed = providers(api)
+    assert listed["keyed"]["health"] == "off"  # no key
+    assert listed["envonly"]["health"] == "healthy"
+    assert listed["envonly"]["last_error"] is None
+
+    layer = api.app.state.providers  # type: ignore[attr-defined]
+    layer.router.last_failure["envonly"] = ProviderFailure(
+        datetime.now(UTC), Outcome.TIMEOUT, "No answer from Scripted in time"
+    )
+    env = providers(api)["envonly"]
+    assert env["health"] == "degraded"
+    assert env["last_error"]["message"] == "No answer from Scripted in time"
+    assert env["last_error"]["outcome"] == "timeout"
+
+    assert api.post("/api/v1/providers/envonly/test", json={}).json()["ok"] is True
+    assert providers(api)["envonly"]["health"] == "healthy"  # a passing test clears it
+
+    layer.router.budgets.exhaust("envonly", Window.MINUTE)
+    assert providers(api)["envonly"]["health"] == "rate_limited"
+
+    api.put("/api/v1/providers/envonly/config", json={"enabled": False})
+    assert providers(api)["envonly"]["health"] == "off"
+
+
+def test_capabilities_list_every_candidate_in_routing_order(api: TestClient) -> None:
+    routes = {r["capability"]: r for r in api.get("/api/v1/capabilities").json()["data"]}
+    bars = routes["bars.daily"]
+    assert bars["custom"] is False
+    ids = [c["id"] for c in bars["candidates"]]
+    assert set(ids) >= {"keyed", "envonly"}
+    configured = {c["id"]: c["configured"] for c in bars["candidates"]}
+    assert configured["keyed"] is False and configured["envonly"] is True
+    assert bars["providers"] == [i for i in ids if configured[i]]
+
+    api.put("/api/v1/capabilities/bars.daily/priority", json={"providers": ["keyed", "envonly"]})
+    bars = {r["capability"]: r for r in api.get("/api/v1/capabilities").json()["data"]}[
+        "bars.daily"
+    ]
+    assert bars["custom"] is True
+    assert [c["id"] for c in bars["candidates"]][:2] == ["keyed", "envonly"]

@@ -1,39 +1,40 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { ErrorState, Loading, ProviderBadge, Skeleton } from "@cerno/ui";
+import { ErrorState, Loading, Skeleton } from "@cerno/ui";
 
-import { api } from "../lib/api/client";
+import { useProviders } from "../lib/api/use-providers";
 import { PageHeader } from "../pages/placeholder";
+import { ProviderTable } from "../settings/provider-table";
+import { CapabilityRouting } from "../settings/routing";
 
 export const Route = createFileRoute("/settings/providers")({
   component: ProvidersPage,
 });
 
-const NAMES: Record<string, string> = { demo: "Demo data", sec_edgar: "SEC EDGAR" };
-
-/** Read-only view of the live capability routing; keys and the wizard arrive in P1-02. */
+/** Settings › Providers (§5.10; MD-3, MD-5, MD-6, MD-7). */
 function ProvidersPage() {
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["capabilities"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/capabilities");
-      if (error || !data) throw new Error("capabilities failed");
-      return data;
-    },
-  });
+  const { data, isPending, isError, refetch } = useProviders();
   return (
-    <div className="flex flex-col gap-5 p-4 md:p-6">
+    <div className="flex min-w-0 flex-col gap-8 p-4 md:p-6">
       <PageHeader
         title="Providers"
-        description="Which provider answers each kind of data, in the order they're tried. Adding keys and the setup wizard arrive in Phase 1 (P1-02); for now set keys in .env."
+        description="Where your data comes from, how each source is doing, and how many free calls are left. Keys stay on this computer."
+        actions={
+          <Link
+            to="/setup"
+            search={{ step: "keys" }}
+            className="inline-flex h-8 items-center rounded-button bg-accent px-3 text-body font-medium text-accent-contrast hover:opacity-90"
+          >
+            Add keys
+          </Link>
+        }
       />
       {isPending && (
         <Loading label="Loading providers">
           <div className="flex flex-col gap-2">
             {Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} className="h-8 w-full max-w-3xl" />
+              <Skeleton key={i} className="h-12 w-full" />
             ))}
           </div>
         </Loading>
@@ -42,34 +43,16 @@ function ProvidersPage() {
         <ErrorState detail="Couldn't reach the Cerno server." onRetry={() => void refetch()} />
       )}
       {data && (
-        <table className="w-full max-w-3xl border-separate border-spacing-0 overflow-hidden rounded-card border border-subtle bg-surface text-body">
-          <thead>
-            <tr className="text-left text-dense text-secondary">
-              <th className="h-row border-b border-subtle px-3 font-medium">Capability</th>
-              <th className="h-row border-b border-subtle px-3 font-medium">Providers</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.data.map((route) => (
-              <tr key={route.capability}>
-                <td className="h-row border-b border-subtle px-3 font-mono text-dense">
-                  {route.capability}
-                </td>
-                <td className="h-row border-b border-subtle px-3">
-                  {route.providers.length ? (
-                    <span className="flex flex-wrap gap-3">
-                      {route.providers.map((p) => (
-                        <ProviderBadge key={p} id={p} name={NAMES[p] ?? p} />
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="text-dense text-tertiary">Not available yet</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <section aria-label="Installed providers" className="flex min-w-0 flex-col gap-2">
+            <ProviderTable providers={data} />
+            <p className="text-dense text-tertiary">
+              Keys in <code className="font-mono">.env</code> always win and can only be changed
+              there. Call budgets reset on each provider's schedule; Cerno never goes past them.
+            </p>
+          </section>
+          <CapabilityRouting providers={data} />
+        </>
       )}
     </div>
   );

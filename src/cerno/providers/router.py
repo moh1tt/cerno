@@ -111,6 +111,19 @@ class AllProvidersFailedError(RuntimeError):
         self.attempts = tuple(attempts)
 
 
+@dataclass(frozen=True, slots=True)
+class ProviderFailure:
+    """Most recent failed call to a provider, for Settings > Providers (never holds secrets)."""
+
+    at: datetime
+    outcome: Outcome
+    message: str
+
+
+# Outcomes that say something is wrong with the provider (not "no data" or "not in plan").
+_FAILURES = {"rate_limited", "auth_error", "timeout", "invalid_response", "error"}
+
+
 class CapabilityRouter:
     def __init__(
         self,
@@ -131,22 +144,30 @@ class CapabilityRouter:
         self._clock = clock or SystemClock()
         self._adapters: dict[Capability, TypeAdapter[Any]] = {}
         self._restricted: dict[tuple[str, Capability], datetime] = {}
+        self.last_failure: dict[str, ProviderFailure] = {}
         for provider in registry.instances.values():
             budgets.register(provider.id, type(provider).rate_limits)
 
+    def order(self, capability: Capability) -> list[str]:
+        """Every installed provider of `capability`, configured or not, in routing order:
+        user priority → defaults → declared quality."""
+        classes = {cls.id: cls for cls in self.registry.classes.values()}
+        classes.update({p.id: type(p) for p in self.registry.instances.values()})
+        quality = {
+            pid: cls.capabilities[capability].quality
+            for pid, cls in classes.items()
+            if capability in cls.capabilities
+        }
+        ordered: list[str] = []
+        for source in (self.priorities.get(capability, ()), DEFAULT_PRIORITIES.get(capability, ())):
+            ordered += [pid for pid in source if pid in quality and pid not in ordered]
+        rest = sorted((p for p in quality if p not in ordered), key=lambda p: (-quality[p], p))
+        return ordered + rest
+
     def chain(self, capability: Capability) -> list[Provider]:
         """Configured providers for `capability`, best first."""
-        candidates = {p.id: p for p in self.registry.supporting(capability)}
-        ordered: list[Provider] = []
-        for source in (self.priorities.get(capability, ()), DEFAULT_PRIORITIES.get(capability, ())):
-            for pid in source:
-                if pid in candidates and candidates[pid] not in ordered:
-                    ordered.append(candidates[pid])
-        rest = sorted(
-            (p for p in candidates.values() if p not in ordered),
-            key=lambda p: (-type(p).capabilities[capability].quality, p.id),
-        )
-        return ordered + rest
+        instances = {p.id: p for p in self.registry.supporting(capability)}
+        return [instances[pid] for pid in self.order(capability) if pid in instances]
 
     def provider_changed(self, provider_id: str) -> None:
         """A provider was (re)configured: register its budgets, forget its past failures."""
@@ -154,6 +175,7 @@ class CapabilityRouter:
         if provider is not None:
             self.budgets.register(provider_id, type(provider).rate_limits)
         self.breaker.success(provider_id)
+        self.last_failure.pop(provider_id, None)
         for key in [k for k in self._restricted if k[0] == provider_id]:
             del self._restricted[key]
 
@@ -229,6 +251,16 @@ class CapabilityRouter:
     async def _try(
         self, provider: Provider, capability: Capability, request: Model
     ) -> tuple[Attempt, Any]:
+        attempt, value = await self._attempt(provider, capability, request)
+        if attempt.outcome.value in _FAILURES:
+            self.last_failure[provider.id] = ProviderFailure(
+                self._clock.now(), attempt.outcome, _failure_message(provider, attempt)
+            )
+        return attempt, value
+
+    async def _attempt(
+        self, provider: Provider, capability: Capability, request: Model
+    ) -> tuple[Attempt, Any]:
         pid = provider.id
         if self.plan_restricted(pid, capability):
             return Attempt(pid, Outcome.PLAN_RESTRICTED), None
@@ -261,9 +293,12 @@ class CapabilityRouter:
             log.warning("%s returned invalid %s data: %s", pid, capability.value, exc)
             self.breaker.failure(pid)
             return Attempt(pid, Outcome.INVALID_RESPONSE, "response failed schema validation"), None
-        except (ProviderError, httpx.HTTPError) as exc:
+        except ProviderError as exc:
             self.breaker.failure(pid)
             return Attempt(pid, Outcome.ERROR, f"{type(exc).__name__}: {exc}"), None
+        except httpx.HTTPError as exc:  # its text may hold a URL with a key in it
+            self.breaker.failure(pid)
+            return Attempt(pid, Outcome.ERROR, f"Network error ({type(exc).__name__})"), None
         except Exception as exc:  # a bug in the plugin must not take the feature down
             log.exception("Unexpected error in provider %s (%s)", pid, capability.value)
             self.breaker.failure(pid)
@@ -289,3 +324,23 @@ class CapabilityRouter:
                 C.BARS_INTRADAY,
             }
         )
+
+
+def _failure_message(provider: Provider, attempt: Attempt) -> str:
+    """Plain-language text for Settings; plugin messages are written to be shown."""
+    name = type(provider).display_name
+    match attempt.outcome:
+        case Outcome.RATE_LIMITED:
+            return f"{name} rate limit reached; calls pause until it resets"
+        case Outcome.AUTH_ERROR:
+            return f"{name} rejected the key"
+        case Outcome.TIMEOUT:
+            return f"No answer from {name} in time"
+        case Outcome.INVALID_RESPONSE:
+            return f"{name} returned data in an unexpected format"
+        case _ if ": " in attempt.detail:  # "ProviderError: <plugin message>"
+            return attempt.detail.split(": ", 1)[1]
+        case _ if attempt.detail.startswith("Network error"):
+            return f"{name}: {attempt.detail[0].lower()}{attempt.detail[1:]}"
+        case _:
+            return f"{name} call failed ({attempt.detail or 'unknown error'})"
