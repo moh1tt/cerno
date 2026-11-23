@@ -24,6 +24,7 @@ Without it the provider stays off and `cerno doctor` reminds you.
 | `fundamentals.facts_asreported` | XBRL facts exactly as filed, every filing's version (point-in-time) |
 | `fundamentals.shares` | Cover-page shares outstanding (all classes summed) |
 | `filings.list`, `filings.document` | The latest ~1,000 filings per company and their text |
+| `filings.latest` | SEC's latest-filings feed across all companies (the last few business days); refreshes [statements](/cerno/fundamentals/#when-data-is-fetched) when a company files |
 | `ownership.insiders` | Form 4 non-derivative transactions from the 8 most recent filings |
 
 ## Notes

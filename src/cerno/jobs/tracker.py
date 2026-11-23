@@ -21,6 +21,8 @@ from pydantic import BaseModel, Field
 Publish = Callable[[str, Any], Awaitable[int]]
 CHANNEL = "jobs"
 HISTORY = 50
+HISTORY_PER_KIND = 10
+"""Frequent jobs (the 10-minute filing watcher) mustn't push the others out."""
 PROGRESS_INTERVAL = 0.25
 """Seconds between progress messages for one job; state changes are always sent."""
 
@@ -239,9 +241,16 @@ class JobTracker:
             await asyncio.gather(*self._tasks, return_exceptions=True)
 
     def _trim(self) -> None:
-        finished = [j for j in self.list() if j.state.finished]
-        for old in finished[HISTORY:]:
-            del self._jobs[old.id]
+        kept: dict[str, int] = {}
+        total = 0
+        for job in self.list():  # finished ones newest first
+            if not job.state.finished:
+                continue
+            kept[job.kind] = kept.get(job.kind, 0) + 1
+            total += 1
+            if kept[job.kind] > HISTORY_PER_KIND or total > HISTORY:
+                del self._jobs[job.id]
+                total -= 1
 
 
 # --- bootstrap plan (setup wizard step 4) -------------------------------------------------

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from cerno.app.schemas import Envelope, Meta
 from cerno.fundamentals.concept_map import Statement, concept_map
 from cerno.fundamentals.store import Cell, View, shares_history, statement_table
-from cerno.jobs.fundamentals import Company, fetch_one
+from cerno.jobs.fundamentals import Company, fetch_one, report_due
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
@@ -113,9 +113,10 @@ async def get_fundamentals(
     if found is None:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     issuer_id, ticker, fetched_at, provider = found
-    if fetched_at is None:  # never fetched: get it now (one call), then answer
+    now = datetime.now(UTC)
+    # Never fetched, or filed a report since: get it now (one call), then answer.
+    if fetched_at is None or await asyncio.to_thread(report_due, storage.duck, issuer_id, now):
         try:
-            now = datetime.now(UTC)
             got = await fetch_one(layer, storage.duck, Company(issuer_id, ticker), now)
             fetched_at, provider = now, got[0] if got else None
         except (MissingCapabilityError, AllProvidersFailedError):

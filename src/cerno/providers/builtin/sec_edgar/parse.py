@@ -20,6 +20,7 @@ from cerno.plugin_sdk.schemas import (
     Filing,
     FundamentalFact,
     InsiderTransaction,
+    LatestFiling,
     PeriodType,
     Profile,
     SecurityRef,
@@ -175,6 +176,46 @@ def to_filing(cik: int | str, row: FilingRow) -> Filing:
         url=filing_url(cik, row),
         description=row.description,
     )
+
+
+ATOM = "{http://www.w3.org/2005/Atom}"
+_FEED_TITLE = re.compile(
+    r"^(?P<form>.+?) - (?P<name>.+) \((?P<cik>\d{1,10})\) \((?P<role>[^)]+)\)$"
+)
+_ACCESSION = re.compile(r"accession-number=(\d{10}-\d{2}-\d{6})")
+FEED_ROLES = frozenset({"Filer", "Subject"})
+"""The company a filing is by or about; "Reporting"/"Filed by" entries name other parties."""
+
+
+def current_feed(body: bytes) -> list[LatestFiling]:
+    """SEC's "latest filings" Atom feed (`browse-edgar?action=getcurrent`), in feed order
+    (newest first). `filed_at` is the acceptance time."""
+    root = ET.fromstring(body)  # noqa: S314 - SEC's own feed; expat refuses entity bombs
+    out: list[LatestFiling] = []
+    for entry in root.iter(f"{ATOM}entry"):
+        title = _FEED_TITLE.match((entry.findtext(f"{ATOM}title") or "").strip())
+        accession = _ACCESSION.search(entry.findtext(f"{ATOM}id") or "")
+        updated = entry.findtext(f"{ATOM}updated")
+        link = entry.find(f"{ATOM}link")
+        category = entry.find(f"{ATOM}category")
+        if not (title and accession and updated) or title["role"] not in FEED_ROLES:
+            continue
+        accepted = datetime.fromisoformat(updated.strip())
+        if accepted.tzinfo is None:
+            accepted = accepted.replace(tzinfo=NEW_YORK)
+        form = (category.get("term") if category is not None else None) or title["form"]
+        out.append(
+            LatestFiling(
+                accession=accession[1],
+                form=form.strip(),
+                filed_at=accepted,
+                url=(link.get("href") if link is not None else None)
+                or f"{ARCHIVES}/{int(title['cik'])}/{accession[1].replace('-', '')}/",
+                cik=str(int(title["cik"])),
+                company=title["name"].strip(),
+            )
+        )
+    return out
 
 
 def raw_ownership_xml_url(cik: int | str, row: FilingRow) -> str:

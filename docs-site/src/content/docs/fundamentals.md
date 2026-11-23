@@ -47,8 +47,15 @@ numbers looked then. A backtest of 2018 never sees a 2019 filing.
   **Fundamentals** job: daily at 7:00 AM Eastern, up to 150 companies a run, each refreshed
   every 30 days.
 - Any other company is fetched the first time you open it, which takes a couple of seconds.
+- **New filings:** every 10 minutes the **Filing watcher** job reads SEC's latest-filings feed.
+  When a tracked company files a 10-K or 10-Q (or an amendment), its statements are refreshed
+  right away, up to 20 companies a run. Any other company is refreshed the next time you open
+  it. If SEC's data doesn't include the new filing yet, Cerno tries once more two hours later.
 
-The job's progress is under **Settings › Jobs**, and its data is under **Settings › Data health**.
+SEC's feed only covers the last few business days. Filings made while Cerno was off for longer
+are picked up by the 30-day refresh instead.
+
+The jobs' progress is under **Settings › Jobs**, and their data is under **Settings › Data health**.
 
 ## Filling gaps with other providers
 

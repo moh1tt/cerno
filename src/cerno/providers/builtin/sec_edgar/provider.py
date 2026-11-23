@@ -14,7 +14,8 @@ import time
 from collections import OrderedDict
 from datetime import datetime, timedelta
 from typing import Any, ClassVar
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
+from xml.etree.ElementTree import ParseError
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,6 +42,8 @@ from cerno.plugin_sdk.schemas import (
     FundamentalFact,
     FundamentalsRequest,
     InsiderTransaction,
+    LatestFiling,
+    LatestFilingsRequest,
     Profile,
     SearchRequest,
     SecurityRef,
@@ -51,6 +54,11 @@ from cerno.plugin_sdk.schemas import (
 from cerno.providers.builtin.sec_edgar import parse
 
 TICKERS_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
+CURRENT_URL = "https://www.sec.gov/cgi-bin/browse-edgar"
+FEED_PAGE = 100  # SEC's maximum page size
+FEED_MAX_PAGES = 20
+"""Per form type. The feed covers the last few business days; peak earnings days have a
+few thousand 10-Qs."""
 DATA = "https://data.sec.gov"
 SEC_HOSTS = frozenset({"www.sec.gov", "sec.gov", "data.sec.gov"})
 HEALTH_CIK = 320193  # Apple: a small, always-present concept document
@@ -114,6 +122,11 @@ class SecEdgarProvider(Provider):
         Capability.FUNDAMENTALS_SHARES: CapabilitySpec(latency=Latency.STATIC, quality=85),
         Capability.FILINGS_LIST: CapabilitySpec(
             latency=Latency.STATIC, quality=95, notes="Most recent ~1,000 filings per company"
+        ),
+        Capability.FILINGS_LATEST: CapabilitySpec(
+            latency=Latency.DELAYED,
+            quality=95,
+            notes="Latest filings feed: the last few business days, all companies",
         ),
         Capability.FILINGS_DOCUMENT: CapabilitySpec(latency=Latency.STATIC, quality=95),
         Capability.OWNERSHIP_INSIDERS: CapabilitySpec(
@@ -249,6 +262,32 @@ class SecEdgarProvider(Provider):
             if len(out) >= req.limit:
                 break
         return out
+
+    async def filings_latest(self, req: LatestFilingsRequest) -> list[LatestFiling]:
+        wanted = set(req.forms)
+        # SEC's `type` filter matches by prefix: "10-K" also returns 10-K/A and 10-KT.
+        queries = sorted(f for f in wanted if not any(g != f and f.startswith(g) for g in wanted))
+        found: dict[tuple[str, str], LatestFiling] = {}
+        for form in queries:
+            for page in range(FEED_MAX_PAGES):
+                query = urlencode({
+                    "action": "getcurrent", "type": form, "company": "", "dateb": "",
+                    "owner": "include", "start": page * FEED_PAGE, "count": FEED_PAGE,
+                    "output": "atom",
+                })  # fmt: skip
+                body = (await self._get(f"{CURRENT_URL}?{query}")).content
+                try:
+                    entries = parse.current_feed(body)
+                except ParseError as exc:
+                    raise ProviderError("SEC's latest-filings feed was not valid XML") from exc
+                for e in entries:
+                    if e.form in wanted and (req.since is None or e.filed_at >= req.since):
+                        found.setdefault((e.accession, e.cik), e)
+                older = req.since is not None and bool(entries) and entries[-1].filed_at < req.since
+                if len(entries) < FEED_PAGE or older or len(found) >= req.limit:
+                    break
+        newest = sorted(found.values(), key=lambda f: (f.filed_at, f.accession), reverse=True)
+        return newest[: req.limit]
 
     async def filings_document(self, req: FilingDocumentRequest) -> FilingDocument:
         parts = urlsplit(req.url)

@@ -86,6 +86,18 @@ async def test_history_is_bounded_and_active_first() -> None:
     assert len(jobs) == tracker_mod.HISTORY + 1
 
 
+async def test_frequent_jobs_keep_only_their_latest_runs() -> None:
+    tracker = JobTracker()
+    nightly = await tracker.create("nightly", "Nightly")
+    await nightly.succeed("done")
+    for _ in range(tracker_mod.HISTORY * 2):  # e.g. the 10-minute filing watcher
+        h = await tracker.create("watcher", "Watcher")
+        await h.succeed("0 reports filed")
+    kinds = [j.kind for j in tracker.list()]
+    assert kinds.count("watcher") == tracker_mod.HISTORY_PER_KIND
+    assert "nightly" in kinds
+
+
 def test_plan_lists_every_dataset() -> None:
     async def noop(handle: JobHandle) -> None:
         return None

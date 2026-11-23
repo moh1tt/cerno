@@ -16,6 +16,7 @@ from cerno.plugin_sdk.schemas import (
     FilingDocumentRequest,
     FilingsRequest,
     FundamentalsRequest,
+    LatestFilingsRequest,
     SearchRequest,
     SymbolRequest,
     UniverseRequest,
@@ -44,4 +45,5 @@ class TestSecEdgarContract(ProviderContract):
         ),
         Capability.FUNDAMENTALS_SHARES: SymbolRequest(symbol="AAPL"),
         Capability.FILINGS_DOCUMENT: FilingDocumentRequest(url=FORM4_URL),
+        Capability.FILINGS_LATEST: LatestFilingsRequest(forms=["10-K", "10-K/A"], limit=20),
     }

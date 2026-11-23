@@ -23,6 +23,7 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   "news.headlines": "News",
   "news.stream": "Live news",
   "filings.list": "Filings",
+  "filings.latest": "Latest filings (all companies)",
   "filings.document": "Filing documents",
   "transcripts.get": "Call transcripts",
   "social.mentions": "Social mentions",

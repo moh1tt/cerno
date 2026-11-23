@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from cerno.app.main import create_app
 from cerno.core.paths import DataDir
 from cerno.core.settings import Settings
-from cerno.jobs.scheduler import ET, INTERRUPTED, JobScheduler, parse_cron
+from cerno.jobs.scheduler import ET, INTERRUPTED, RUNS_KEPT, JobScheduler, RunLog, parse_cron
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobState, JobTracker
 from cerno.storage import Storage, open_storage
 from cerno.storage.models import Job, JobRun
@@ -44,10 +44,12 @@ def test_schedules_api(client: TestClient) -> None:
         "classify_issuers",
         "identify_securities",
         "sync_fundamentals",
+        "watch_filings",
     ]
     assert schedules["classify_issuers"]["cron"] == "30 6 * * *"
     assert schedules["identify_securities"]["cron"] == "45 6 * * *"
     assert schedules["sync_fundamentals"]["cron"] == "0 7 * * *"
+    assert schedules["watch_filings"]["cron"] == "*/10 * * * *"
     universe = schedules["sync_universe"]
     assert universe["cron"] == "0 6 * * *"
     assert universe["default_cron"] == "0 6 * * *" and universe["enabled"] is True
@@ -137,3 +139,26 @@ async def test_failed_scheduled_runs_retry_twice(storage: Storage) -> None:
     finally:
         scheduler.shutdown()
         await tracker.aclose()
+
+
+def test_run_history_is_pruned_per_job(storage: Storage) -> None:
+    from cerno.jobs.tracker import JobInfo
+
+    log = RunLog(storage.sessions)
+    start = datetime(2026, 11, 23, tzinfo=UTC)
+
+    def finish(kind: str, i: int) -> None:
+        at = start + timedelta(minutes=10 * i)
+        info = JobInfo(
+            id=f"{kind}-{i}", kind=kind, label=kind, state=JobState.SUCCEEDED,
+            created_at=at, started_at=at, finished_at=at, message=f"run {i}",
+        )  # fmt: skip
+        log(info)
+
+    finish("nightly", 0)
+    for i in range(RUNS_KEPT + 5):
+        finish("watcher", i)
+    with storage.sessions() as s:
+        runs = s.query(JobRun).filter_by(job_id="watcher").order_by(JobRun.started_at).all()
+        assert len(runs) == RUNS_KEPT and runs[0].message == "run 5"
+        assert s.query(JobRun).filter_by(job_id="nightly").count() == 1

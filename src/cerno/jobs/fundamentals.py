@@ -3,8 +3,8 @@
 
 Tracked companies (watched symbols and S&P 500 members) are refreshed when never fetched
 or older than `STALE_AFTER`, at most `MAX_PER_RUN` a day; any other company is fetched the
-first time someone opens it (`fetch_one`). Until the EDGAR filing watcher (P1-03d) triggers
-refreshes on new filings, staleness is what picks up new 10-Qs.
+first time someone opens it (`fetch_one`). A new report seen by the EDGAR filing watcher
+(`cerno.jobs.filings`) makes a company due at once (`REPORT_DUE`).
 """
 
 from __future__ import annotations
@@ -40,6 +40,21 @@ OVERLAY_PROVIDERS = ("fmp", "alphavantage")
 """Standardized statements that fill gaps in filings (MD-41). Free tiers are small (FMP
 ~250 calls/day; one company costs 5), so only watched companies get them."""
 OVERLAY_PER_RUN = 10
+REPORT_RECHECK = timedelta(hours=2)
+"""SEC's XBRL data can lag a filing by a little: if the fetch right after a report didn't
+include it, fetch once more this long after the report (never more, e.g. amendments that
+carry no financial data)."""
+
+_RECHECK = f"INTERVAL {int(REPORT_RECHECK.total_seconds())} SECOND"
+REPORT_DUE = (
+    "(i.report_at IS NOT NULL AND i.fundamentals_at IS NOT NULL AND ("  # noqa: S608 - constants
+    "i.fundamentals_at < i.report_at OR ("
+    f"i.fundamentals_at < i.report_at + {_RECHECK} AND ? >= i.report_at + {_RECHECK} "
+    "AND NOT EXISTS (SELECT 1 FROM fundamental_fact f "
+    "WHERE f.issuer_id = i.id AND f.accession = i.report_accession))))"
+)
+"""Fetched before, and a newer report was filed since (one `?`: now). Never-fetched companies
+are due anyway."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,18 +64,29 @@ class Company:
 
 
 def pending(
-    duck: DuckDB, now: datetime, *, watched: Sequence[str] = (), limit: int = MAX_PER_RUN
+    duck: DuckDB,
+    now: datetime,
+    *,
+    watched: Sequence[str] = (),
+    limit: int = MAX_PER_RUN,
+    reports_only: bool = False,
 ) -> tuple[list[Company], int]:
-    """Tracked companies due a fetch, watched first, and how many are due in total."""
+    """Tracked companies due a fetch, watched first, then those with new reports, and how
+    many are due in total. `reports_only`: just those with new reports (the watcher)."""
+    when = (
+        REPORT_DUE
+        if reports_only
+        else f"(i.fundamentals_at IS NULL OR i.fundamentals_at < ? OR {REPORT_DUE})"
+    )
     due = (
         "FROM issuer i JOIN security s ON s.issuer_id = i.id AND s.active "
         "AND coalesce(s.type, '') <> 'etf' "
         "LEFT JOIN index_member m ON m.security_id = s.id AND m.index_id = ? "
         "AND m.valid_to IS NULL "
-        "WHERE (i.fundamentals_at IS NULL OR i.fundamentals_at < ?) "
+        f"WHERE {when} "
         "AND (m.security_id IS NOT NULL OR list_contains(?, s.ticker)) "
     )
-    params = [SP500, now - STALE_AFTER, list(watched)]
+    params = [SP500, *([] if reports_only else [now - STALE_AFTER]), now, list(watched)]
     with duck.cursor() as cur:
         total = cur.execute(f"SELECT count(DISTINCT i.id) {due}", params).fetchone()
         rows = cur.execute(
@@ -68,10 +94,21 @@ def pending(
             "max(CASE WHEN list_contains(?, s.ticker) THEN 1 ELSE 0 END) AS watched "
             f"{due}"
             "GROUP BY i.id "
-            "ORDER BY watched DESC, any_value(i.fundamentals_at) NULLS FIRST, ticker LIMIT ?",
+            "ORDER BY watched DESC, any_value(i.report_at > i.fundamentals_at) DESC NULLS LAST, "
+            "any_value(i.fundamentals_at) NULLS FIRST, ticker LIMIT ?",
             [list(watched), *params, limit],
         ).fetchall()
     return [Company(str(r[0]), str(r[1])) for r in rows], int(total[0]) if total else 0
+
+
+def report_due(duck: DuckDB, issuer_id: str, now: datetime) -> bool:
+    """A company's stored statements predate its newest report (see `REPORT_DUE`)."""
+    with duck.cursor() as cur:
+        row = cur.execute(
+            f"SELECT {REPORT_DUE} FROM issuer i WHERE i.id = ?",  # noqa: S608 - constant
+            [now, issuer_id],
+        ).fetchone()
+    return bool(row and row[0])
 
 
 async def fetch_one(

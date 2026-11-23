@@ -19,7 +19,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from cerno.jobs.tracker import JobDefinition, JobInfo, JobState, JobTracker
@@ -27,6 +27,8 @@ from cerno.storage.models import Job, JobRun
 
 ET = ZoneInfo("America/New_York")
 RETRY_DELAYS = (timedelta(minutes=5), timedelta(minutes=15))
+RUNS_KEPT = 200
+"""Run history kept per job (the filing watcher alone runs 144 times a day)."""
 INTERRUPTED = "Interrupted: Cerno stopped while this was running"
 
 
@@ -114,9 +116,21 @@ class RunLog:
                 run.finished_at = info.finished_at
             s.flush()
             if info.state.finished:
+                self._prune(s, info.kind)
+            if info.state.finished:
                 self._rows.pop(info.id, None)
             else:
                 self._rows[info.id] = run.id
+
+    @staticmethod
+    def _prune(s: Session, kind: str) -> None:
+        keep = (
+            select(JobRun.id)
+            .where(JobRun.job_id == kind)
+            .order_by(JobRun.started_at.desc(), JobRun.id.desc())
+            .limit(RUNS_KEPT)
+        )
+        s.execute(delete(JobRun).where(JobRun.job_id == kind, JobRun.id.not_in(keep)))
 
     def last(self, s: Session, kind: str) -> RunInfo | None:
         run = s.scalars(

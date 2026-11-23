@@ -107,6 +107,16 @@ class FilingsRequest(Model):
     limit: int = Field(default=100, ge=1, le=1000)
 
 
+class LatestFilingsRequest(Model):
+    """Newest filings across all companies (`filings.latest`), newest first."""
+
+    forms: list[str] = Field(min_length=1, description='Exact form types, e.g. ["10-Q", "10-Q/A"]')
+    since: AwareDatetime | None = Field(
+        default=None, description="Only filings accepted at or after this time."
+    )
+    limit: int = Field(default=500, ge=1, le=5000)
+
+
 class FilingDocumentRequest(Model):
     url: str
 
@@ -317,6 +327,13 @@ class Filing(Model):
     period_of_report: date | None = None
     url: str
     description: str | None = None
+
+
+class LatestFiling(Filing):
+    """A filing from the market-wide feed; `filed_at` is the acceptance time."""
+
+    cik: str = Field(description="Filer's SEC CIK, without leading zeros.")
+    company: str
 
 
 class FilingDocument(Model):
