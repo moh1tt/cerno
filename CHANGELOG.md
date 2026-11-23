@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.2](https://github.com/moh1tt/cerno/compare/v0.1.1...v0.1.2) (2026-11-23)
+
+
+### Features
+
+* **providers:** add OpenFIGI plugin and FIGI/ADR identification job (MD-10, MD-14) ([aba9005](https://github.com/moh1tt/cerno/commit/aba90057d71a410e74d9f72b56e94de6ca0b8ddd))
+* **providers:** OpenFIGI plugin and FIGI/ADR identification (MD-10, MD-14) ([59a90ab](https://github.com/moh1tt/cerno/commit/59a90ab7c381e3566f73346c3e1d248b9927b780))
+
+
+### Bug Fixes
+
+* **docs:** prefix internal links with the /cerno base path ([d956369](https://github.com/moh1tt/cerno/commit/d95636977e410a650ee7c5b3cfbff7f56ddc900b))
+* **release:** keep uv.lock's project version in step with releases ([3c9f77f](https://github.com/moh1tt/cerno/commit/3c9f77faa3bc3bd0709f2ead62774d65ec6ed8b6))
+
 ## [0.1.1](https://github.com/moh1tt/cerno/compare/v0.1.0...v0.1.1) (2026-11-23)
 
 
