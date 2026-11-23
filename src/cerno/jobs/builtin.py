@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from cerno.jobs import classify, identify
+from cerno.jobs import classify, fundamentals, identify
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -338,17 +338,82 @@ async def _identify(
         return routed.provider, list(routed.data)
 
 
+def sync_fundamentals(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """Statements and share counts for tracked companies: `cerno.jobs.fundamentals`."""
+
+    async def run(handle: JobHandle) -> str:
+        if not any(layer.registry.get(p) for p in fundamentals.PROVIDERS):
+            await handle.skip("No provider offers XBRL facts; add SEC EDGAR (free)")
+            return ""
+        now = datetime.now(UTC)
+        watched = await asyncio.to_thread(_watched, storage)
+        todo, due = await asyncio.to_thread(
+            fundamentals.pending, storage.duck, now, watched=watched
+        )
+        handle.info.unit = "companies"
+        await handle.progress(0, len(todo), f"Fetching statements for {len(todo):,} companies")
+        fetched = values = failed = 0
+        stopped = ""
+        for company in todo:
+            while True:
+                try:
+                    result = await fundamentals.fetch_one(layer, storage.duck, company, now)
+                except MissingCapabilityError:
+                    stopped = "no provider offers XBRL facts"
+                except AllProvidersFailedError as error:
+                    wait = layer.router.budget_wait(error)
+                    if wait is not None and wait <= MAX_BUDGET_WAIT:
+                        await asyncio.sleep(wait.total_seconds() + 0.05)
+                        continue
+                    if wait is not None:
+                        stopped = "request budget used up; continues on the next run"
+                    else:
+                        failed += 1
+                        if failed >= MAX_FAILURES:
+                            stopped = _failure(layer, error)
+                        result = None
+                break
+            if stopped:
+                break
+            fetched += 1
+            if result is not None:
+                values += result[1]
+            await handle.advance()
+
+        parts = [
+            f"{fetched:,} compan{'y' if fetched == 1 else 'ies'} updated",
+            f"{values:,} value{'' if values == 1 else 's'}",
+        ]
+        if failed:
+            parts.append(f"{failed:,} failed")
+        if due - fetched > 0:
+            parts.append(f"{due - fetched:,} left for later runs")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "sync_fundamentals",
+        "Fundamentals",
+        "fundamentals",
+        run,
+        schedule="0 7 * * *",
+    )
+
+
 def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
     classification = classify_issuers(layer, storage)
 
     identification = identify_securities(layer, storage)
+    statements = sync_fundamentals(layer, storage)
 
     async def then_enrich() -> None:
         # First sync (setup wizard): run follow-ups now instead of waiting for 06:30.
-        for job in (classification, identification):
+        for job in (classification, identification, statements):
             if tracker.latest(job.kind) is None:
                 await tracker.launch(job)
 
     tracker.register(sync_universe(layer, storage, then=then_enrich))
     tracker.register(classification)
     tracker.register(identification)
+    tracker.register(statements)

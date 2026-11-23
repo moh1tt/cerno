@@ -84,6 +84,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/fundamentals/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Fundamentals
+     * @description One statement for a company as it was known on `as_of` (default: now).
+     */
+    get: operations["getFundamentals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -452,6 +472,11 @@ export interface components {
        */
       sync_available: boolean;
     };
+    /** Envelope[FundamentalsTable] */
+    Envelope_FundamentalsTable_: {
+      data: components["schemas"]["FundamentalsTable"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[Health] */
     Envelope_Health_: {
       data: components["schemas"]["Health"];
@@ -497,6 +522,96 @@ export interface components {
       /** Data */
       data: components["schemas"]["ScheduleInfo"][];
       meta?: components["schemas"]["Meta"];
+    };
+    /** FundamentalCell */
+    FundamentalCell: {
+      /** Accession */
+      accession?: string | null;
+      /**
+       * Derived
+       * @description Computed (e.g. Q4 = year - Q1..Q3), not reported.
+       */
+      derived: boolean;
+      /**
+       * Filed At
+       * Format: date-time
+       * @description When this value became public (latest filing).
+       */
+      filed_at: string;
+      /**
+       * First Filed At
+       * Format: date-time
+       * @description When this period was first reported.
+       */
+      first_filed_at: string;
+      /** Form */
+      form?: string | null;
+      /** Provider */
+      provider: string;
+      /**
+       * Restated
+       * @description Differs from the value first reported.
+       */
+      restated: boolean;
+      /**
+       * Source
+       * @description XBRL concept the value came from, or "derived".
+       */
+      source: string;
+      /** Value */
+      value: number;
+    };
+    /** FundamentalPeriod */
+    FundamentalPeriod: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Start
+       * @description None for balance-sheet instants.
+       */
+      start?: string | null;
+    };
+    /** FundamentalRow */
+    FundamentalRow: {
+      /** Item */
+      item: string;
+      /** Label */
+      label: string;
+      /** Note */
+      note?: string | null;
+      /** Unit */
+      unit: string;
+      /**
+       * Values
+       * @description One per period, newest first.
+       */
+      values: (components["schemas"]["FundamentalCell"] | null)[];
+    };
+    /** FundamentalsTable */
+    FundamentalsTable: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /** Issuer Id */
+      issuer_id: string;
+      period: components["schemas"]["View"];
+      /** Periods */
+      periods: components["schemas"]["FundamentalPeriod"][];
+      /** Rows */
+      rows: components["schemas"]["FundamentalRow"][];
+      /**
+       * Shares Outstanding
+       * @description Cover-page shares outstanding (dei), oldest first.
+       */
+      shares_outstanding: components["schemas"]["SharesPoint"][];
+      statement: components["schemas"]["Statement"];
+      /** Symbol */
+      symbol: string;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -790,6 +905,16 @@ export interface components {
        */
       reset: boolean;
     };
+    /** SharesPoint */
+    SharesPoint: {
+      /**
+       * As Of
+       * Format: date
+       */
+      as_of: string;
+      /** Shares */
+      shares: number;
+    };
     /** StarterListInfo */
     StarterListInfo: {
       /** Description */
@@ -801,6 +926,11 @@ export interface components {
       /** Tickers */
       tickers: string[];
     };
+    /**
+     * Statement
+     * @enum {string}
+     */
+    Statement: "income" | "balance" | "cash_flow";
     /** StorageStatus */
     StorageStatus: {
       /** Duckdb */
@@ -847,6 +977,11 @@ export interface components {
       /** Error Type */
       type: string;
     };
+    /**
+     * View
+     * @enum {string}
+     */
+    View: "annual" | "quarterly";
   };
   responses: never;
   parameters: never;
@@ -949,6 +1084,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getFundamentals: {
+    parameters: {
+      query?: {
+        statement?: components["schemas"]["Statement"];
+        period?: components["schemas"]["View"];
+        /** @description Only filings public by the end of this day (ET). */
+        as_of?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_FundamentalsTable_"];
         };
       };
       /** @description Validation Error */

@@ -92,7 +92,11 @@ def test_api_reports_demo_for_empty_datasets_in_demo_mode(client: TestClient) ->
     assert all(d["status"] == "demo" and d["rows"] == 0 for d in data.values())
     assert data["prices"]["max_age_hours"] == 96
     assert data["graph"]["max_age_hours"] is None
-    assert [k for k, d in data.items() if d["sync_available"]] == ["universe", "classification"]
+    assert [k for k, d in data.items() if d["sync_available"]] == [
+        "universe",
+        "classification",
+        "fundamentals",
+    ]
 
     bars(duck_of(client), [("S1", NOW.date(), 10, 9, 9.5, "demo")])
     prices = by_id(client)["prices"]

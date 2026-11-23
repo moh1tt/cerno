@@ -303,6 +303,19 @@
         "title": "DatasetHealth",
         "type": "object"
       },
+      "Envelope_FundamentalsTable_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FundamentalsTable"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[FundamentalsTable]",
+        "type": "object"
+      },
       "Envelope_Health_": {
         "properties": {
           "data": {
@@ -429,6 +442,205 @@
         },
         "required": ["data"],
         "title": "Envelope[list[ScheduleInfo]]",
+        "type": "object"
+      },
+      "FundamentalCell": {
+        "properties": {
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession"
+          },
+          "derived": {
+            "description": "Computed (e.g. Q4 = year - Q1..Q3), not reported.",
+            "title": "Derived",
+            "type": "boolean"
+          },
+          "filed_at": {
+            "description": "When this value became public (latest filing).",
+            "format": "date-time",
+            "title": "Filed At",
+            "type": "string"
+          },
+          "first_filed_at": {
+            "description": "When this period was first reported.",
+            "format": "date-time",
+            "title": "First Filed At",
+            "type": "string"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "restated": {
+            "description": "Differs from the value first reported.",
+            "title": "Restated",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "XBRL concept the value came from, or \"derived\".",
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "filed_at",
+          "first_filed_at",
+          "source",
+          "provider",
+          "restated",
+          "derived"
+        ],
+        "title": "FundamentalCell",
+        "type": "object"
+      },
+      "FundamentalPeriod": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for balance-sheet instants.",
+            "title": "Start"
+          }
+        },
+        "required": ["end"],
+        "title": "FundamentalPeriod",
+        "type": "object"
+      },
+      "FundamentalRow": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "values": {
+            "description": "One per period, newest first.",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FundamentalCell"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": ["item", "label", "unit", "values"],
+        "title": "FundamentalRow",
+        "type": "object"
+      },
+      "FundamentalsTable": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "issuer_id": {
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/View"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalPeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FundamentalRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "shares_outstanding": {
+            "description": "Cover-page shares outstanding (dei), oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/SharesPoint"
+            },
+            "title": "Shares Outstanding",
+            "type": "array"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/Statement"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "issuer_id",
+          "statement",
+          "period",
+          "as_of",
+          "periods",
+          "rows",
+          "shares_outstanding"
+        ],
+        "title": "FundamentalsTable",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1136,6 +1348,22 @@
         "title": "ScheduleUpdate",
         "type": "object"
       },
+      "SharesPoint": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "shares": {
+            "title": "Shares",
+            "type": "number"
+          }
+        },
+        "required": ["as_of", "shares"],
+        "title": "SharesPoint",
+        "type": "object"
+      },
       "StarterListInfo": {
         "properties": {
           "description": {
@@ -1161,6 +1389,11 @@
         "required": ["id", "name", "description", "tickers"],
         "title": "StarterListInfo",
         "type": "object"
+      },
+      "Statement": {
+        "enum": ["income", "balance", "cash_flow"],
+        "title": "Statement",
+        "type": "string"
       },
       "StorageStatus": {
         "properties": {
@@ -1268,6 +1501,11 @@
         "required": ["loc", "msg", "type"],
         "title": "ValidationError",
         "type": "object"
+      },
+      "View": {
+        "enum": ["annual", "quarterly"],
+        "title": "View",
+        "type": "string"
       }
     }
   },
@@ -1412,6 +1650,96 @@
         },
         "summary": "Sync Dataset",
         "tags": ["datasets"]
+      }
+    },
+    "/api/v1/fundamentals/{symbol}": {
+      "get": {
+        "description": "One statement for a company as it was known on `as_of` (default: now).",
+        "operationId": "getFundamentals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statement",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Statement",
+              "default": "income"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/View",
+              "default": "annual"
+            }
+          },
+          {
+            "description": "Only filings public by the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only filings public by the end of this day (ET).",
+              "title": "As Of"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 40,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FundamentalsTable_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Fundamentals",
+        "tags": ["fundamentals"]
       }
     },
     "/api/v1/health": {

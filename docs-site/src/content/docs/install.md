@@ -88,7 +88,8 @@ Background syncs run on a schedule (US Eastern time). The company list (**Univer
 daily at 6:00 AM from SEC EDGAR — free, it only needs a contact email as its User-Agent — and
 adds core ETFs and S&P 500 membership. **Sectors & industries** follows at 6:30 AM (see
 [Sectors & industries](/cerno/taxonomy/)), and **FIGIs & security types** at 6:45 AM, which flags
-ADRs and ETFs using [OpenFIGI](/cerno/providers/openfigi/). Under
+ADRs and ETFs using [OpenFIGI](/cerno/providers/openfigi/), and **Fundamentals** at 7:00 AM (see
+[Financial statements](/cerno/fundamentals/)). Under
 **Schedules** you can run a job now, change when it runs, or turn it off; history is kept
 across restarts, and a scheduled run that fails is retried twice.
 

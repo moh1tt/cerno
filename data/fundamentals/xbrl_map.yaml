@@ -1,0 +1,488 @@
+# SPDX-License-Identifier: CC0-1.0
+# Open XBRL concept map (MD-40): standardized line items → the XBRL tags companies use.
+#
+# For each filing and period, an item takes the value of the FIRST listed concept the
+# filing reports. Order matters: put the broadest correct tag first and narrower or
+# industry-specific fallbacks after it. Tags are `taxonomy:Name` as in SEC company facts.
+#
+# When none of the concepts is reported, `derive` (optional) computes the item from two
+# other items of the same filing and period: "a - b" or "a + b". Derived values are marked
+# as such wherever they are shown.
+#
+# Fields: id (snake_case, stable: stored and used by formulas), label, statement
+# (income | balance | cash_flow), period (duration | instant), unit (USD | USD/shares |
+# shares), concepts (ordered), derive (optional), note (optional).
+# See data/fundamentals/README.md to contribute.
+version: 1
+items:
+  # --- Income statement ------------------------------------------------------------------
+  - id: revenue
+    label: Revenue
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:Revenues
+      - us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax
+      - us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax
+      - us-gaap:SalesRevenueNet
+      - us-gaap:RevenuesNetOfInterestExpense
+      - us-gaap:RegulatedAndUnregulatedOperatingRevenue
+      - us-gaap:ElectricUtilityRevenue
+      - ifrs-full:Revenue
+  - id: cost_of_revenue
+    label: Cost of revenue
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:CostOfRevenue
+      - us-gaap:CostOfGoodsAndServicesSold
+      - us-gaap:CostOfGoodsSold
+      - us-gaap:CostOfServices
+      - ifrs-full:CostOfSales
+  - id: gross_profit
+    label: Gross profit
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:GrossProfit
+      - ifrs-full:GrossProfit
+    derive: revenue - cost_of_revenue
+  - id: research_development
+    label: Research & development
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:ResearchAndDevelopmentExpense
+      - us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost
+      - ifrs-full:ResearchAndDevelopmentExpense
+  - id: sga
+    label: Selling, general & administrative
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:SellingGeneralAndAdministrativeExpense
+      - us-gaap:GeneralAndAdministrativeExpense
+      - ifrs-full:SellingGeneralAndAdministrativeExpense
+  - id: operating_expenses
+    label: Total operating expenses
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:OperatingExpenses
+      - us-gaap:CostsAndExpenses
+      - us-gaap:NoninterestExpense
+  - id: operating_income
+    label: Operating income
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:OperatingIncomeLoss
+      - ifrs-full:ProfitLossFromOperatingActivities
+  - id: net_interest_income
+    label: Net interest income
+    statement: income
+    period: duration
+    unit: USD
+    note: Banks and other lenders.
+    concepts:
+      - us-gaap:InterestIncomeExpenseNet
+      - us-gaap:InterestIncomeExpenseOperatingNet
+  - id: noninterest_income
+    label: Non-interest income
+    statement: income
+    period: duration
+    unit: USD
+    note: Banks and other lenders.
+    concepts:
+      - us-gaap:NoninterestIncome
+  - id: provision_credit_losses
+    label: Provision for credit losses
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:ProvisionForLoanLeaseAndOtherLosses
+      - us-gaap:ProvisionForLoanAndLeaseLosses
+      - us-gaap:FinancingReceivableCreditLossExpenseReversal
+  - id: interest_expense
+    label: Interest expense
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:InterestExpense
+      - us-gaap:InterestExpenseNonoperating
+      - us-gaap:InterestExpenseDebt
+      - ifrs-full:FinanceCosts
+  - id: pretax_income
+    label: Income before taxes
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+      - us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments
+      - ifrs-full:ProfitLossBeforeTax
+  - id: income_tax
+    label: Income tax
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:IncomeTaxExpenseBenefit
+      - ifrs-full:IncomeTaxExpenseContinuingOperations
+  - id: net_income
+    label: Net income
+    statement: income
+    period: duration
+    unit: USD
+    note: Attributable to the parent company's shareholders.
+    concepts:
+      - us-gaap:NetIncomeLoss
+      - us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic
+      - us-gaap:ProfitLoss
+      - ifrs-full:ProfitLossAttributableToOwnersOfParent
+      - ifrs-full:ProfitLoss
+  - id: net_income_common
+    label: Net income to common shareholders
+    statement: income
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic
+  - id: eps_basic
+    label: EPS (basic)
+    statement: income
+    period: duration
+    unit: USD/shares
+    concepts:
+      - us-gaap:EarningsPerShareBasic
+      - us-gaap:EarningsPerShareBasicAndDiluted
+      - ifrs-full:BasicEarningsLossPerShare
+  - id: eps_diluted
+    label: EPS (diluted)
+    statement: income
+    period: duration
+    unit: USD/shares
+    concepts:
+      - us-gaap:EarningsPerShareDiluted
+      - us-gaap:EarningsPerShareBasicAndDiluted
+      - ifrs-full:DilutedEarningsLossPerShare
+  - id: shares_basic
+    label: Weighted shares (basic)
+    statement: income
+    period: duration
+    unit: shares
+    concepts:
+      - us-gaap:WeightedAverageNumberOfSharesOutstandingBasic
+  - id: shares_diluted
+    label: Weighted shares (diluted)
+    statement: income
+    period: duration
+    unit: shares
+    concepts:
+      - us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding
+      - us-gaap:WeightedAverageNumberOfShareOutstandingBasicAndDiluted
+  - id: dividends_per_share
+    label: Dividends per share
+    statement: income
+    period: duration
+    unit: USD/shares
+    concepts:
+      - us-gaap:CommonStockDividendsPerShareDeclared
+      - us-gaap:CommonStockDividendsPerShareCashPaid
+
+  # --- Balance sheet ---------------------------------------------------------------------
+  - id: cash
+    label: Cash & equivalents
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:CashAndCashEquivalentsAtCarryingValue
+      - us-gaap:CashAndDueFromBanks
+      - us-gaap:Cash
+      - us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents
+      - ifrs-full:CashAndCashEquivalents
+  - id: short_term_investments
+    label: Short-term investments
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:ShortTermInvestments
+      - us-gaap:MarketableSecuritiesCurrent
+      - us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent
+  - id: receivables
+    label: Receivables
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:AccountsReceivableNetCurrent
+      - us-gaap:ReceivablesNetCurrent
+      - ifrs-full:TradeAndOtherCurrentReceivables
+  - id: inventory
+    label: Inventory
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:InventoryNet
+      - ifrs-full:Inventories
+  - id: current_assets
+    label: Total current assets
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:AssetsCurrent
+      - ifrs-full:CurrentAssets
+  - id: ppe_net
+    label: Property, plant & equipment
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:PropertyPlantAndEquipmentNet
+      - us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization
+      - us-gaap:RealEstateInvestmentPropertyNet
+      - ifrs-full:PropertyPlantAndEquipment
+  - id: goodwill
+    label: Goodwill
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:Goodwill
+      - ifrs-full:Goodwill
+  - id: intangibles
+    label: Intangible assets
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:IntangibleAssetsNetExcludingGoodwill
+      - us-gaap:FiniteLivedIntangibleAssetsNet
+      - ifrs-full:IntangibleAssetsOtherThanGoodwill
+  - id: loans
+    label: Loans (net)
+    statement: balance
+    period: instant
+    unit: USD
+    note: Banks and other lenders.
+    concepts:
+      - us-gaap:LoansAndLeasesReceivableNetReportedAmount
+      - us-gaap:FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss
+  - id: total_assets
+    label: Total assets
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:Assets
+      - ifrs-full:Assets
+  - id: accounts_payable
+    label: Accounts payable
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:AccountsPayableCurrent
+      - us-gaap:AccountsPayableAndAccruedLiabilitiesCurrent
+      - ifrs-full:TradeAndOtherCurrentPayables
+  - id: short_term_debt
+    label: Short-term debt
+    statement: balance
+    period: instant
+    unit: USD
+    note: Includes the current portion of long-term debt where the filing reports a total.
+    concepts:
+      - us-gaap:DebtCurrent
+      - us-gaap:LongTermDebtCurrent
+      - us-gaap:ShortTermBorrowings
+      - us-gaap:CommercialPaper
+  - id: current_liabilities
+    label: Total current liabilities
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:LiabilitiesCurrent
+      - ifrs-full:CurrentLiabilities
+  - id: deposits
+    label: Deposits
+    statement: balance
+    period: instant
+    unit: USD
+    note: Banks.
+    concepts:
+      - us-gaap:Deposits
+  - id: long_term_debt
+    label: Long-term debt
+    statement: balance
+    period: instant
+    unit: USD
+    note: Non-current portion where reported; otherwise total long-term debt.
+    concepts:
+      - us-gaap:LongTermDebtNoncurrent
+      - us-gaap:LongTermDebtAndCapitalLeaseObligations
+      - us-gaap:LongTermDebt
+      - us-gaap:SeniorNotes
+      - us-gaap:UnsecuredDebt
+  - id: total_liabilities
+    label: Total liabilities
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:Liabilities
+      - ifrs-full:Liabilities
+    derive: liabilities_and_equity - total_equity_incl_nci
+  - id: retained_earnings
+    label: Retained earnings
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:RetainedEarningsAccumulatedDeficit
+      - ifrs-full:RetainedEarnings
+  - id: total_equity
+    label: Shareholders' equity
+    statement: balance
+    period: instant
+    unit: USD
+    note: Attributable to the parent; excludes non-controlling interests where reported.
+    concepts:
+      - us-gaap:StockholdersEquity
+      - us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest
+      - ifrs-full:EquityAttributableToOwnersOfParent
+      - ifrs-full:Equity
+  - id: total_equity_incl_nci
+    label: Total equity (incl. minority interests)
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest
+      - us-gaap:StockholdersEquity
+      - ifrs-full:Equity
+  - id: liabilities_and_equity
+    label: Total liabilities & equity
+    statement: balance
+    period: instant
+    unit: USD
+    concepts:
+      - us-gaap:LiabilitiesAndStockholdersEquity
+      - ifrs-full:EquityAndLiabilities
+  - id: shares_outstanding
+    label: Shares outstanding (balance sheet)
+    statement: balance
+    period: instant
+    unit: shares
+    concepts:
+      - us-gaap:CommonStockSharesOutstanding
+
+  # --- Cash flow statement ---------------------------------------------------------------
+  - id: cfo
+    label: Cash from operations
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetCashProvidedByUsedInOperatingActivities
+      - us-gaap:NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+      - ifrs-full:CashFlowsFromUsedInOperatingActivities
+  - id: depreciation_amortization
+    label: Depreciation & amortization
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:DepreciationDepletionAndAmortization
+      - us-gaap:DepreciationAmortizationAndAccretionNet
+      - us-gaap:DepreciationAndAmortization
+      - us-gaap:Depreciation
+  - id: stock_compensation
+    label: Stock-based compensation
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:ShareBasedCompensation
+      - us-gaap:AllocatedShareBasedCompensationExpense
+  - id: capex
+    label: Capital expenditures
+    statement: cash_flow
+    period: duration
+    unit: USD
+    note: Reported as a positive payment.
+    concepts:
+      - us-gaap:PaymentsToAcquirePropertyPlantAndEquipment
+      - us-gaap:PaymentsToAcquireProductiveAssets
+      - us-gaap:PaymentsForCapitalImprovements
+      - ifrs-full:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities
+  - id: acquisitions
+    label: Acquisitions
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired
+  - id: cfi
+    label: Cash from investing
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetCashProvidedByUsedInInvestingActivities
+      - us-gaap:NetCashProvidedByUsedInInvestingActivitiesContinuingOperations
+      - ifrs-full:CashFlowsFromUsedInInvestingActivities
+  - id: debt_issued
+    label: Debt issued
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:ProceedsFromIssuanceOfLongTermDebt
+      - us-gaap:ProceedsFromIssuanceOfDebt
+  - id: debt_repaid
+    label: Debt repaid
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:RepaymentsOfLongTermDebt
+      - us-gaap:RepaymentsOfDebt
+  - id: buybacks
+    label: Share buybacks
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:PaymentsForRepurchaseOfCommonStock
+  - id: dividends_paid
+    label: Dividends paid
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:PaymentsOfDividendsCommonStock
+      - us-gaap:PaymentsOfDividends
+      - ifrs-full:DividendsPaidClassifiedAsFinancingActivities
+  - id: cff
+    label: Cash from financing
+    statement: cash_flow
+    period: duration
+    unit: USD
+    concepts:
+      - us-gaap:NetCashProvidedByUsedInFinancingActivities
+      - us-gaap:NetCashProvidedByUsedInFinancingActivitiesContinuingOperations
+      - ifrs-full:CashFlowsFromUsedInFinancingActivities

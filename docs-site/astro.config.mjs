@@ -19,6 +19,7 @@ export default defineConfig({
             { label: "Install", slug: "install" },
             { label: "Keyboard shortcuts", slug: "shortcuts" },
             { label: "Sectors & industries", slug: "taxonomy" },
+            { label: "Financial statements", slug: "fundamentals" },
           ],
         },
         {
