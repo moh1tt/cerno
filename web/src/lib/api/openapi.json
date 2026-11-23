@@ -117,6 +117,26 @@
         "title": "CapabilityRoute",
         "type": "object"
       },
+      "CheckInfo": {
+        "properties": {
+          "failed": {
+            "description": "Rows failing the check (0 = passing).",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": ["id", "label", "failed"],
+        "title": "CheckInfo",
+        "type": "object"
+      },
       "ConfigField": {
         "properties": {
           "env_var": {
@@ -189,6 +209,100 @@
         "title": "ConfigUpdate",
         "type": "object"
       },
+      "DatasetHealth": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckInfo"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest job filling this dataset."
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Newest value by the dataset's time column.",
+            "title": "Latest"
+          },
+          "max_age_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Older than this counts as stale.",
+            "title": "Max Age Hours"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderRows"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "status": {
+            "description": "\"ok\", \"stale\", \"failing\", \"empty\", or \"demo\" (served from the bundled demo dataset, nothing stored yet).",
+            "title": "Status",
+            "type": "string"
+          },
+          "sync_available": {
+            "description": "A job can refresh this dataset now.",
+            "title": "Sync Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description",
+          "rows",
+          "latest",
+          "max_age_hours",
+          "providers",
+          "checks",
+          "status",
+          "sync_available"
+        ],
+        "title": "DatasetHealth",
+        "type": "object"
+      },
       "Envelope_Health_": {
         "properties": {
           "data": {
@@ -247,6 +361,23 @@
         },
         "required": ["data"],
         "title": "Envelope[list[CapabilityRoute]]",
+        "type": "object"
+      },
+      "Envelope_list_DatasetHealth__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetHealth"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[DatasetHealth]]",
         "type": "object"
       },
       "Envelope_list_JobInfo__": {
@@ -794,6 +925,21 @@
         "title": "ProviderInfo",
         "type": "object"
       },
+      "ProviderRows": {
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": ["provider", "rows"],
+        "title": "ProviderRows",
+        "type": "object"
+      },
       "ProviderState": {
         "enum": ["ready", "missing_config", "invalid_config", "disabled", "unreadable"],
         "title": "ProviderState",
@@ -1046,6 +1192,67 @@
         },
         "summary": "Set Priority",
         "tags": ["providers"]
+      }
+    },
+    "/api/v1/datasets": {
+      "get": {
+        "description": "Every dataset with row count, freshness, providers and failed checks.",
+        "operationId": "listDatasets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_DatasetHealth__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Datasets",
+        "tags": ["datasets"]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/sync": {
+      "post": {
+        "description": "Refresh one dataset now (returns the running job if one is already going).",
+        "operationId": "syncDataset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Dataset",
+        "tags": ["datasets"]
       }
     },
     "/api/v1/health": {

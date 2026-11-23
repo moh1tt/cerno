@@ -13,21 +13,26 @@ from cerno.storage import Storage
 router = APIRouter(prefix="/api/v1", tags=["system"])
 
 
+def app_mode(layer: ProviderLayer) -> str:
+    """ "live" once a market-data provider is configured (from .env or the wizard). Demo is
+    always on; sec_edgar alone (just a User-Agent) doesn't make the app live."""
+    return (
+        "live" if any(p not in {"demo", "sec_edgar"} for p in layer.registry.instances) else "demo"
+    )
+
+
 @router.get("/health", response_model=Envelope[Health], operation_id="getHealth")
 async def health(request: Request) -> Envelope[Health]:
     """Liveness and basic configuration. Open even when a password is set."""
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     checks = storage.check()
-    # Configured from .env or the wizard. Demo is always on; sec_edgar alone (just a
-    # User-Agent) doesn't make the app "live".
     providers = sorted(p for p in layer.registry.instances if p != "demo")
-    live = any(p != "sec_edgar" for p in providers)
     return Envelope(
         data=Health(
             status="ok" if all(checks.values()) else "degraded",
             version=__version__,
-            mode="live" if live else "demo",
+            mode=app_mode(layer),
             storage=StorageStatus(**checks),
             configured_providers=providers,
         ),
