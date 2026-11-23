@@ -636,6 +636,23 @@
         "title": "Envelope[list[ScheduleInfo]]",
         "type": "object"
       },
+      "Envelope_list_SearchHitOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHitOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[SearchHitOut]]",
+        "type": "object"
+      },
       "FeedStatusOut": {
         "properties": {
           "error": {
@@ -1937,6 +1954,68 @@
         "title": "ScheduleUpdate",
         "type": "object"
       },
+      "SearchHitOut": {
+        "properties": {
+          "active": {
+            "default": true,
+            "description": "False for delisted listings.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "match": {
+            "description": "What matched: the ticker, an alias (brand or former ticker), or the name.",
+            "enum": ["ticker", "alias", "name"],
+            "title": "Match",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why an alias matched, e.g. \"formerly FB\" or \"Google\".",
+            "title": "Note"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"common\", \"etf\", \"adr\", \u2026",
+            "title": "Type"
+          }
+        },
+        "required": ["symbol", "name", "match"],
+        "title": "SearchHitOut",
+        "type": "object"
+      },
       "SharesPoint": {
         "properties": {
           "as_of": {
@@ -3031,6 +3110,63 @@
         },
         "summary": "Get Feed",
         "tags": ["quotes"]
+      }
+    },
+    "/api/v1/securities/search": {
+      "get": {
+        "description": "Tickers, company names, brand names and former tickers, best match first.",
+        "operationId": "searchSecurities",
+        "parameters": [
+          {
+            "description": "Ticker or name.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Ticker or name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_SearchHitOut__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Securities",
+        "tags": ["securities"]
       }
     }
   }

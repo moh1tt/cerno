@@ -4,6 +4,7 @@ import type { Story } from "@ladle/react";
 import { Button } from "../components/button";
 import { CapabilityGate } from "../components/capability-gate";
 import { FreshnessBadge } from "../components/freshness-badge";
+import { Monogram } from "../components/monogram";
 import { ProviderBadge } from "../components/provider-badge";
 import { EmptyState, ErrorState, Skeleton, SkeletonText } from "../components/states";
 import { StatusBar } from "../components/status-bar";
@@ -38,6 +39,19 @@ export const Providers: Story = () => (
     ).map(([id, name, detail]) => (
       <ProviderBadge key={id} id={id} name={name} detail={detail} />
     ))}
+  </div>
+);
+
+export const Monograms: Story = () => (
+  <div className="flex flex-wrap items-center gap-3">
+    {["AAPL", "MSFT", "NVDA", "BRK-B", "SPY", "KO", "JPM", "XOM"].map((t) => (
+      <span key={t} className="inline-flex items-center gap-1.5 text-dense text-primary">
+        <Monogram id={t} />
+        {t}
+      </span>
+    ))}
+    <Monogram id="NVDA" size="xs" />
+    <Monogram id="NVDA" size="md" />
   </div>
 );
 

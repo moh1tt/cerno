@@ -12,3 +12,10 @@ data. Membership is informational: Cerno is not affiliated with any index provid
 "S&P 500" is a trademark of S&P Dow Jones Indices LLC.
 
 License: CC0 1.0.
+
+## `aliases.csv`
+
+Handwritten names people type that don't appear in the company's SEC name (brands,
+nicknames, index names → their ETF), used by search. Former tickers come from the
+universe's ticker history and don't need listing here. Add a row when a common name
+doesn't find its company. Factual only; CC0 1.0 like the other lists.

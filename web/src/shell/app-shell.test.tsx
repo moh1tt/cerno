@@ -21,6 +21,16 @@ function health(mode: "demo" | "live") {
   };
 }
 
+const NVDA = {
+  symbol: "NVDA",
+  name: "NVIDIA CORP",
+  exchange: "Nasdaq",
+  type: "common",
+  active: true,
+  match: "name",
+  note: null,
+};
+
 function renderApp(path = "/", mode: "demo" | "live" = "demo") {
   vi.stubGlobal(
     "fetch",
@@ -39,7 +49,11 @@ function renderApp(path = "/", mode: "demo" | "live" = "demo") {
         ? health(mode)
         : url.includes("/quotes/status")
           ? { data: feed, meta: {} }
-          : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
+          : url.includes("/securities/search")
+            ? { data: /q=nv/i.test(url) ? [NVDA] : [], meta: { provider: "local" } }
+            : url.includes("/quotes?") || url.includes("/bars/")
+              ? { data: [], meta: {} }
+              : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
       return new Response(JSON.stringify(body), {
         headers: { "Content-Type": "application/json" },
       });
@@ -123,10 +137,28 @@ describe("app shell", () => {
     await screen.findByRole("heading", { name: "Home" });
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const input = await screen.findByPlaceholderText("Search tickers, screens, commands…");
-    await userEvent.type(input, "nvda");
-    await userEvent.click(await screen.findByText("Open NVDA"));
+    await userEvent.type(input, "nvidia");
+    await userEvent.click(await screen.findByText("NVIDIA CORP"));
     await waitFor(() => expect(router.state.location.pathname).toBe("/t/NVDA"));
     expect(await screen.findByRole("heading", { name: "NVDA" })).toBeInTheDocument();
+
+    // Reopened: NVDA is a recent, and an unknown ticker can still be opened directly.
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const again = await screen.findByPlaceholderText("Search tickers, screens, commands…");
+    expect(await screen.findByText("Recent")).toBeInTheDocument();
+    expect(screen.getByText("NVIDIA CORP")).toBeInTheDocument();
+    await userEvent.type(again, "zzzz");
+    await userEvent.click(await screen.findByText("Open ZZZZ"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/t/ZZZZ"));
+  });
+
+  it("runs an Enter typed before results arrive on the best result", async () => {
+    const router = renderApp();
+    await screen.findByRole("heading", { name: "Home" });
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const input = await screen.findByPlaceholderText("Search tickers, screens, commands…");
+    await userEvent.type(input, "nvidia{Enter}");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/t/NVDA"));
   });
 
   it("opens the shortcut sheet with ? and the Copilot drawer with Ctrl+J", async () => {

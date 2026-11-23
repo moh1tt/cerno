@@ -128,6 +128,21 @@ function applyMinute(
   );
 }
 
+/** Warm the cache for a chart about to open (⌘K highlight); a no-op while fresh. */
+export function prefetchBars(
+  client: QueryClient,
+  symbol: string,
+  tf: Tf,
+  adjust: Adjust = "split",
+) {
+  const sym = symbol.trim().toUpperCase();
+  return client.prefetchQuery({
+    queryKey: barsKey(sym, tf, adjust),
+    queryFn: () => fetchBars(sym, tf, adjust),
+    staleTime: isIntraday(tf) ? 60_000 : 15 * 60_000,
+  });
+}
+
 /** Bars for a chart; intraday series update live. */
 export function useBars(symbol: string | undefined, tf: Tf, adjust: Adjust = "split") {
   const sym = symbol?.trim().toUpperCase() || undefined;
