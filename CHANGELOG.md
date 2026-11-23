@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/moh1tt/cerno/compare/v0.1.0...v0.1.1) (2026-11-23)
+
+
+### Features
+
+* **universe:** sector taxonomy, classification job, S&P 500 and core ETFs (P1-03b) ([f3cc514](https://github.com/moh1tt/cerno/commit/f3cc5143b3fe20c67af5f02657970dc5b831d1a4))
+
 ## 0.1.0 (2026-11-23)
 
 
