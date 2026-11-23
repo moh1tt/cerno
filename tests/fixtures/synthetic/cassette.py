@@ -19,13 +19,21 @@ import yaml
 ROOT = Path(__file__).parents[1] / "cassettes"
 
 
-def interaction(url: str, params: dict[str, Any], body: Any, status: int = 200) -> dict[str, Any]:
+def interaction(
+    url: str,
+    params: dict[str, Any],
+    body: Any,
+    status: int = 200,
+    *,
+    method: str = "GET",
+    request_body: Any = None,
+) -> dict[str, Any]:
     query = urlencode(params)
     return {
         "request": {
-            "body": "",
+            "body": "" if request_body is None else json.dumps(request_body, separators=(",", ":")),
             "headers": {},
-            "method": "GET",
+            "method": method,
             "uri": f"{url}?{query}" if query else url,
         },
         "response": {

@@ -60,6 +60,7 @@ tiingo = "cerno.providers.builtin.tiingo:TiingoProvider"
 polygon = "cerno.providers.builtin.polygon:PolygonProvider"
 fred = "cerno.providers.builtin.fred:FredProvider"
 alphavantage = "cerno.providers.builtin.alphavantage:AlphaVantageProvider"
+openfigi = "cerno.providers.builtin.openfigi:OpenFigiProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

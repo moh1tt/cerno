@@ -134,11 +134,28 @@ class RestClient:
         self._gate = gate or RateGate(limits)
 
     async def get_json(self, path: str, params: Mapping[str, Any] | None = None) -> Any:
+        return await self._request("GET", path, params)
+
+    async def post_json(self, path: str, body: Any, params: Mapping[str, Any] | None = None) -> Any:
+        """POST a JSON body (batch APIs such as OpenFIGI's mapping endpoint)."""
+        return await self._request("POST", path, params, body)
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        params: Mapping[str, Any] | None = None,
+        body: Any = None,
+    ) -> Any:
         await self._gate.acquire()
         query = {**self._params, **{k: v for k, v in (params or {}).items() if v is not None}}
         try:
-            r = await self._ctx.http.get(
-                f"{self._base}/{path.lstrip('/')}", params=query, headers=self._headers
+            r = await self._ctx.http.request(
+                method,
+                f"{self._base}/{path.lstrip('/')}",
+                params=query,
+                headers=self._headers,
+                json=body,
             )
         except httpx.HTTPError as exc:
             raise ProviderError(f"{self.name}: network error ({type(exc).__name__})") from None

@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from cerno.jobs import classify
+from cerno.jobs import classify, identify
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -23,7 +23,14 @@ from cerno.jobs.universe import (
 )
 from cerno.plugin_sdk import NotFoundError
 from cerno.plugin_sdk.capabilities import Capability
-from cerno.plugin_sdk.schemas import Profile, SecurityRef, SymbolRequest, UniverseRequest
+from cerno.plugin_sdk.schemas import (
+    IdentifiersRequest,
+    Profile,
+    SecurityIdentifiers,
+    SecurityRef,
+    SymbolRequest,
+    UniverseRequest,
+)
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
 from cerno.reference.lists import SP500, core_etfs, sp500
@@ -215,13 +222,133 @@ async def _lookup(layer: ProviderLayer, item: classify.Pending) -> classify.Prof
         return classify.Profiled(item.issuer_id, profile.sic, profile.country, routed.provider)
 
 
+def _live_universe(layer: ProviderLayer) -> bool:
+    """A real (non-demo) provider supplies the company list."""
+    return any(
+        Capability.REFERENCE_UNIVERSE in type(p).capabilities
+        for pid, p in layer.registry.instances.items()
+        if pid != "demo"
+    )
+
+
+def identify_securities(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """FIGI and security type (ADR, ETF…) per listing (MD-10, MD-14): `cerno.jobs.identify`."""
+
+    async def run(handle: JobHandle) -> str:
+        if not any(layer.registry.get(p) for p in identify.PROVIDERS):
+            await handle.skip("No provider offers FIGIs; enable OpenFIGI (free, no key)")
+            return ""
+        if not _live_universe(layer):
+            # Demo listings are a closed, offline world: nothing to send anywhere.
+            await handle.skip("Demo data only; runs once a real company list is synced")
+            return ""
+        now = datetime.now(UTC)
+        watched = await asyncio.to_thread(_watched, storage)
+        todo, due = await asyncio.to_thread(identify.pending, storage.duck, now, watched=watched)
+        handle.info.unit = "listings"
+        await handle.progress(0, len(todo), f"Looking up {len(todo):,} listings")
+
+        found: list[identify.Identified] = []
+        missing: list[str] = []
+        checked = adrs = failed = 0
+        provider = identify.PROVIDERS[0]
+        stopped = ""
+        for start in range(0, len(todo), identify.BATCH):
+            batch = todo[start : start + identify.BATCH]
+            outcome = await _identify(layer, [b.ticker for b in batch])
+            if isinstance(outcome, tuple):
+                provider, answers = outcome
+                by_symbol = {a.symbol: a for a in answers}
+                for item in batch:
+                    a = by_symbol.get(item.ticker)
+                    if a is None:
+                        missing.append(item.security_id)
+                        continue
+                    adrs += a.security_type == "adr"
+                    found.append(
+                        identify.Identified(
+                            item.security_id, a.figi, a.share_class_figi, a.security_type
+                        )
+                    )
+            elif outcome == "budget":
+                stopped = "request budget used up; continues on the next run"
+            elif outcome == "unavailable":
+                stopped = "no provider offers FIGIs"
+            else:
+                failed += len(batch)
+                if failed >= MAX_FAILURES * identify.BATCH:
+                    stopped = outcome
+            if stopped:
+                break
+            checked += len(batch)
+            await handle.progress(checked, len(todo))
+            if len(found) + len(missing) >= BATCH * 4:
+                await asyncio.to_thread(
+                    identify.write_identifiers, storage.duck, found[:], missing[:], provider, now
+                )
+                found.clear()
+                missing.clear()
+        await asyncio.to_thread(
+            identify.write_identifiers, storage.duck, found, missing, provider, now
+        )
+
+        parts = [f"{checked:,} listings checked"]
+        if adrs:
+            parts.append(f"{adrs:,} ADR{'' if adrs == 1 else 's'}")
+        if failed:
+            parts.append(f"{failed:,} failed")
+        if due - checked > 0:
+            parts.append(f"{due - checked:,} left for later runs")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "identify_securities",
+        "FIGIs & security types",
+        "universe",
+        run,
+        schedule="45 6 * * *",
+    )
+
+
+async def _identify(
+    layer: ProviderLayer, symbols: list[str]
+) -> tuple[str, list[SecurityIdentifiers]] | str:
+    """One batch, waiting out short budget pauses. Returns (provider, answers), or
+    "budget", "unavailable", or a plain-language failure message."""
+    while True:
+        try:
+            routed = await layer.router.call(
+                Capability.REFERENCE_IDENTIFIERS,
+                IdentifiersRequest(symbols=symbols),
+                providers=identify.PROVIDERS,
+                use_cache=False,
+            )
+        except MissingCapabilityError:
+            return "unavailable"
+        except AllProvidersFailedError as error:
+            wait = layer.router.budget_wait(error)
+            if wait is None:
+                return _failure(layer, error)
+            if wait > MAX_BUDGET_WAIT:
+                return "budget"
+            await asyncio.sleep(wait.total_seconds() + 0.05)
+            continue
+        return routed.provider, list(routed.data)
+
+
 def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
     classification = classify_issuers(layer, storage)
 
-    async def then_classify() -> None:
-        # First sync (setup wizard): classify right away instead of waiting for 06:30.
-        if tracker.latest(classification.kind) is None:
-            await tracker.launch(classification)
+    identification = identify_securities(layer, storage)
 
-    tracker.register(sync_universe(layer, storage, then=then_classify))
+    async def then_enrich() -> None:
+        # First sync (setup wizard): run follow-ups now instead of waiting for 06:30.
+        for job in (classification, identification):
+            if tracker.latest(job.kind) is None:
+                await tracker.launch(job)
+
+    tracker.register(sync_universe(layer, storage, then=then_enrich))
     tracker.register(classification)
+    tracker.register(identification)
