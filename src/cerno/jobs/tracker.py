@@ -135,11 +135,16 @@ class JobDefinition:
     run: JobFn
     bootstrap: bool = False
     """Run by the setup wizard's "Bootstrapping" step."""
+    schedule: str | None = None
+    """Default cron (minute hour day month weekday, US/Eastern); users can change it."""
+    retries: int = 2
+    """Retries after a failed scheduled run (5 then 15 minutes later)."""
 
 
 class JobTracker:
     def __init__(self, publish: Publish | None = None) -> None:
         self._publish = publish
+        self._listeners: list[Callable[[JobInfo], None]] = []
         self._jobs: dict[str, JobInfo] = {}
         self._tasks: set[asyncio.Task[None]] = set()
         self.definitions: dict[str, JobDefinition] = {}
@@ -147,6 +152,10 @@ class JobTracker:
     @staticmethod
     def now() -> datetime:
         return datetime.now(UTC)
+
+    def listen(self, listener: Callable[[JobInfo], None]) -> None:
+        """Called on every update (state changes and throttled progress)."""
+        self._listeners.append(listener)
 
     def register(self, definition: JobDefinition) -> None:
         self.definitions[definition.kind] = definition
@@ -178,6 +187,8 @@ class JobTracker:
     async def publish(self, info: JobInfo) -> None:
         if info.state.finished:
             self._trim()
+        for listener in self._listeners:
+            listener(info)
         if self._publish is not None:
             await self._publish(CHANNEL, info.model_dump(mode="json"))
 

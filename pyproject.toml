@@ -30,6 +30,7 @@ dependencies = [
   "tzdata>=2024.2 ; sys_platform == 'win32'",
   "cryptography>=44",
   "keyring>=25",
+  "apscheduler>=3.11,<4",
 ]
 
 [project.optional-dependencies]
@@ -103,6 +104,11 @@ python_version = "3.12"
 strict = true
 packages = ["cerno"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# APScheduler 3.x ships no type information.
+module = ["apscheduler.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

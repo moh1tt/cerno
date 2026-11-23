@@ -39,7 +39,13 @@ export function jobDetail(job: JobInfo): string {
   return job.message || (job.state === "failed" ? "Failed" : "Skipped");
 }
 
-export function JobStateIcon({ job, className }: { job: JobInfo | null; className?: string }) {
+export function JobStateIcon({
+  job,
+  className,
+}: {
+  job: Pick<JobInfo, "state"> | null;
+  className?: string;
+}) {
   const cls = cn("size-3.5 shrink-0", className);
   if (!job) return <Minus aria-hidden className={cn(cls, "text-tertiary")} />;
   if (job.state === "succeeded") return <Check aria-hidden className={cn(cls, "text-up")} />;
@@ -62,7 +68,7 @@ const STATE_TEXT: Record<string, string> = {
   failed: "Failed",
   skipped: "Skipped",
 };
-export const jobStateText = (job: JobInfo) => STATE_TEXT[job.state] ?? job.state;
+export const jobStateText = (job: Pick<JobInfo, "state">) => STATE_TEXT[job.state] ?? job.state;
 
 /** One checklist row: dataset, state, bar, detail. */
 export function BootstrapRow({ item, demo }: { item: BootstrapItem; demo: boolean }) {

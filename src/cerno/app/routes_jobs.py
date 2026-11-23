@@ -9,10 +9,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
 
 from cerno.app.routes_providers import require_json
 from cerno.app.schemas import Envelope, Meta
+from cerno.jobs.scheduler import JobScheduler, ScheduleInfo
 from cerno.jobs.tracker import (
     BootstrapItem,
     JobInfo,
@@ -63,8 +65,67 @@ async def start_bootstrap(request: Request) -> Envelope[list[BootstrapItem]]:
     providers change, so reopening the wizard doesn't pile up identical skipped runs.
     """
     tracker = _tracker(request)
+    scheduler = _scheduler(request)
     for definition in bootstrap_definitions(tracker).values():
         latest = tracker.latest(definition.kind)
-        if latest is None or latest.state is JobState.FAILED:
+        # After a restart the in-memory list is empty: fall back to the saved history.
+        state = latest.state if latest else _last_state(scheduler, definition.kind)
+        if state is None or state is JobState.FAILED:
             await tracker.launch(definition)
     return _envelope(bootstrap_plan(tracker))
+
+
+def _last_state(scheduler: JobScheduler, kind: str) -> JobState | None:
+    last = scheduler.get(kind).last_run
+    return last.state if last else None
+
+
+def _scheduler(request: Request) -> JobScheduler:
+    scheduler: JobScheduler = request.app.state.scheduler
+    return scheduler
+
+
+def _known(request: Request, kind: str) -> None:
+    if kind not in _tracker(request).definitions:
+        raise HTTPException(404, f"Unknown job {kind!r}")
+
+
+class ScheduleUpdate(BaseModel):
+    cron: str | None = Field(
+        default=None,
+        description='Five-field cron in US/Eastern, e.g. "0 6 * * 1-5".',
+        max_length=120,
+    )
+    enabled: bool | None = None
+    reset: bool = Field(default=False, description="Go back to the default schedule.")
+
+
+@router.get(
+    "/jobs/schedules",
+    response_model=Envelope[list[ScheduleInfo]],
+    operation_id="listJobSchedules",
+)
+async def list_schedules(request: Request) -> Envelope[list[ScheduleInfo]]:
+    """Every job with its schedule, next run and last run (history survives restarts)."""
+    return _envelope(_scheduler(request).schedules())
+
+
+@mutating.put(
+    "/jobs/schedules/{kind}", response_model=ScheduleInfo, operation_id="updateJobSchedule"
+)
+async def update_schedule(kind: str, body: ScheduleUpdate, request: Request) -> ScheduleInfo:
+    """Change when a job runs, reset it to the default, or turn it off/on."""
+    _known(request, kind)
+    try:
+        return _scheduler(request).update(
+            kind, cron=body.cron, enabled=body.enabled, reset=body.reset
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@mutating.post("/jobs/schedules/{kind}/run", response_model=JobInfo, operation_id="runJobNow")
+async def run_now(kind: str, request: Request) -> JobInfo:
+    """Run a job now (returns the running one if it's already going)."""
+    _known(request, kind)
+    return await _scheduler(request).run_now(kind)

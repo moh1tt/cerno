@@ -50,6 +50,8 @@ DEFAULT_PRIORITIES: dict[Capability, tuple[str, ...]] = {
     C.BARS_INTRADAY: ("polygon", "alpaca", "twelvedata", "finnhub", "demo"),
     C.FUNDAMENTALS_STATEMENTS: ("fmp", "alphavantage", "finnhub", "sec_edgar", "demo"),
     C.FUNDAMENTALS_FACTS_ASREPORTED: ("sec_edgar", "demo"),
+    # SEC first: its CIKs tie share classes (GOOG/GOOGL) to one issuer (MD-10, MD-12).
+    C.REFERENCE_UNIVERSE: ("sec_edgar", "alpaca", "polygon", "fmp", "finnhub", "demo"),
     C.FILINGS_LIST: ("sec_edgar", "demo"),
     C.FILINGS_DOCUMENT: ("sec_edgar", "demo"),
     C.OWNERSHIP_INSIDERS: ("sec_edgar", "finnhub", "fmp", "demo"),
