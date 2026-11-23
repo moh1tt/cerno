@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -24,8 +25,15 @@ from cerno.fundamentals.concept_map import (
     concept_map,
 )
 from cerno.fundamentals.standardize import DERIVED, standardize
-from cerno.fundamentals.store import View, shares_history, statement_table, write_fundamentals
-from cerno.plugin_sdk.schemas import FundamentalFact, PeriodType, SharesOutstanding
+from cerno.fundamentals.store import (
+    View,
+    shares_history,
+    statement_table,
+    write_fundamentals,
+    write_overlay,
+)
+from cerno.plugin_sdk.schemas import FundamentalFact, SharesOutstanding
+from cerno.providers.builtin.sec_edgar.parse import classify_period
 from cerno.storage import Storage, open_storage
 
 NY = ZoneInfo("America/New_York")
@@ -50,10 +58,8 @@ def fact(
 ) -> FundamentalFact:
     s = date.fromisoformat(start) if start else None
     e = date.fromisoformat(end)
-    kind = (
-        PeriodType.INSTANT if s is None
-        else PeriodType.QUARTERLY if (e - s).days < 120 else PeriodType.ANNUAL
-    )  # fmt: skip
+    kind = classify_period(s, e)
+    assert kind is not None, (start, end)
     return FundamentalFact(
         concept=concept, value=value, unit=unit, period_type=kind, period_start=s,
         period_end=e, filed_at=filed(on), form=form, accession=accn,
@@ -402,3 +408,159 @@ def test_job_stores_facts_and_skips_without_a_provider(storage: Storage) -> None
         assert cur.execute("SELECT concept, value FROM fundamental_fact").fetchall() == [
             ("revenue", 100.0)
         ]
+
+
+# --- P1-03c2: year-to-date quarters and the gap-filling overlay ---------------------------
+
+
+def test_quarters_from_year_to_date_cash_flows(storage: Storage) -> None:
+    cfo = "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+    store(storage, [
+        fact(cfo, 10, "2023-03-31", "2023-01-01", accn="Q1", form="10-Q", on="2023-05-01"),
+        fact(cfo, 25, "2023-06-30", "2023-01-01", accn="Q2", form="10-Q", on="2023-08-01"),
+        fact(cfo, 45, "2023-09-30", "2023-01-01", accn="Q3", form="10-Q", on="2023-11-01"),
+        fact(cfo, 70, *FY23),
+    ])  # fmt: skip
+    table = statement_table(
+        storage.duck, ISSUER, concept_map(), Statement.CASH_FLOW, View.QUARTERLY, NOW
+    )
+    cells = table.rows["cfo"]
+    assert [(p.start, p.end) for p in table.periods] == [
+        (date(2023, 10, 1), date(2023, 12, 31)),
+        (date(2023, 7, 1), date(2023, 9, 30)),
+        (date(2023, 4, 1), date(2023, 6, 30)),
+        (date(2023, 1, 1), date(2023, 3, 31)),
+    ]
+    assert [(c.value, c.derived) for c in cells if c] == [
+        (25, True), (20, True), (15, True), (10, False),
+    ]  # fmt: skip
+    q3 = cells[1]
+    assert q3 is not None and q3.filed_at == filed("2023-11-01")  # public with the 9-month 10-Q
+    # Point in time: before the 9-month 10-Q, Q3 doesn't exist yet.
+    early = statement_table(
+        storage.duck, ISSUER, concept_map(), Statement.CASH_FLOW, View.QUARTERLY,
+        filed("2023-10-15"),
+    )  # fmt: skip
+    assert early.periods[0].end == date(2023, 6, 30)
+
+
+def test_reported_quarters_beat_derived_ones(storage: Storage) -> None:
+    cfo = "us-gaap:NetCashProvidedByUsedInOperatingActivities"
+    store(storage, [
+        fact(cfo, 10, "2023-03-31", "2023-01-01", accn="Q1", form="10-Q"),
+        fact(cfo, 25, "2023-06-30", "2023-01-01", accn="Q2", form="10-Q"),
+        fact(cfo, 16, "2023-06-30", "2023-04-01", accn="Q2", form="10-Q"),  # reported Q2
+    ])  # fmt: skip
+    table = statement_table(
+        storage.duck, ISSUER, concept_map(), Statement.CASH_FLOW, View.QUARTERLY, NOW
+    )
+    q2 = table.rows["cfo"][0]
+    assert q2 is not None and (q2.value, q2.derived) == (16, False)
+
+
+def test_filings_win_and_other_providers_fill_gaps(storage: Storage) -> None:
+    store(storage, [fact("us-gaap:Revenues", 100, *FY23)])
+    # FMP sends no period start; it must still line up with the SEC column by period end.
+    fmp = [
+        fact("us-gaap:Revenues", 99, "2023-12-31", "2023-01-01", accn="", form="10-K"),
+        fact("us-gaap:Revenues", 80, "2022-12-31", "2022-01-01", accn="", form="10-K",
+             on="2023-02-01"),
+    ]  # fmt: skip
+    std = [replace(s, period_start=None, accession=None) for s in standardize(fmp, concept_map())]
+    write_overlay(storage.duck, ISSUER, {"fmp": std}, NOW)
+    table, cells = revenue_cells(storage, NOW)
+    assert [p.end for p in table.periods] == [date(2023, 12, 31), date(2022, 12, 31)]
+    assert [(c.value, c.provider) for c in cells if c] == [(100, "sec_edgar"), (80, "fmp")]
+    assert table.periods[0].start == date(2023, 1, 1)
+
+
+def test_overlay_bookkeeping_is_separate(storage: Storage) -> None:
+    from cerno.jobs import fundamentals
+
+    seed_universe(storage)
+    todo, _ = fundamentals.pending(storage.duck, NOW, watched=["ZZZ"])
+    assert fundamentals.overlay_pending(storage.duck, NOW, []) == []
+    assert [c.ticker for c in fundamentals.overlay_pending(storage.duck, NOW, ["ZZZ"])] == ["ZZZ"]
+    write_overlay(storage.duck, todo[0].issuer_id, {"fmp": []}, NOW)
+    assert fundamentals.overlay_pending(storage.duck, NOW, ["ZZZ"]) == []
+    # The overlay didn't count as a filings fetch.
+    assert [c.ticker for c in fundamentals.pending(storage.duck, NOW, watched=["ZZZ"])[0]] == [
+        "ZZZ", "AAPL",
+    ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("provider", "quarterly_first", "calls"),
+    [("fmp", False, 2), ("alphavantage", True, 1)],
+)
+def test_overlay_asks_for_quarters_only_when_missing(
+    storage: Storage, provider: str, quarterly_first: bool, calls: int
+) -> None:
+    from types import SimpleNamespace
+
+    from cerno.jobs import fundamentals
+    from cerno.jobs.fundamentals import Company
+
+    seen: list[tuple[Any, Any]] = []
+    year = fact("us-gaap:Revenues", 100, *FY23, accn="")
+    quarter = fact("us-gaap:Revenues", 30, "2023-12-31", "2023-10-01", accn="", form="10-Q")
+
+    class Router:
+        async def call(self, capability: Any, request: Any, **kw: Any) -> Any:
+            seen.append((request.period, kw["providers"]))
+            data = [year, quarter] if quarterly_first or request.period else [year]
+            return SimpleNamespace(data=data, provider=provider)
+
+    layer = SimpleNamespace(router=Router())
+    stored = asyncio.run(
+        fundamentals.overlay_one(layer, storage.duck, Company(ISSUER, "AAPL"), NOW)  # type: ignore[arg-type]
+    )
+    assert len(seen) == calls and seen[0] == (None, fundamentals.OVERLAY_PROVIDERS)
+    assert stored == {provider: 2}
+
+
+def test_fill_gaps_reports_sources_and_stops_on_budget(storage: Storage) -> None:
+    from types import SimpleNamespace
+
+    from cerno.jobs import builtin
+    from cerno.providers.builtin.fmp import FmpProvider
+    from cerno.providers.router import AllProvidersFailedError, Attempt, Outcome
+
+    seed_universe(storage)
+    out_of_budget = False
+
+    class Router:
+        async def call(self, capability: Any, request: Any, **kw: Any) -> Any:
+            if out_of_budget:
+                raise AllProvidersFailedError(capability, [Attempt("fmp", Outcome.NO_BUDGET)])
+            return SimpleNamespace(data=[fact("us-gaap:Revenues", 1, *FY23)], provider="fmp")
+
+    fmp = FmpProvider.__new__(FmpProvider)
+    layer = SimpleNamespace(router=Router(), registry=SimpleNamespace(get=lambda p: fmp))
+    run = builtin._fill_gaps(layer, storage, NOW, ["ZZZ", "AAPL"])  # type: ignore[arg-type]
+    assert asyncio.run(run) == "2 watched companies filled in from Financial Modeling Prep"
+    later = NOW + timedelta(days=60)
+    out_of_budget = True
+    assert asyncio.run(builtin._fill_gaps(layer, storage, later, ["ZZZ"])) == ""  # type: ignore[arg-type]
+    none = SimpleNamespace(router=Router(), registry=SimpleNamespace(get=lambda p: None))
+    assert asyncio.run(builtin._fill_gaps(none, storage, later, ["ZZZ"])) == ""  # type: ignore[arg-type]
+
+
+def test_overlay_keeps_annual_statements_when_quarters_are_paid_only(storage: Storage) -> None:
+    from types import SimpleNamespace
+
+    from cerno.jobs import fundamentals
+    from cerno.jobs.fundamentals import Company
+    from cerno.providers.router import AllProvidersFailedError, Attempt, Outcome
+
+    class Router:
+        async def call(self, capability: Any, request: Any, **kw: Any) -> Any:
+            if request.period is not None:  # FMP free plan: "not in your plan"
+                raise AllProvidersFailedError(capability, [Attempt("fmp", Outcome.PLAN_RESTRICTED)])
+            return SimpleNamespace(data=[fact("us-gaap:Revenues", 1, *FY23)], provider="fmp")
+
+    layer = SimpleNamespace(router=Router())
+    stored = asyncio.run(
+        fundamentals.overlay_one(layer, storage.duck, Company(ISSUER, "AAPL"), NOW)  # type: ignore[arg-type]
+    )
+    assert stored == {"fmp": 1}

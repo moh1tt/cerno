@@ -195,12 +195,15 @@ def end_of_day_et(d: date) -> datetime:
 
 
 def classify_period(start: date | None, end: date) -> PeriodType | None:
-    """Instant, quarter (≈3 months) or year (≈12 months); YTD/other durations → None."""
+    """Instant, quarter (≈3 months), year to date (≈6 or 9 months) or year (≈12 months);
+    other durations → None."""
     if start is None:
         return PeriodType.INSTANT
     days = (end - start).days + 1
     if 80 <= days <= 100:
         return PeriodType.QUARTERLY
+    if 170 <= days <= 190 or 260 <= days <= 280:
+        return PeriodType.YTD
     if 350 <= days <= 380:
         return PeriodType.ANNUAL
     return None

@@ -13,15 +13,21 @@ import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from cerno.fundamentals.concept_map import concept_map
 from cerno.fundamentals.standardize import standardize
-from cerno.fundamentals.store import write_fundamentals
+from cerno.fundamentals.store import write_fundamentals, write_overlay
 from cerno.plugin_sdk import NotFoundError
 from cerno.plugin_sdk.capabilities import Capability
-from cerno.plugin_sdk.schemas import FundamentalFact, FundamentalsRequest, SymbolRequest
+from cerno.plugin_sdk.schemas import (
+    FundamentalFact,
+    FundamentalsRequest,
+    PeriodType,
+    SymbolRequest,
+)
 from cerno.providers import ProviderLayer
-from cerno.providers.router import AllProvidersFailedError
+from cerno.providers.router import AllProvidersFailedError, Routed
 from cerno.reference.lists import SP500
 from cerno.storage.duck import DuckDB
 
@@ -30,6 +36,10 @@ MAX_PER_RUN = 150
 """SEC company-facts documents are 1-10 MB each: ~500 S&P companies take a few days."""
 PROVIDERS = ("sec_edgar", "demo")
 """Providers of as-reported XBRL facts, in the order to ask them."""
+OVERLAY_PROVIDERS = ("fmp", "alphavantage")
+"""Standardized statements that fill gaps in filings (MD-41). Free tiers are small (FMP
+~250 calls/day; one company costs 5), so only watched companies get them."""
+OVERLAY_PER_RUN = 10
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,3 +106,60 @@ async def fetch_one(
         write_fundamentals, duck, company.issuer_id, routed.provider, facts, share_rows, now
     )
     return routed.provider, len(facts)
+
+
+def overlay_pending(
+    duck: DuckDB, now: datetime, watched: Sequence[str], limit: int = OVERLAY_PER_RUN
+) -> list[Company]:
+    """Watched companies whose gap-filling statements are missing or stale."""
+    if not watched:
+        return []
+    with duck.cursor() as cur:
+        rows = cur.execute(
+            "SELECT i.id, first(s.ticker ORDER BY length(s.ticker), s.ticker) AS ticker "
+            "FROM issuer i JOIN security s ON s.issuer_id = i.id AND s.active "
+            "AND coalesce(s.type, '') <> 'etf' "
+            "WHERE list_contains(?, s.ticker) AND (i.overlay_at IS NULL OR i.overlay_at < ?) "
+            "GROUP BY i.id ORDER BY any_value(i.overlay_at) NULLS FIRST, ticker LIMIT ?",
+            [list(watched), now - STALE_AFTER, limit],
+        ).fetchall()
+    return [Company(str(r[0]), str(r[1])) for r in rows]
+
+
+async def overlay_one(
+    layer: ProviderLayer, duck: DuckDB, company: Company, now: datetime
+) -> dict[str, int]:
+    """Annual statements with balance sheets, plus quarters, from the first overlay provider
+    that answers; returns values stored per provider. Raises `AllProvidersFailedError`
+    (e.g. out of budget) before anything is written.
+
+    `period=None` is everything one request type gives (FMP: annual and balance sheets;
+    Alpha Vantage: annual and quarterly); quarters are asked for only if still missing."""
+    by_provider: dict[str, list[FundamentalFact]] = {}
+    routed: Routed[Any] | None
+    try:
+        routed = await layer.router.call(
+            Capability.FUNDAMENTALS_STATEMENTS,
+            FundamentalsRequest(symbol=company.ticker),
+            providers=OVERLAY_PROVIDERS,
+            use_cache=False,
+        )
+    except NotFoundError:
+        routed = None  # nothing to add; remembered until stale
+    if routed is not None:
+        by_provider[routed.provider] = list(routed.data)
+        if not any(f.period_type is PeriodType.QUARTERLY for f in routed.data):
+            try:
+                quarters = await layer.router.call(
+                    Capability.FUNDAMENTALS_STATEMENTS,
+                    FundamentalsRequest(symbol=company.ticker, period=PeriodType.QUARTERLY),
+                    providers=(routed.provider,),
+                    use_cache=False,
+                )
+                by_provider[routed.provider] += quarters.data
+            except (NotFoundError, AllProvidersFailedError):
+                pass  # FMP's free plan has no quarters; keep the annual statements
+    cmap = concept_map()
+    facts = {p: await asyncio.to_thread(standardize, raw, cmap) for p, raw in by_provider.items()}
+    await asyncio.to_thread(write_overlay, duck, company.issuer_id, facts, now)
+    return {p: len(f) for p, f in facts.items()}
