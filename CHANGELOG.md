@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5](https://github.com/moh1tt/cerno/compare/v0.1.4...v0.1.5) (2026-11-23)
+
+
+### Features
+
+* **fundamentals:** EDGAR filing watcher (MD-42) ([6a5b699](https://github.com/moh1tt/cerno/commit/6a5b69950ab1f553362ea91d06cb08aec2bd07fc))
+* **fundamentals:** EDGAR filing watcher refreshes statements on new 10-K/10-Q (MD-42) ([da2cac1](https://github.com/moh1tt/cerno/commit/da2cac15b49c0753b5753c4f4cb9082b87cd70c2))
+
 ## [0.1.4](https://github.com/moh1tt/cerno/compare/v0.1.3...v0.1.4) (2026-11-23)
 
 
