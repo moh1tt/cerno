@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 import itertools
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from hypothesis import given, settings
@@ -15,6 +16,7 @@ from hypothesis import strategies as st
 
 from cerno.core.paths import DataDir
 from cerno.jobs.universe import (
+    NULL,
     Existing,
     apply_plan,
     issuer_id_for_cik,
@@ -360,3 +362,52 @@ def test_sync_universe_adds_etfs_and_sp500_outside_demo(tmp_path: Path) -> None:
         assert _open_members(storage.duck) == {"AAPL"}
     finally:
         storage.close()
+
+
+_TEXT = st.one_of(
+    st.none(),
+    st.just(""),
+    st.text(
+        st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00"), max_size=20
+    ).filter(lambda s: s != NULL),
+    st.sampled_from(["a,b", 'say "hi"', "two\nlines", "  padded  ", "Société", "\r\n", ","]),
+)
+_ROWS = st.lists(
+    st.tuples(
+        _TEXT,
+        st.one_of(st.none(), st.dates()),
+        st.one_of(st.none(), st.floats(allow_nan=False), st.integers(-(10**15), 10**15)),
+        st.one_of(
+            st.none(),
+            st.datetimes(
+                min_value=datetime(1900, 1, 1),
+                max_value=datetime(2200, 1, 1),
+                timezones=st.sampled_from([UTC, ZoneInfo("America/New_York")]),
+            ),
+        ),
+    ),
+    max_size=30,
+)
+
+
+@settings(max_examples=60, deadline=None)
+@given(rows=_ROWS)
+def test_stage_rows_round_trips_every_value(rows: list[tuple[Any, ...]]) -> None:
+    import duckdb
+
+    from cerno.jobs.universe import stage_rows
+
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    stage_rows(con, "t", "s VARCHAR, d DATE, x DOUBLE, ts TIMESTAMPTZ", rows)
+    got = con.execute(
+        # epoch_us(): TIMESTAMPTZ results would need pytz.
+        "SELECT s, d, x, epoch_us(ts) FROM t"
+    ).fetchall()
+    con.close()
+    epoch, micro = datetime(1970, 1, 1, tzinfo=UTC), timedelta(microseconds=1)
+    want = [
+        (s, d, None if x is None else float(x), None if ts is None else (ts - epoch) // micro)
+        for s, d, x, ts in rows
+    ]
+    assert sorted(got, key=repr) == sorted(want, key=repr)

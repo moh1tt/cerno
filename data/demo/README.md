@@ -3,19 +3,19 @@
 Bundled data that keeps every screen populated with zero keys. Built deterministically by
 `scripts/build_demo.py`; served by the `demo` provider plugin. Never vendor data.
 
-| File                 | Contents                                                          | Source                                                   |
-| -------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
-| `securities.parquet` | 50 tickers across 11 sectors: name, CIK, exchange, SIC, country   | SEC EDGAR (public domain); sector/industry hand-assigned |
-| `facts.parquet`      | ~40 XBRL concepts since 2015, every filing's copy (point-in-time) | SEC EDGAR company facts                                  |
-| `shares.parquet`     | Cover-page shares outstanding                                     | SEC EDGAR                                                |
-| `filings.parquet`    | Latest 12 filings per form type (10-K, 10-Q, 8-K, 4, …)           | SEC EDGAR                                                |
-| `bars_1d.parquet`    | ~5 years of daily OHLCV per ticker, indexed by session            | **Simulated**                                            |
-| `bars_1m.parquet`    | Two sessions of 1-minute bars that loop for the live replay       | **Simulated**                                            |
-| `estimates.parquet`  | Consensus EPS/revenue for the next 4 quarters and 2 years         | **Simulated**                                            |
-| `surprises.parquet`  | Last 8 quarters: SEC actuals vs simulated estimates               | SEC + **simulated**                                      |
-| `manifest.json`      | Version, seed, anchor date                                        | —                                                        |
-| `news/*.jsonl`       | ~300 sample headlines with entity-level sentiment and event type  | **Handwritten, fictional** ([rules](news/README.md))     |
-| `graph/*.jsonl`      | 37 supplier/customer/competitor/partner edges with quotes         | SEC 10-K/20-F quotes ([details](graph/README.md))        |
+| File                 | Contents                                                                                                          | Source                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `securities.parquet` | 50 tickers across 11 sectors: name, CIK, exchange, SIC, country                                                   | SEC EDGAR (public domain); sector/industry hand-assigned |
+| `facts.parquet`      | Every concept in the [concept map](../fundamentals/xbrl_map.yaml) since 2015, every filing's copy (point-in-time) | SEC EDGAR company facts                                  |
+| `shares.parquet`     | Cover-page shares outstanding                                                                                     | SEC EDGAR                                                |
+| `filings.parquet`    | Latest 12 filings per form type (10-K, 10-Q, 8-K, 4, …)                                                           | SEC EDGAR                                                |
+| `bars_1d.parquet`    | ~5 years of daily OHLCV per ticker, indexed by session                                                            | **Simulated**                                            |
+| `bars_1m.parquet`    | Two sessions of 1-minute bars that loop for the live replay                                                       | **Simulated**                                            |
+| `estimates.parquet`  | Consensus EPS/revenue for the next 4 quarters and 2 years                                                         | **Simulated**                                            |
+| `surprises.parquet`  | Last 8 quarters: SEC actuals vs simulated estimates                                                               | SEC + **simulated**                                      |
+| `manifest.json`      | Version, seed, anchor date                                                                                        | —                                                        |
+| `news/*.jsonl`       | ~300 sample headlines with entity-level sentiment and event type                                                  | **Handwritten, fictional** ([rules](news/README.md))     |
+| `graph/*.jsonl`      | 37 supplier/customer/competitor/partner edges with quotes                                                         | SEC 10-K/20-F quotes ([details](graph/README.md))        |
 
 ## How prices are simulated
 
