@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3](https://github.com/moh1tt/cerno/compare/v0.1.2...v0.1.3) (2026-11-23)
+
+
+### Features
+
+* **fundamentals:** open XBRL concept map, point-in-time statements (MD-40, MD-42, MD-44) ([8a658a3](https://github.com/moh1tt/cerno/commit/8a658a3a12e3baec8d2957de769a1f090ced42da))
+* **fundamentals:** open XBRL concept map, point-in-time statements and shares (MD-40, MD-42, MD-44) ([ecef018](https://github.com/moh1tt/cerno/commit/ecef01852dc0c643ec16532cdf89f99fd4b141c4))
+
 ## [0.1.2](https://github.com/moh1tt/cerno/compare/v0.1.1...v0.1.2) (2026-11-23)
 
 
