@@ -5,10 +5,10 @@ about 85 industries, mapped from the SEC's Standard Industrial Classification (S
 codes. The names are plain descriptive English and deliberately not any vendor's
 classification.
 
-| File | What it is |
-| --- | --- |
-| `taxonomy.yaml` | Sectors, industries and the SIC codes/ranges that map to each industry |
-| `overrides.csv` | Company fixes by SEC CIK, where a SIC code misdescribes the business |
+| File                | What it is                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `taxonomy.yaml`     | Sectors, industries and the SIC codes/ranges that map to each industry                                        |
+| `overrides.csv`     | Company fixes by SEC CIK, where a SIC code misdescribes the business                                          |
 | `sec_sic_codes.csv` | The SEC's SIC code list (US government work, public domain), used by tests to prove every code maps somewhere |
 
 ## How a company is classified

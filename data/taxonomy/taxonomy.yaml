@@ -52,7 +52,7 @@ sectors:
         sic: ["7800-7849", "3652", "5735"]
       - id: interactive_media
         name: Interactive Media & Internet Platforms
-        sic: []  # no SIC isolates these; assigned in overrides.csv
+        sic: [] # no SIC isolates these; assigned in overrides.csv
       - id: publishing
         name: Publishing
         sic: ["2710-2749"]
@@ -80,7 +80,17 @@ sectors:
         sic: ["3790-3799", "3930-3949"]
       - id: apparel_footwear
         name: Apparel, Footwear & Accessories
-        sic: ["2200-2399", "3020-3021", "3100-3199", "3870-3879", "3910-3919", "3960-3969", "5094", "5130"]
+        sic:
+          [
+            "2200-2399",
+            "3020-3021",
+            "3100-3199",
+            "3870-3879",
+            "3910-3919",
+            "3960-3969",
+            "5094",
+            "5130",
+          ]
       - id: broadline_retail
         name: Broadline & Internet Retail
         sic: ["5311", "5960-5969"]
@@ -210,7 +220,17 @@ sectors:
         sic: ["4400-4499"]
       - id: building_products
         name: Building Products & HVAC
-        sic: ["2430-2439", "2950-2959", "3250-3259", "3430-3449", "3585", "3822", "5030-5039", "5070-5079"]
+        sic:
+          [
+            "2430-2439",
+            "2950-2959",
+            "3250-3259",
+            "3430-3449",
+            "3585",
+            "3822",
+            "5030-5039",
+            "5070-5079",
+          ]
       - id: construction_engineering
         name: Construction & Engineering
         sic: ["1540-1799", "8711"]
@@ -237,14 +257,14 @@ sectors:
         sic: ["4950-4959"]
       - id: conglomerates
         name: Industrial Conglomerates
-        sic: []  # assigned in overrides.csv
+        sic: [] # assigned in overrides.csv
 
   - id: energy
     name: Energy
     industries:
       - id: oil_gas_integrated
         name: Integrated Oil & Gas
-        sic: []  # SIC files integrated majors under refining; assigned in overrides.csv
+        sic: [] # SIC files integrated majors under refining; assigned in overrides.csv
       - id: oil_gas_production
         name: Oil & Gas Exploration & Production
         sic: ["1300-1379", "6792"]
@@ -329,8 +349,8 @@ sectors:
 
 # SIC codes that say nothing about the business: left unclassified on purpose.
 unclassified_sic:
-  - "6189"  # asset-backed securities (securitization trusts)
-  - "8880"  # American depositary receipts (the receipt facility, not the company)
-  - "8888"  # foreign governments
-  - "9721"  # international affairs
-  - "9995"  # non-operating establishments
+  - "6189" # asset-backed securities (securitization trusts)
+  - "8880" # American depositary receipts (the receipt facility, not the company)
+  - "8888" # foreign governments
+  - "9721" # international affairs
+  - "9995" # non-operating establishments
