@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from cerno import __version__
 from cerno.app import (
+    routes_bars,
     routes_capabilities,
     routes_datasets,
     routes_fundamentals,
@@ -77,6 +78,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_datasets.router)
     app.include_router(routes_datasets.mutating)
     app.include_router(routes_fundamentals.router)
+    app.include_router(routes_bars.router)
     app.include_router(ws.router)
     if serve_spa:
         # Registered last: its catch-all route must not shadow the API.

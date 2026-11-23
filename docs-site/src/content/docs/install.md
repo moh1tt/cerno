@@ -89,7 +89,8 @@ daily at 6:00 AM from SEC EDGAR — free, it only needs a contact email as its U
 adds core ETFs and S&P 500 membership. **Sectors & industries** follows at 6:30 AM (see
 [Sectors & industries](/cerno/taxonomy/)), and **FIGIs & security types** at 6:45 AM, which flags
 ADRs and ETFs using [OpenFIGI](/cerno/providers/openfigi/), and **Fundamentals** at 7:00 AM (see
-[Financial statements](/cerno/fundamentals/)), plus the **Filing watcher** every 10 minutes,
+[Financial statements](/cerno/fundamentals/)), **Daily prices** on weekdays at 5:30 PM (see [Price history](/cerno/prices/)), plus the
+**Filing watcher** every 10 minutes,
 which refreshes a company's statements as soon as it files a 10-K or 10-Q. Under
 **Schedules** you can run a job now, change when it runs, or turn it off; history is kept
 across restarts, and a daily run that fails is retried twice (the 10-minute filing watcher

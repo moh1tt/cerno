@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  "/api/v1/bars/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Bars
+     * @description Price history; the missing recent range is fetched first (one call).
+     */
+    get: operations["getBars"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/capabilities": {
     parameters: {
       query?: never;
@@ -323,6 +343,74 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * Adjustment
+     * @enum {string}
+     */
+    Adjustment: "raw" | "split" | "total";
+    /** BarPoint */
+    BarPoint: {
+      /** C */
+      c: number;
+      /** H */
+      h: number;
+      /** L */
+      l: number;
+      /**
+       * Market Cap
+       * @description Raw close x shares outstanding known that day (issuer total).
+       */
+      market_cap?: number | null;
+      /** O */
+      o: number;
+      /**
+       * T
+       * Format: date
+       * @description Session date (weekly/monthly: the period's first session).
+       */
+      t: string;
+      /** V */
+      v: number;
+    };
+    /** BarSeries */
+    BarSeries: {
+      adjust: components["schemas"]["Adjustment"];
+      /**
+       * Adjusted By Actions
+       * @description Splits/dividends are known (else split/total equal raw).
+       */
+      adjusted_by_actions: boolean;
+      /**
+       * Bars
+       * @description Oldest first.
+       */
+      bars: components["schemas"]["BarPoint"][];
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * History Complete
+       * @description Backfill reached the provider's first bar.
+       */
+      history_complete: boolean;
+      /**
+       * History From
+       * @description Oldest stored session.
+       */
+      history_from: string | null;
+      /** Security Id */
+      security_id: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+      /** Symbol */
+      symbol: string;
+      tf: components["schemas"]["Timeframe"];
+    };
     /** BootstrapItem */
     BootstrapItem: {
       /**
@@ -471,6 +559,11 @@ export interface components {
        * @description A job can refresh this dataset now.
        */
       sync_available: boolean;
+    };
+    /** Envelope[BarSeries] */
+    Envelope_BarSeries_: {
+      data: components["schemas"]["BarSeries"];
+      meta?: components["schemas"]["Meta"];
     };
     /** Envelope[FundamentalsTable] */
     Envelope_FundamentalsTable_: {
@@ -964,6 +1057,11 @@ export interface components {
        */
       tested_at: string;
     };
+    /**
+     * Timeframe
+     * @enum {string}
+     */
+    Timeframe: "1d" | "1w" | "1M";
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -991,6 +1089,44 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getBars: {
+    parameters: {
+      query?: {
+        tf?: components["schemas"]["Timeframe"];
+        adjust?: components["schemas"]["Adjustment"];
+        /** @description Default: one year before `to`. */
+        from?: string | null;
+        /** @description Default: the last close. */
+        to?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_BarSeries_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   getCapabilities: {
     parameters: {
       query?: never;

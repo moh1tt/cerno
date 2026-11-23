@@ -20,6 +20,7 @@ export default defineConfig({
             { label: "Keyboard shortcuts", slug: "shortcuts" },
             { label: "Sectors & industries", slug: "taxonomy" },
             { label: "Financial statements", slug: "fundamentals" },
+            { label: "Price history", slug: "prices" },
           ],
         },
         {

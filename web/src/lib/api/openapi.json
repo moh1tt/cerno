@@ -1,6 +1,129 @@
 {
   "components": {
     "schemas": {
+      "Adjustment": {
+        "enum": ["raw", "split", "total"],
+        "title": "Adjustment",
+        "type": "string"
+      },
+      "BarPoint": {
+        "properties": {
+          "c": {
+            "title": "C",
+            "type": "number"
+          },
+          "h": {
+            "title": "H",
+            "type": "number"
+          },
+          "l": {
+            "title": "L",
+            "type": "number"
+          },
+          "market_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Raw close x shares outstanding known that day (issuer total).",
+            "title": "Market Cap"
+          },
+          "o": {
+            "title": "O",
+            "type": "number"
+          },
+          "t": {
+            "description": "Session date (weekly/monthly: the period's first session).",
+            "format": "date",
+            "title": "T",
+            "type": "string"
+          },
+          "v": {
+            "title": "V",
+            "type": "number"
+          }
+        },
+        "required": ["t", "o", "h", "l", "c", "v"],
+        "title": "BarPoint",
+        "type": "object"
+      },
+      "BarSeries": {
+        "properties": {
+          "adjust": {
+            "$ref": "#/components/schemas/Adjustment"
+          },
+          "adjusted_by_actions": {
+            "description": "Splits/dividends are known (else split/total equal raw).",
+            "title": "Adjusted By Actions",
+            "type": "boolean"
+          },
+          "bars": {
+            "description": "Oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/BarPoint"
+            },
+            "title": "Bars",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "history_complete": {
+            "description": "Backfill reached the provider's first bar.",
+            "title": "History Complete",
+            "type": "boolean"
+          },
+          "history_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Oldest stored session.",
+            "title": "History From"
+          },
+          "security_id": {
+            "title": "Security Id",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "tf": {
+            "$ref": "#/components/schemas/Timeframe"
+          }
+        },
+        "required": [
+          "symbol",
+          "security_id",
+          "tf",
+          "adjust",
+          "start",
+          "end",
+          "bars",
+          "history_from",
+          "history_complete",
+          "adjusted_by_actions"
+        ],
+        "title": "BarSeries",
+        "type": "object"
+      },
       "BootstrapItem": {
         "properties": {
           "available": {
@@ -301,6 +424,19 @@
           "sync_available"
         ],
         "title": "DatasetHealth",
+        "type": "object"
+      },
+      "Envelope_BarSeries_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BarSeries"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[BarSeries]",
         "type": "object"
       },
       "Envelope_FundamentalsTable_": {
@@ -1466,6 +1602,11 @@
         "title": "TestResult",
         "type": "object"
       },
+      "Timeframe": {
+        "enum": ["1d", "1w", "1M"],
+        "title": "Timeframe",
+        "type": "string"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1516,6 +1657,103 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/bars/{symbol}": {
+      "get": {
+        "description": "Price history; the missing recent range is fetched first (one call).",
+        "operationId": "getBars",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tf",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Timeframe",
+              "default": "1d"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adjust",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Adjustment",
+              "default": "split"
+            }
+          },
+          {
+            "description": "Default: one year before `to`.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: one year before `to`.",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Default: the last close.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the last close.",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_BarSeries_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bars",
+        "tags": ["bars"]
+      }
+    },
     "/api/v1/capabilities": {
       "get": {
         "description": "Active provider chain per capability; capabilities with none are listed as missing.",
