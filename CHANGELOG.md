@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7](https://github.com/moh1tt/cerno/compare/v0.1.6...v0.1.7) (2026-11-23)
+
+
+### Features
+
+* **prices:** intraday 1-minute rolling window with 5m/15m/1h aggregation (MD-31, MD-32, MD-33) ([820a56a](https://github.com/moh1tt/cerno/commit/820a56ae16f9006a694550f8ac52f6e76c774b09))
+* **prices:** intraday rolling window, 5m/15m/1h bars; demo/real bar fix (P1-04b) ([1f66021](https://github.com/moh1tt/cerno/commit/1f6602131f9d2fbb1fda25ff10abce698f68f8c3))
+
 ## [0.1.6](https://github.com/moh1tt/cerno/compare/v0.1.5...v0.1.6) (2026-11-23)
 
 
