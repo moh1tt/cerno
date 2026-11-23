@@ -113,6 +113,8 @@ def sync_universe(
 BATCH = 50
 """Profiles written per database round trip."""
 MAX_BUDGET_WAIT = timedelta(seconds=60)
+MAX_PRICES_WAIT = timedelta(minutes=61)
+"""The evening prices job may wait out hourly limits (Tiingo free: 50 calls/hour)."""
 """Longer than this until a provider has budget again → stop; the next run continues."""
 MAX_FAILURES = 10
 """Give up after this many lookups failed for reasons other than budget."""
@@ -505,16 +507,23 @@ def watch_filings(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
-async def _within_budget[T](layer: ProviderLayer, call: Callable[[], Awaitable[T]]) -> T:
-    """Run `call`, waiting out short (per-second/minute) budget windows; longer waits and
-    other failures propagate."""
+async def _within_budget[T](
+    layer: ProviderLayer,
+    call: Callable[[], Awaitable[T]],
+    max_wait: timedelta = MAX_BUDGET_WAIT,
+    on_wait: Callable[[timedelta], Awaitable[None]] | None = None,
+) -> T:
+    """Run `call`, waiting out budget windows up to `max_wait`; longer waits and other
+    failures propagate."""
     while True:
         try:
             return await call()
         except AllProvidersFailedError as error:
             wait = layer.router.budget_wait(error)
-            if wait is None or wait > MAX_BUDGET_WAIT:
+            if wait is None or wait > max_wait:
                 raise
+            if on_wait is not None:
+                await on_wait(wait)
             await asyncio.sleep(wait.total_seconds() + 0.05)
 
 
@@ -532,6 +541,11 @@ def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
         await handle.progress(0, len(todo), f"Updating prices for {len(todo):,} securities")
         updated = rows = failed = backfilled = 0
         stopped = ""
+
+        async def waiting(wait: timedelta) -> None:
+            minutes = max(1, round(wait.total_seconds() / 60))
+            await handle.advance(0, f"Provider's hourly limit reached; continuing in {minutes} min")
+
         for listing in todo:
             try:
                 got = await _within_budget(
@@ -539,6 +553,8 @@ def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
                     lambda item=listing: bars.fetch_recent(  # type: ignore[misc]
                         layer, storage.duck, item, now, background=True
                     ),
+                    MAX_PRICES_WAIT,
+                    waiting,
                 )
                 if got is not None:
                     updated += 1
@@ -569,6 +585,8 @@ def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
                             lambda item=listing: bars.backfill_one(  # type: ignore[misc]
                                 layer, storage.duck, item, now
                             ),
+                            MAX_PRICES_WAIT,
+                            waiting,
                         )
                         more += n
                         if not n:

@@ -423,3 +423,82 @@ def test_demo_prices_through_the_api(client: TestClient) -> None:
     assert client.get("/api/v1/bars/NOPE").status_code == 404
     bad = client.get("/api/v1/bars/AAPL", params={"from": "2025-01-02", "to": "2025-01-01"})
     assert bad.status_code == 422
+
+
+def two_layer(history: History, clock: FakeClock) -> tuple[ProviderLayer, ScriptedProvider]:
+    """A real provider `px` plus a stand-in for the always-on demo provider."""
+    classes = [scripted("px", quality=80), scripted("demo", quality=10)]
+    registry = ProviderRegistry(
+        classes, {"PX_API_KEY": "k", "DEMO_API_KEY": "k"}, ProviderContext(http=httpx.AsyncClient())
+    )
+    router = CapabilityRouter(
+        registry, BudgetManager(clock=clock), CircuitBreaker(clock=clock),
+        ResponseCache(clock=clock), clock=clock,
+    )  # fmt: skip
+    real = registry.get("px")
+    assert isinstance(real, ScriptedProvider)
+    real.behaviour[bars.Capability.BARS_DAILY] = history
+    return ProviderLayer(http=httpx.AsyncClient(), registry=registry, router=router), real
+
+
+def test_demo_never_fills_in_for_a_real_provider(storage: Storage) -> None:
+    layer, real = two_layer(History(date(2010, 1, 4), date(2026, 11, 20)), FakeClock(NOW))
+    assert bars.sources(layer, bars.Capability.BARS_DAILY) == ["px"]
+
+    def down(_req: Any) -> Any:
+        raise httpx.ConnectError("down")
+
+    real.behaviour[bars.Capability.BARS_DAILY] = down
+    with pytest.raises(bars.AllProvidersFailedError):
+        asyncio.run(bars.fetch_recent(layer, storage.duck, bars.Listing(SEC, "TST"), NOW))
+    assert state(storage.duck, SEC).last is None  # no simulated bars stored
+
+
+def test_demo_bars_are_replaced_once_a_real_provider_is_added(storage: Storage) -> None:
+    write_daily(storage.duck, SEC, "demo", daily(sessions(date(2021, 1, 4), date(2026, 11, 20))),
+                NOW, complete=True)  # fmt: skip
+    history = History(date(2010, 1, 4), date(2026, 11, 20))
+    layer, _ = two_layer(history, FakeClock(NOW))
+    got = asyncio.run(bars.fetch_recent(layer, storage.duck, bars.Listing(SEC, "TST"), NOW))
+    assert got is not None and got[0] == "px"
+    s = state(storage.duck, SEC)
+    assert s.provider == "px" and not s.complete  # history will be backfilled from px
+    with storage.duck.cursor() as cur:
+        providers = cur.execute("SELECT DISTINCT provider FROM bar_1d").fetchall()
+    assert providers == [("px",)]
+
+
+def test_hourly_limits_are_reported_and_waited_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The prices job waits out an hourly limit (Tiingo free: 50/hour) instead of failing."""
+    from cerno.jobs import builtin
+
+    clock = FakeClock(NOW)
+    layer, provider = make_layer(
+        History(date(2026, 1, 5), date(2026, 1, 9)), clock, (RateLimit(1, Window.HOUR),)
+    )
+
+    async def fake_sleep(seconds: float) -> None:
+        clock.advance(seconds=seconds)
+
+    monkeypatch.setattr(builtin.asyncio, "sleep", fake_sleep)
+    waits: list[timedelta] = []
+
+    async def note(wait: timedelta) -> None:
+        waits.append(wait)
+
+    def call() -> Any:
+        return layer.router.call(
+            bars.Capability.BARS_DAILY,
+            bars.BarsRequest(symbol="TST", start=date(2026, 1, 5), end=date(2026, 1, 9)),
+            use_cache=False,
+        )
+
+    async def twice() -> None:
+        for _ in range(2):
+            await builtin._within_budget(layer, call, builtin.MAX_PRICES_WAIT, note)
+
+    asyncio.run(twice())
+    assert provider.calls == 2 and len(waits) == 1
+    assert timedelta(0) < waits[0] <= timedelta(hours=1)
+    with pytest.raises(bars.AllProvidersFailedError):  # the default 60 s limit gives up
+        asyncio.run(builtin._within_budget(layer, call))

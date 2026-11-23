@@ -135,6 +135,25 @@ def write_daily(
     return len(rows)
 
 
+def clear(duck: DuckDB, security_id: str) -> None:
+    """Forget a security's bars and corporate actions (e.g. demo data once a real provider
+    is configured), so the next fetch starts over."""
+    with duck.cursor() as cur:
+        cur.execute("BEGIN TRANSACTION")
+        try:
+            cur.execute("DELETE FROM bar_1d WHERE security_id = ?", [security_id])
+            cur.execute("DELETE FROM corporate_action WHERE security_id = ?", [security_id])
+            cur.execute(
+                "UPDATE security SET bars_from = NULL, bars_to = NULL, bars_at = NULL, "
+                "bars_provider = NULL, bars_complete = false, actions_at = NULL WHERE id = ?",
+                [security_id],
+            )
+            cur.execute("COMMIT")
+        except Exception:
+            cur.execute("ROLLBACK")
+            raise
+
+
 def write_actions(
     duck: DuckDB,
     security_id: str,

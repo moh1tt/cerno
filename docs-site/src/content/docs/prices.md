@@ -6,6 +6,8 @@ description: How Cerno fetches, stores and adjusts daily prices within free prov
 Cerno keeps daily open, high, low, close and volume for every security you look at, from a
 provider that offers daily prices (in order of preference: Polygon, Tiingo, Financial
 Modeling Prep, Alpha Vantage, Twelve Data). Without one, demo mode shows simulated prices.
+Once you add a provider, simulated prices are replaced with real ones the next time each
+ticker is fetched, and they never fill gaps in real history.
 
 ## When prices are fetched
 
@@ -24,7 +26,9 @@ A day's bar counts as final from 5:00 PM Eastern. The job's progress is under
 Every provider call counts against that provider's limits, which Cerno tracks per minute, day
 and month. Background jobs only use a provider while more than **20%** of its daily and
 monthly budget is left, so the rest of the day's calls stay free for opening tickers. A
-history backfill that runs out simply continues the next day.
+history backfill that runs out simply continues the next day. When a provider's hourly limit is reached
+(Tiingo's free plan allows 50 calls an hour), the job waits for it to reset and carries on;
+**Settings › Jobs** shows when it continues.
 
 How far back you get depends on the provider: Polygon's free plan has two years, Tiingo has
 30+ years, and Alpha Vantage's free plan has the last 100 sessions.
