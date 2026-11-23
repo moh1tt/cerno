@@ -22,6 +22,7 @@ from pathlib import Path
 
 import httpx
 
+from cerno.fundamentals.concept_map import concept_map
 from cerno.plugin_sdk import NotFoundError, ProviderContext
 from cerno.plugin_sdk.schemas import (
     FilingsRequest,
@@ -47,6 +48,14 @@ ANCHOR = date(2026, 11, 13)
 """Last stored session; the plugin shifts sessions so the last one is "yesterday"."""
 N_SESSIONS = 5 * 261  # ~5 years of weekdays
 FACTS_SINCE = date(2015, 1, 1)
+
+
+def demo_concepts() -> list[str]:
+    """Everything the concept map reads (so demo statements are as complete as live ones),
+    plus the concepts the synthetic prices and estimates use."""
+    return sorted(set(FACT_CONCEPTS) | concept_map().concepts)
+
+
 FILINGS_PER_FORM = 12
 """Latest filings kept per form type (Form 4s would otherwise crowd out 10-Ks)."""
 FILING_FORMS = frozenset(
@@ -77,7 +86,7 @@ async def fetch_sec(
             p = await sec.reference_profile(SymbolRequest(symbol=symbol))
             tables["securities"].append(p.model_dump() | {"sector": sector, "industry": industry})
             facts = await sec.fundamentals_facts_asreported(
-                FundamentalsRequest(symbol=symbol, concepts=list(FACT_CONCEPTS))
+                FundamentalsRequest(symbol=symbol, concepts=demo_concepts())
             )
             tables["facts"] += [fact_row(symbol, f) for f in facts if f.period_end >= FACTS_SINCE]
             try:

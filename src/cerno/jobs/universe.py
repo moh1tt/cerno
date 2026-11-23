@@ -14,6 +14,9 @@ Identity rules:
 
 from __future__ import annotations
 
+import csv
+import os
+import tempfile
 import uuid
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -164,23 +167,43 @@ def load_existing(duck: DuckDB) -> list[Existing]:
     return [Existing(str(r[0]), str(r[1]), str(r[2]), bool(r[3])) for r in rows]
 
 
-CHUNK = 400
-"""Rows per multi-row INSERT (row-by-row executemany is ~100x slower in DuckDB)."""
+NULL = r"\N"
+"""How `stage_rows` writes None, so empty strings stay empty strings."""
+
+
+def _csv_cell(value: object) -> object:
+    if value is None:
+        return NULL
+    if isinstance(value, date):  # datetime too: ISO 8601 with its UTC offset
+        return value.isoformat()
+    return value
 
 
 def stage_rows(
     cur: duckdb.DuckDBPyConnection, table: str, columns: str, rows: Sequence[tuple[object, ...]]
 ) -> None:
-    """Load rows into a fresh temp table (temp tables are private to this cursor)."""
+    """Load rows into a fresh temp table (temp tables are private to this cursor).
+
+    Rows go through a temporary CSV file that DuckDB reads in one pass: ~10x faster than
+    bound parameters for the 5,000+ values of one company's statements, without a dataframe
+    dependency. Column types: VARCHAR, DATE, DOUBLE, TIMESTAMPTZ (aware datetimes)."""
     cur.execute(f"CREATE OR REPLACE TEMP TABLE {table} ({columns})")
-    width = columns.count(",") + 1
-    for start in range(0, len(rows), CHUNK):
-        chunk = rows[start : start + CHUNK]
-        values = ", ".join(["(" + ", ".join("?" * width) + ")"] * len(chunk))
+    if not rows:
+        return
+    types = dict(decl.split() for decl in columns.split(","))
+    fd, path = tempfile.mkstemp(prefix="cerno-stage-", suffix=".csv")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh, lineterminator="\n")
+            writer.writerows([_csv_cell(v) for v in row] for row in rows)
         cur.execute(
-            f"INSERT INTO {table} VALUES {values}",  # noqa: S608 - placeholders only
-            [v for r in chunk for v in r],
+            f"INSERT INTO {table} SELECT * FROM read_csv(?, header = false, "  # noqa: S608
+            "auto_detect = false, delim = ',', quote = '\"', escape = '\"', new_line = '\\n', "
+            "nullstr = ?, columns = ?)",
+            [path, NULL, types],
         )
+    finally:
+        os.unlink(path)
 
 
 def apply_plan(duck: DuckDB, plan: UniversePlan, today: date) -> None:
