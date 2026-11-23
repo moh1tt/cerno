@@ -390,6 +390,8 @@ def sync_fundamentals(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             parts.append(f"{due - fetched:,} left for later runs")
         if stopped:
             parts.append(f"stopped: {stopped}")
+        elif filled := await _fill_gaps(layer, storage, now, watched):
+            parts.append(filled)
         return " · ".join(parts)
 
     return JobDefinition(
@@ -398,6 +400,28 @@ def sync_fundamentals(layer: ProviderLayer, storage: Storage) -> JobDefinition:
         "fundamentals",
         run,
         schedule="0 7 * * *",
+    )
+
+
+async def _fill_gaps(
+    layer: ProviderLayer, storage: Storage, now: datetime, watched: list[str]
+) -> str:
+    """Gap-filling statements for watched companies (MD-41), within the overlay provider's
+    budget; "" when there's nothing to do or no overlay provider."""
+    if not any(layer.registry.get(p) for p in fundamentals.OVERLAY_PROVIDERS):
+        return ""
+    todo = await asyncio.to_thread(fundamentals.overlay_pending, storage.duck, now, watched)
+    sources: dict[str, int] = {}
+    for company in todo:
+        try:
+            stored = await fundamentals.overlay_one(layer, storage.duck, company, now)
+        except (AllProvidersFailedError, MissingCapabilityError):
+            break  # budget used up or provider down: the rest waits for the next run
+        for provider in stored:
+            sources[provider] = sources.get(provider, 0) + 1
+    return " · ".join(
+        f"{n:,} watched compan{'y' if n == 1 else 'ies'} filled in from {_source(layer, p)}"
+        for p, n in sources.items()
     )
 
 

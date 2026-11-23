@@ -68,6 +68,8 @@ class PeriodType(StrEnum):
     QUARTERLY = "quarterly"
     TTM = "ttm"
     INSTANT = "instant"
+    YTD = "ytd"
+    """Year to date: 6 or 9 months from the fiscal year start (10-Q cash flows)."""
 
 
 class FundamentalsRequest(Model):

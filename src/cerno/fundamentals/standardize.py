@@ -53,7 +53,7 @@ def _unit_fits(item: Item, unit: str) -> bool:
 def _period_fits(item: Item, period: PeriodType) -> bool:
     if item.period is PeriodKind.INSTANT:
         return period is PeriodType.INSTANT
-    return period in (PeriodType.ANNUAL, PeriodType.QUARTERLY)
+    return period in (PeriodType.ANNUAL, PeriodType.QUARTERLY, PeriodType.YTD)
 
 
 def _fiscal_year_value(f: FundamentalFact) -> bool:

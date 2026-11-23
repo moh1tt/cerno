@@ -10,11 +10,13 @@ year minus its three reported quarters, marked `derived`.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
 from math import isclose
+
+import duckdb
 
 from cerno.fundamentals.concept_map import ConceptMap, Item, PeriodKind, Statement
 from cerno.fundamentals.standardize import DERIVED, StdFact
@@ -66,6 +68,36 @@ class Table:
 # --- write -----------------------------------------------------------------------------
 
 
+def _replace_facts(
+    cur: duckdb.DuckDBPyConnection, issuer_id: str, provider: str, facts: Sequence[StdFact]
+) -> None:
+    cur.execute(
+        "DELETE FROM fundamental_fact WHERE issuer_id = ? AND provider = ?",
+        [issuer_id, provider],
+    )
+    if not facts:
+        return
+    stage_rows(
+        cur,
+        "stage_fact",
+        "concept VARCHAR, period_type VARCHAR, period_start DATE, period_end DATE, "
+        "value DOUBLE, unit VARCHAR, filed_at TIMESTAMPTZ, accession VARCHAR, "
+        "form VARCHAR, source_concept VARCHAR",
+        [
+            (f.item, f.period_type.value, f.period_start, f.period_end, f.value,
+             f.unit, f.filed_at, f.accession, f.form, f.source)
+            for f in facts
+        ],
+    )  # fmt: skip
+    cur.execute(
+        "INSERT INTO fundamental_fact (issuer_id, concept, period_type, period_start, "
+        "period_end, value, unit, filed_at, accession, form, source_concept, provider) "
+        "SELECT ?, concept, period_type, period_start, period_end, value, unit, "
+        "filed_at, accession, form, source_concept, ? FROM stage_fact",
+        [issuer_id, provider],
+    )
+
+
 def write_fundamentals(
     duck: DuckDB,
     issuer_id: str,
@@ -79,30 +111,7 @@ def write_fundamentals(
     with duck.cursor() as cur:
         cur.execute("BEGIN TRANSACTION")
         try:
-            cur.execute(
-                "DELETE FROM fundamental_fact WHERE issuer_id = ? AND provider = ?",
-                [issuer_id, provider],
-            )
-            if facts:
-                stage_rows(
-                    cur,
-                    "stage_fact",
-                    "concept VARCHAR, period_type VARCHAR, period_start DATE, period_end DATE, "
-                    "value DOUBLE, unit VARCHAR, filed_at TIMESTAMPTZ, accession VARCHAR, "
-                    "form VARCHAR, source_concept VARCHAR",
-                    [
-                        (f.item, f.period_type.value, f.period_start, f.period_end, f.value,
-                         f.unit, f.filed_at, f.accession, f.form, f.source)
-                        for f in facts
-                    ],
-                )  # fmt: skip
-                cur.execute(
-                    "INSERT INTO fundamental_fact (issuer_id, concept, period_type, period_start, "
-                    "period_end, value, unit, filed_at, accession, form, source_concept, provider) "
-                    "SELECT ?, concept, period_type, period_start, period_end, value, unit, "
-                    "filed_at, accession, form, source_concept, ? FROM stage_fact",
-                    [issuer_id, provider],
-                )
+            _replace_facts(cur, issuer_id, provider, facts)
             cur.execute(
                 "DELETE FROM shares_outstanding WHERE issuer_id = ? AND provider = ?",
                 [issuer_id, provider],
@@ -122,6 +131,26 @@ def write_fundamentals(
             cur.execute(
                 "UPDATE issuer SET fundamentals_at = ?, fundamentals_provider = ? WHERE id = ?",
                 [now, provider if facts else None, issuer_id],
+            )
+            cur.execute("COMMIT")
+        except Exception:
+            cur.execute("ROLLBACK")
+            raise
+
+
+def write_overlay(
+    duck: DuckDB, issuer_id: str, by_provider: Mapping[str, Sequence[StdFact]], now: datetime
+) -> None:
+    """Replace gap-filling statements (MD-41) from each provider given, and stamp the
+    overlay fetch; the SEC fetch time is left alone."""
+    with duck.cursor() as cur:
+        cur.execute("BEGIN TRANSACTION")
+        try:
+            for provider, facts in by_provider.items():
+                _replace_facts(cur, issuer_id, provider, facts)
+            cur.execute(
+                "UPDATE issuer SET overlay_at = ?, overlay_provider = ? WHERE id = ?",
+                [now, next(iter(by_provider), None), issuer_id],
             )
             cur.execute("COMMIT")
         except Exception:
@@ -168,32 +197,88 @@ def load_rows(duck: DuckDB, issuer_id: str, items: Iterable[str], as_of: datetim
     ]  # fmt: skip
 
 
-def _known(rows: Iterable[_Row]) -> dict[tuple[str, PeriodType, date | None, date], Cell]:
-    """Per (item, period): the latest filing's value, flagged if it differs from the first."""
-    history: dict[tuple[str, PeriodType, date | None, date], list[_Row]] = defaultdict(list)
+PROVIDER_PRIORITY = ("sec_edgar", "demo")
+"""As-reported filings first; other providers (FMP…) only fill periods these lack (MD-41)."""
+
+Span = tuple[date | None, date]
+
+
+def _rank(provider: str) -> int:
+    return PROVIDER_PRIORITY.index(provider) if provider in PROVIDER_PRIORITY else 99
+
+
+def _known(rows: Iterable[_Row]) -> dict[tuple[str, PeriodType, date], tuple[date | None, Cell]]:
+    """Per (item, period kind, period end): the best provider's latest value as of the read,
+    flagged if it differs from that provider's first report. Keyed by end, not start: some
+    providers don't send period starts."""
+    history: dict[tuple[str, PeriodType, date], list[_Row]] = defaultdict(list)
     for r in rows:
-        history[(r.item, r.period_type, r.start, r.end)].append(r)
+        history[(r.item, r.period_type, r.end)].append(r)
     out = {}
     for key, versions in history.items():
-        versions.sort(key=lambda r: (r.filed_at, r.accession or ""))
-        first, last = versions[0], versions[-1]
+        best = min(_rank(r.provider) for r in versions)
+        mine = sorted(
+            (r for r in versions if _rank(r.provider) == best),
+            key=lambda r: (r.filed_at, r.provider, r.accession or ""),
+        )
+        first, last = mine[0], mine[-1]
         restated = not isclose(first.value, last.value, rel_tol=RESTATED_TOLERANCE)
-        out[key] = Cell(
+        start = next((r.start for r in reversed(mine) if r.start is not None), None)
+        out[key] = (start, Cell(
             last.value, last.unit, last.filed_at, first.filed_at, last.accession, last.form,
             last.source, last.provider, restated,
-        )  # fmt: skip
+        ))  # fmt: skip
     return out
 
 
-def _q4(
-    item: Item,
-    annual: dict[tuple[date | None, date], Cell],
-    quarters: dict[tuple[date | None, date], Cell],
-) -> dict[tuple[date | None, date], Cell]:
-    """Fiscal year minus its three reported quarters, for years whose Q4 isn't reported."""
+def _derived(value: float, base: Cell, parts: Sequence[Cell]) -> Cell:
+    """A computed cell: public once its last input is, restated if any input was."""
+    return Cell(
+        value=value,
+        unit=base.unit,
+        filed_at=max(c.filed_at for c in parts),
+        first_filed_at=max(c.first_filed_at for c in parts),
+        accession=base.accession,
+        form=base.form,
+        source=DERIVED,
+        provider=base.provider,
+        restated=any(c.restated for c in parts),
+    )
+
+
+def _near(a: date | None, b: date | None) -> bool:
+    return a is not None and b is not None and abs((a - b).days) <= QUARTER_SLACK.days
+
+
+def _from_ytd(item: Item, ytd: dict[Span, Cell], quarters: dict[Span, Cell]) -> dict[Span, Cell]:
+    """Quarters filed only year to date (most 10-Q cash flows): the six- or nine-month value
+    minus the previous cumulative value of the same fiscal year."""
+    if item.per_share:
+        return {}
+    reported = {end for _, end in quarters}
+    out: dict[Span, Cell] = {}
+    for (start, end), cum in ytd.items():
+        if start is None or end in reported:
+            continue
+        earlier = [
+            (e, c)
+            for (s, e), c in [*ytd.items(), *quarters.items()]
+            if _near(s, start) and e < end and c.unit == cum.unit
+        ]
+        if not earlier:
+            continue
+        prev_end, prev = max(earlier, key=lambda x: x[0])
+        out[(prev_end + timedelta(days=1), end)] = _derived(
+            cum.value - prev.value, cum, [cum, prev]
+        )
+    return out
+
+
+def _q4(item: Item, annual: dict[Span, Cell], quarters: dict[Span, Cell]) -> dict[Span, Cell]:
+    """Fiscal year minus its three quarters, for years whose Q4 isn't reported."""
     if item.per_share or item.period is not PeriodKind.DURATION:
         return {}
-    out: dict[tuple[date | None, date], Cell] = {}
+    out: dict[Span, Cell] = {}
     ends = {end for _, end in quarters}
     for (start, end), year in annual.items():
         if start is None or end in ends:
@@ -206,17 +291,8 @@ def _q4(
             continue
         last_end = max(k[1] for k, _ in inside)
         parts = [year, *(c for _, c in inside)]
-        out[(last_end + timedelta(days=1), end)] = Cell(
-            value=year.value - sum(c.value for _, c in inside),
-            unit=year.unit,
-            filed_at=max(c.filed_at for c in parts),
-            first_filed_at=max(c.first_filed_at for c in parts),
-            accession=year.accession,
-            form=year.form,
-            source=DERIVED,
-            provider=year.provider,
-            restated=any(c.restated for c in parts),
-        )
+        value = year.value - sum(c.value for _, c in inside)
+        out[(last_end + timedelta(days=1), end)] = _derived(value, year, parts)
     return out
 
 
@@ -238,8 +314,8 @@ def statement_table(
     durations = {i.id for i in cmap.items.values() if i.period is PeriodKind.DURATION}
     known = _known(load_rows(duck, issuer_id, durations | {i.id for i in items}, as_of))
 
-    def spans(item_id: str, kind: PeriodType) -> dict[tuple[date | None, date], Cell]:
-        return {(k[2], k[3]): c for k, c in known.items() if k[0] == item_id and k[1] is kind}
+    def spans(item_id: str, kind: PeriodType) -> dict[Span, Cell]:
+        return {(sc[0], k[2]): sc[1] for k, sc in known.items() if k[0] == item_id and k[1] is kind}
 
     starts: dict[date, date | None] = {}
     columns: dict[str, dict[date, Cell]] = {}
@@ -254,6 +330,7 @@ def statement_table(
             chosen = annual
         else:
             quarters = spans(item.id, PeriodType.QUARTERLY)
+            quarters = {**_from_ytd(item, spans(item.id, PeriodType.YTD), quarters), **quarters}
             chosen = {**quarters, **_q4(item, annual, quarters)}
         for start, end in chosen:  # every duration item defines the period ends
             if end not in starts or (start is not None and (starts[end] or end) > start):

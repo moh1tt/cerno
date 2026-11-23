@@ -26,7 +26,7 @@ any log line, so it never ends up in your logs or the browser.
 
 | Capability | What you get |
 |---|---|
-| `fundamentals.statements` | Income statement, balance sheet and cash flow, annual, mapped to US-GAAP concepts so they line up with SEC data |
+| `fundamentals.statements` | Income statement, balance sheet and cash flow, annual, mapped to US-GAAP concepts so they line up with SEC data. Fills [gaps in SEC filings](/cerno/fundamentals/#filling-gaps-with-other-providers) for watched companies |
 | `reference.profile` | Sector, industry, description, employees, IPO date, website |
 | `reference.search` | US symbol search |
 | `estimates.consensus` | Annual EPS, revenue and EBITDA consensus with high/low and analyst counts |

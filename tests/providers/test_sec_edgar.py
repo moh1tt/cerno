@@ -54,7 +54,9 @@ def test_classify_period() -> None:
     assert parse.classify_period(None, date(2024, 9, 28)) is PeriodType.INSTANT
     assert parse.classify_period(date(2024, 6, 30), date(2024, 9, 28)) is PeriodType.QUARTERLY
     assert parse.classify_period(date(2023, 10, 1), date(2024, 9, 28)) is PeriodType.ANNUAL
-    assert parse.classify_period(date(2023, 10, 1), date(2024, 6, 29)) is None  # 9-month YTD
+    assert parse.classify_period(date(2023, 10, 1), date(2024, 6, 29)) is PeriodType.YTD  # 9 mo
+    assert parse.classify_period(date(2023, 10, 1), date(2024, 3, 30)) is PeriodType.YTD  # 6 mo
+    assert parse.classify_period(date(2023, 10, 1), date(2024, 1, 31)) is None  # 4 months
 
 
 def test_filed_date_is_public_at_end_of_new_york_day() -> None:
@@ -67,7 +69,7 @@ def _entry(**kw: Any) -> dict[str, Any]:
     return base | {"filed": "2024-11-01"} | kw
 
 
-def test_concept_facts_keep_comparatives_and_skip_ytd() -> None:
+def test_concept_facts_keep_comparatives_and_ytd() -> None:
     units = {
         "USD": [
             _entry(start="2023-10-01", end="2024-09-28", val=391),
@@ -75,12 +77,14 @@ def test_concept_facts_keep_comparatives_and_skip_ytd() -> None:
             _entry(start="2022-09-25", end="2023-09-30", val=383),  # prior-year comparative
             _entry(start="2023-10-01", end="2024-06-29", val=296),  # 9-month YTD
             _entry(start="2024-06-30", end="2024-09-28", val=95),
+            _entry(start="2023-10-01", end="2024-02-15", val=1),  # odd span: dropped
         ]
     }
     facts = list(parse.concept_facts("us-gaap:Revenues", units, None))
     assert [(f.period_type, f.value) for f in facts] == [
         (PeriodType.ANNUAL, 391),
         (PeriodType.ANNUAL, 383),
+        (PeriodType.YTD, 296),
         (PeriodType.QUARTERLY, 95),
     ]
     annual = list(parse.concept_facts("us-gaap:Revenues", units, PeriodType.ANNUAL))
