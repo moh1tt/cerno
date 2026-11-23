@@ -91,6 +91,7 @@ artifacts = ["src/cerno/web_dist/"]
 "data/demo" = "cerno/_data/demo"
 "data/taxonomy" = "cerno/_data/taxonomy"
 "data/universe" = "cerno/_data/universe"
+"data/fundamentals" = "cerno/_data/fundamentals"
 
 [tool.ruff]
 line-length = 100

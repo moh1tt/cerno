@@ -33,6 +33,7 @@ COPY LICENSES LICENSES
 COPY data/demo data/demo
 COPY data/taxonomy data/taxonomy
 COPY data/universe data/universe
+COPY data/fundamentals data/fundamentals
 COPY src src
 COPY --from=web /src/web/dist src/cerno/web_dist
 RUN uv sync --locked --no-dev --no-editable \

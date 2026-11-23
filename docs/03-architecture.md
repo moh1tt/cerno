@@ -199,7 +199,9 @@ ticker_history(security_id, ticker, valid_from, valid_to)
 index_member(index_id, security_id, valid_from, valid_to)   -- e.g. sp500, from data/universe
 bar_1d(security_id, date, o,h,l,c,v, adj_close, provider)        -- also parquet-partitioned
 bar_1m(security_id, ts, o,h,l,c,v, provider)                      -- rolling window (default 30 d)
-fundamental_fact(issuer_id, concept, period_type, period_end, value, unit, filed_at, accession, provider)
+fundamental_fact(issuer_id, concept, period_type, period_start, period_end, value, unit, filed_at, accession, form,
+                 source_concept, provider)   -- concept = item id from data/fundamentals/xbrl_map.yaml
+shares_outstanding(issuer_id, as_of, shares, filed_at, provider)
 factor_score(issuer_id, date, factor, raw, z, pct_universe, pct_industry)
 document(id, type, provider, url, title, body_path, published_at, ingested_at)
 doc_entity(doc_id, issuer_id, confidence, sentiment, relevance)
@@ -226,7 +228,7 @@ Universe scope is configurable: default sync = watchlists + portfolio + S&P 500 
 |---|---|---|
 | `sync_universe` | daily 06:00 | SEC company tickers (free) + provider reference |
 | `sync_bars_daily` | 17:30 + on-demand when a ticker is opened | budget-aware |
-| `sync_fundamentals` | EDGAR filing watcher every 10 min (for tracked issuers) | PIT |
+| `sync_fundamentals` | daily 07:00 ET: tracked issuers (watched + S&P 500) older than 30 days, 150/run; other issuers on first open. EDGAR filing watcher every 10 min (P1-03d) | PIT |
 | `sync_news` | every 2–5 min for tracked issuers | dedupe, NLP enrich if `nlp` extra installed |
 | `compute_factors` | after bars/fundamentals | universe = tracked + S&P 500 |
 | `graph_refresh` | on start + weekly; extraction on new 10-K if LLM configured | merges bundled dataset with local extractions |
