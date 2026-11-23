@@ -10,8 +10,9 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
+from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
-from cerno.jobs import bars, classify, filings, fundamentals, identify
+from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -625,7 +626,95 @@ def sync_bars_daily(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
-def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: Storage) -> None:
+def sync_bars_intraday(
+    layer: ProviderLayer, storage: Storage, days: int = intraday.DEFAULT_DAYS
+) -> JobDefinition:
+    """1-minute bars for watched symbols, the rolling window, pruning: `cerno.jobs.intraday`."""
+
+    async def run(handle: JobHandle) -> str:
+        if not layer.router.chain(Capability.BARS_INTRADAY):
+            await handle.skip("No provider offers intraday prices; add Alpaca or Tiingo (free)")
+            return ""
+        if not intraday.stored_source(layer):
+            await handle.skip(
+                "Demo replays a simulated session; minutes are kept once Alpaca or Tiingo is added"
+            )
+            return ""
+        now = datetime.now(UTC)
+        watched = await asyncio.to_thread(_watched, storage)
+        todo = await asyncio.to_thread(intraday.listings, storage.duck, watched)
+        handle.info.unit = "symbols"
+        await handle.progress(0, len(todo), f"Updating minutes for {len(todo):,} watched symbols")
+
+        async def waiting(wait: timedelta) -> None:
+            minutes = max(1, round(wait.total_seconds() / 60))
+            await handle.advance(0, f"Provider's hourly limit reached; continuing in {minutes} min")
+
+        rows = failed = 0
+        stopped = ""
+        for listing in todo:
+            try:
+                got = await _within_budget(
+                    layer,
+                    lambda item=listing: intraday.fetch_recent(  # type: ignore[misc]
+                        layer, storage.duck, item, now, days, background=True
+                    ),
+                    MAX_PRICES_WAIT,
+                    waiting,
+                )
+                rows += got[1] if got else 0
+                while (
+                    n := await _within_budget(
+                        layer,
+                        lambda item=listing: intraday.backfill_one(  # type: ignore[misc]
+                            layer, storage.duck, item, now, days
+                        ),
+                        MAX_PRICES_WAIT,
+                        waiting,
+                    )
+                ) is not None:
+                    rows += n
+            except bars.NoHeadroomError:
+                stopped = "the rest of today's budget is kept for opening tickers"
+                break
+            except MissingCapabilityError:
+                stopped = "no provider offers intraday prices"
+                break
+            except AllProvidersFailedError as error:
+                failed += 1
+                if failed >= MAX_FAILURES:
+                    stopped = _failure(layer, error)
+                    break
+            await handle.advance()
+        pruned = await asyncio.to_thread(prune_minutes, storage.duck, now - timedelta(days=days))
+        if not todo and not pruned:
+            return "No watched symbols yet; tickers you open keep their minutes too"
+        parts = [f"{_plural(len(todo), 'watched symbol', 'watched symbols')}",
+                 f"{_plural(rows, 'minute', 'minutes')} added"]  # fmt: skip
+        if pruned:
+            parts.append(f"{pruned:,} older than {days} days removed")
+        if failed:
+            parts.append(f"{failed:,} failed")
+        if stopped:
+            parts.append(f"stopped: {stopped}")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "sync_bars_intraday",
+        "Intraday prices",
+        "intraday",
+        run,
+        schedule="20 16 * * 1-5",
+    )
+
+
+def register_builtin_jobs(
+    tracker: JobTracker,
+    layer: ProviderLayer,
+    storage: Storage,
+    *,
+    intraday_days: int = intraday.DEFAULT_DAYS,
+) -> None:
     classification = classify_issuers(layer, storage)
 
     identification = identify_securities(layer, storage)
@@ -643,4 +732,5 @@ def register_builtin_jobs(tracker: JobTracker, layer: ProviderLayer, storage: St
     tracker.register(identification)
     tracker.register(statements)
     tracker.register(prices)
+    tracker.register(sync_bars_intraday(layer, storage, intraday_days))
     tracker.register(watch_filings(layer, storage))

@@ -3,7 +3,7 @@ interactions:
     body: ''
     headers: {}
     method: GET
-    uri: https://data.alpaca.markets/v2/stocks/AAPL/bars?timeframe=5Min&start=2026-11-20T14%3A30%3A00Z&end=2026-11-20T14%3A44%3A00Z&adjustment=split&feed=sip&limit=10000
+    uri: https://data.alpaca.markets/v2/stocks/AAPL/bars?timeframe=5Min&start=2026-11-20T14%3A30%3A00Z&end=2026-11-20T14%3A44%3A00Z&adjustment=raw&feed=sip&limit=10000
   response:
     body:
       string: '{"bars":[{"t":"2026-11-20T14:30:00Z","o":229.8,"h":230.6,"l":229.5,"c":230.4,"v":1200000,"n":9000,"vw":230.1},{"t":"2026-11-20T14:35:00Z","o":230.4,"h":231.0,"l":230.2,"c":230.9,"v":640000,"n":5100,"vw":230.7},{"t":"2026-11-20T14:40:00Z","o":230.9,"h":231.2,"l":230.6,"c":231.1,"v":510000,"n":4300,"vw":230.9}],"symbol":"AAPL","next_page_token":null}'

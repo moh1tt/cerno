@@ -228,6 +228,7 @@ Universe scope is configurable: default sync = watchlists + portfolio + S&P 500 
 |---|---|---|
 | `sync_universe` | daily 06:00 | SEC company tickers (free) + provider reference |
 | `sync_bars_daily` | weekdays 17:30: tracked securities (watched, S&P 500, core ETFs) up to the last close, then history backfilled 5 years per call until the provider's first bar; on open, the missing range (≤ 2 years) in one call | raw bars + corporate actions; background keeps 20 % of daily/monthly budgets for interactive use |
+| `sync_bars_intraday` | weekdays 16:20: watched symbols' 1-minute bars up to now, then 7-day chunks back to the window start (`CERNO_INTRADAY_DAYS`, default 30); minutes older than the window removed; on open, the minutes since the last stored one (≤ 5 days) in one call | raw minutes; demo replay is served live, never stored; same 20 % reserve |
 | `sync_fundamentals` | daily 07:00 ET: tracked issuers (watched + S&P 500) older than 30 days or with a new report, 150/run; other issuers on first open | PIT |
 | `watch_filings` | every 10 min: SEC latest-filings feed (`filings.latest`) → `issuer.report_at`; refreshes tracked issuers with a new 10-K/10-Q at once (20/run), others on next open; one recheck 2 h after the filing if SEC's XBRL lagged | no retries; history capped per job |
 | `sync_news` | every 2–5 min for tracked issuers | dedupe, NLP enrich if `nlp` extra installed |

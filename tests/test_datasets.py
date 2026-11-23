@@ -96,6 +96,7 @@ def test_api_reports_demo_for_empty_datasets_in_demo_mode(client: TestClient) ->
         "universe",
         "classification",
         "prices",
+        "intraday",
         "fundamentals",
     ]
 
@@ -106,16 +107,16 @@ def test_api_reports_demo_for_empty_datasets_in_demo_mode(client: TestClient) ->
 
 def test_sync_now(client: TestClient) -> None:
     assert client.post("/api/v1/datasets/nope/sync", json={}).status_code == 404
-    r = client.post("/api/v1/datasets/intraday/sync", json={})
+    r = client.post("/api/v1/datasets/news/sync", json={})
     assert r.status_code == 409 and "can't be synced" in r.json()["detail"]
-    assert client.post("/api/v1/datasets/intraday/sync", content="x").status_code == 415
+    assert client.post("/api/v1/datasets/news/sync", content="x").status_code == 415
 
-    async def intraday(handle: JobHandle) -> str:
+    async def news(handle: JobHandle) -> str:
         return "ok"
 
     tracker: JobTracker = client.app.state.jobs  # type: ignore[attr-defined]
-    tracker.register(JobDefinition("sync_intraday", "Intraday", "intraday", intraday))
-    job = client.post("/api/v1/datasets/intraday/sync", json={}).json()
-    assert job["kind"] == "sync_intraday" and job["dataset"] == "intraday"
-    data = by_id(client)["intraday"]
+    tracker.register(JobDefinition("sync_news", "News", "news", news))
+    job = client.post("/api/v1/datasets/news/sync", json={}).json()
+    assert job["kind"] == "sync_news" and job["dataset"] == "news"
+    data = by_id(client)["news"]
     assert data["sync_available"] is True and data["job"]["id"] == job["id"]

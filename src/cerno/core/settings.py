@@ -68,6 +68,9 @@ class Settings(BaseSettings):
         default=None, description="Override the directory of the built SPA."
     )
     cerno_telemetry: bool = False
+    cerno_intraday_days: int = Field(
+        default=30, ge=1, le=365, description="Days of 1-minute bars kept for watched symbols."
+    )
     cerno_keyring: bool = Field(
         default=True,
         description=(

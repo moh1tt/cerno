@@ -24,6 +24,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/bars/{symbol}/intraday": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Intraday
+     * @description Intraday bars: the minutes since the last stored one are fetched first (one call).
+     */
+    get: operations["getIntradayBars"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/capabilities": {
     parameters: {
       query?: never;
@@ -575,6 +595,11 @@ export interface components {
       data: components["schemas"]["Health"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[IntradaySeries] */
+    Envelope_IntradaySeries_: {
+      data: components["schemas"]["IntradaySeries"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[Onboarding] */
     Envelope_Onboarding_: {
       data: components["schemas"]["Onboarding"];
@@ -729,6 +754,66 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** IntradayPoint */
+    IntradayPoint: {
+      /** C */
+      c: number;
+      /** H */
+      h: number;
+      /** L */
+      l: number;
+      /** O */
+      o: number;
+      /**
+       * T
+       * Format: date-time
+       * @description Bucket start (UTC).
+       */
+      t: string;
+      /** V */
+      v: number;
+    };
+    /** IntradaySeries */
+    IntradaySeries: {
+      adjust: components["schemas"]["Adjustment"];
+      /**
+       * Bars
+       * @description Oldest first.
+       */
+      bars: components["schemas"]["IntradayPoint"][];
+      /**
+       * End
+       * Format: date-time
+       */
+      end: string;
+      /** Extended */
+      extended: boolean;
+      /** Security Id */
+      security_id: string;
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string;
+      /**
+       * Stored
+       * @description From the stored window; false for demo's simulated replay (not stored).
+       */
+      stored: boolean;
+      /** Symbol */
+      symbol: string;
+      tf: components["schemas"]["IntradayTf"];
+      /**
+       * Window From
+       * @description Oldest time the window covers.
+       */
+      window_from: string | null;
+    };
+    /**
+     * IntradayTf
+     * @enum {string}
+     */
+    IntradayTf: "1m" | "5m" | "15m" | "1h";
     /** JobInfo */
     JobInfo: {
       /**
@@ -1114,6 +1199,46 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_BarSeries_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getIntradayBars: {
+    parameters: {
+      query?: {
+        tf?: components["schemas"]["IntradayTf"];
+        adjust?: components["schemas"]["Adjustment"];
+        /** @description Include pre- and after-market minutes (04:00-20:00 ET). */
+        extended?: boolean;
+        /** @description Default: depends on `tf`. */
+        from?: string | null;
+        /** @description Default: now. */
+        to?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_IntradaySeries_"];
         };
       };
       /** @description Validation Error */

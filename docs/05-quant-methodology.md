@@ -17,6 +17,7 @@
 - **Dividend** `D` (cash per share as paid) with `C` = raw close of the last session before the ex-date: price × `(1 − D/C)` (total-return series only). `D` and `C` are both as of that day, so no split correction is needed. Dividends with no prior close or `D ≥ C` are skipped.
 - `split` series = split factors only; `total` = split × dividend factors; `raw` = none.
 - **Market cap** on day `d` = raw close × the issuer's cover-page shares outstanding (all classes) from the latest filing public on or before `d` (filing date in New York time; as-of date when no filing date). Multi-class issuers are priced at the listing's close (an approximation).
+- **Intraday** minutes use the same factors by their New York date. 5m/15m/1h bars bucket New York time from the 09:30 open (`time_bucket`, origin 09:30), so the last hourly bar is 15:30–16:00: open = first minute's open, high/low = max/min, close = last minute's close, volume = sum. Regular session (09:30–15:59 start times) unless extended hours are asked for.
 
 ## 2. Factor definitions (composites = mean of available sub-metric z-scores, then re-z-scored)
 

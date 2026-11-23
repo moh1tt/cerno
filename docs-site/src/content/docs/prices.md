@@ -59,8 +59,29 @@ Each day's market cap is that day's close times the shares outstanding the compa
 reported by then (from its SEC filings), so a backtest never sees a share count before it was
 public.
 
+## Intraday bars
+
+With a provider that has intraday prices (Alpaca or Tiingo, both free), Cerno keeps
+**1-minute bars for the last 30 days** for the symbols on your watchlists and in your
+portfolios. Set `CERNO_INTRADAY_DAYS` in `.env` to keep more or fewer days.
+
+- **When you open a ticker**, the minutes since the last stored one are fetched (up to five
+  days, in one request).
+- **Every weekday at 4:20 PM Eastern**, the **Intraday prices** job updates watched symbols,
+  fills in the rest of the window, and removes minutes older than it.
+
+5-minute, 15-minute and hourly bars are built from the minutes, starting at the 9:30 AM open
+(so the last hourly bar is 3:30–4:00 PM). By default only regular trading hours are shown;
+pre- and after-market minutes are kept too and can be included.
+
+Tiingo's intraday data covers the IEX exchange only, a small share of all trading, so its
+volumes are much lower than the consolidated figures. Alpaca's free plan includes all
+exchanges, 15 minutes delayed.
+
+In demo mode, a simulated trading session replays around the current time. It isn't stored.
+
 ## Known gaps
 
 - **Exchange holidays** aren't in the calendar yet: on a holiday Cerno asks for a bar that
   doesn't exist and tries again after the next close.
-- **Intraday bars** and **live quotes** arrive next.
+- **Live quotes** arrive next.

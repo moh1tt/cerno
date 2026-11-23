@@ -78,7 +78,7 @@ def headroom(layer: ProviderLayer, capability: Capability) -> list[str]:
     return usable
 
 
-def _providers(layer: ProviderLayer, capability: Capability, background: bool) -> list[str] | None:
+def route(layer: ProviderLayer, capability: Capability, background: bool) -> list[str] | None:
     """`sources` for interactive calls (None when there are none: the router reports the
     missing capability); the headroom subset in the background."""
     if not background:
@@ -133,7 +133,7 @@ async def fetch_recent(
         routed = await layer.router.call(
             Capability.BARS_DAILY,
             BarsRequest(symbol=listing.ticker, start=start, end=end, adjust=Adjustment.RAW),
-            providers=_providers(layer, Capability.BARS_DAILY, background),
+            providers=route(layer, Capability.BARS_DAILY, background),
             use_cache=False,  # stored here; no second copy in the response cache
         )
         bars: list[Bar] = routed.data
@@ -169,7 +169,7 @@ async def backfill_one(
         routed = await layer.router.call(
             Capability.BARS_DAILY,
             BarsRequest(symbol=listing.ticker, start=start, end=end, adjust=Adjustment.RAW),
-            providers=_providers(layer, Capability.BARS_DAILY, background),
+            providers=route(layer, Capability.BARS_DAILY, background),
             use_cache=False,
         )
         bars: list[Bar] = routed.data
@@ -205,7 +205,7 @@ async def refresh_actions(
             routed = await layer.router.call(
                 capability,
                 SymbolRangeRequest(symbol=listing.ticker),
-                providers=_providers(layer, capability, background),
+                providers=route(layer, capability, background),
                 use_cache=False,
             )
             found[kind] = list(routed.data)
