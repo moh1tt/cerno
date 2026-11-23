@@ -190,9 +190,12 @@ Each UI feature declares required and optional capabilities. The API returns `me
 
 ```sql
 -- market.duckdb
-issuer(id, name, cik, lei, country, sector, industry, description, website)
-security(id, issuer_id, figi, ticker, exchange, type, active, listed_at, delisted_at)
+issuer(id, name, cik, lei, country, sector, industry, description, website,
+       sic, classified_by, profiled_at, profile_provider)   -- sector/industry = data/taxonomy ids
+security(id, issuer_id, figi, ticker, exchange, type, active, listed_at, delisted_at,
+         tracks)                                            -- ETFs: sector/industry followed
 ticker_history(security_id, ticker, valid_from, valid_to)
+index_member(index_id, security_id, valid_from, valid_to)   -- e.g. sp500, from data/universe
 bar_1d(security_id, date, o,h,l,c,v, adj_close, provider)        -- also parquet-partitioned
 bar_1m(security_id, ts, o,h,l,c,v, provider)                      -- rolling window (default 30 d)
 fundamental_fact(issuer_id, concept, period_type, period_end, value, unit, filed_at, accession, provider)

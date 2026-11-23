@@ -81,6 +81,7 @@ def profile(row: dict[str, Any]) -> Profile | None:
         exchange=row.get("primary_exchange") or None,
         country=(row.get("locale") or "").upper() or None,
         currency=(row.get("currency_name") or "").upper() or None,
+        sic=str(row["sic_code"]) if row.get("sic_code") else None,
         industry=row.get("sic_description") or None,
         description=row.get("description") or None,
         website=row.get("homepage_url") or None,

@@ -38,8 +38,11 @@ def test_parse_cron() -> None:
 
 
 def test_schedules_api(client: TestClient) -> None:
-    [universe] = client.get("/api/v1/jobs/schedules").json()["data"]
-    assert universe["kind"] == "sync_universe" and universe["cron"] == "0 6 * * *"
+    schedules = {s["kind"]: s for s in client.get("/api/v1/jobs/schedules").json()["data"]}
+    assert list(schedules) == ["sync_universe", "classify_issuers"]
+    assert schedules["classify_issuers"]["cron"] == "30 6 * * *"
+    universe = schedules["sync_universe"]
+    assert universe["cron"] == "0 6 * * *"
     assert universe["default_cron"] == "0 6 * * *" and universe["enabled"] is True
     nxt = datetime.fromisoformat(universe["next_run_at"]).astimezone(ET)
     assert (nxt.hour, nxt.minute) == (6, 0) and universe["last_run"] is None
@@ -71,13 +74,15 @@ def test_history_survives_restart_and_interrupted_runs_are_closed(settings: Sett
             s.add(JobRun(job_id="sync_universe", status="running", started_at=datetime.now(UTC)))
 
     with TestClient(create_app(settings, serve_spa=False)) as client:
-        [universe] = client.get("/api/v1/jobs/schedules").json()["data"]
+        data = client.get("/api/v1/jobs/schedules").json()["data"]
+        universe = next(s for s in data if s["kind"] == "sync_universe")
         assert universe["cron"] == "15 5 * * *"  # override kept
         assert universe["last_run"]["state"] == "failed"
         assert universe["last_run"]["message"] == INTERRUPTED
         storage = client.app.state.storage  # type: ignore[attr-defined]
         with storage.sessions() as s:
-            states = sorted(r.status for r in s.query(JobRun).all())
+            runs = s.query(JobRun).filter_by(job_id="sync_universe").all()
+            states = sorted(r.status for r in runs)
         assert states == ["failed", "succeeded"]
         # Bootstrap reruns it: the last saved run failed (interrupted).
         plan = client.post("/api/v1/jobs/bootstrap", json={}).json()["data"]
@@ -101,7 +106,8 @@ async def test_failed_scheduled_runs_retry_twice(storage: Storage) -> None:
 
     tracker = JobTracker()
     tracker.register(JobDefinition("sync_x", "X", None, flaky, schedule="0 1 * * *"))
-    now = datetime(2026, 11, 23, 12, tzinfo=UTC)
+    # In the future, so APScheduler never treats a retry as already due.
+    now = datetime.now(UTC).replace(microsecond=0) + timedelta(days=1)
     scheduler = JobScheduler(tracker, storage.sessions, now=lambda: now)
     scheduler.start()
     try:

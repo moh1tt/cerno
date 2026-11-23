@@ -215,3 +215,148 @@ async def test_sync_universe_skips_or_fails_in_plain_words(tmp_path: Path) -> No
         assert handle.info.message == "SEC EDGAR rejected the key"
     finally:
         storage.close()
+
+
+# --- core ETFs and index membership (MD-14) ----------------------------------------------
+
+
+def test_core_etfs_retype_listed_trusts_and_add_the_rest() -> None:
+    from cerno.jobs.universe import with_core_etfs
+    from cerno.reference.lists import Etf, EtfCategory
+
+    etfs = [
+        Etf("SPY", "SPDR S&P 500 ETF Trust", EtfCategory.BROAD_MARKET, None),
+        Etf("XLK", "Technology Select Sector SPDR Fund", EtfCategory.SECTOR, "technology"),
+    ]
+    out = with_core_etfs([ref("spy", "884394", "SPDR S&P 500 ETF TRUST"), ref("AAPL")], etfs)
+    by_symbol = {r.symbol.upper(): r for r in out}
+    assert by_symbol["SPY"].security_type == "etf" and by_symbol["SPY"].cik == "884394"
+    assert by_symbol["XLK"].security_type == "etf" and by_symbol["XLK"].cik is None
+    assert by_symbol["AAPL"].security_type is None
+    plan = plan_universe([], out, **minting())
+    xlk = next(s for s in plan.upserts if s.ticker == "XLK")
+    assert xlk.type == "etf" and xlk.issuer_id.startswith("iss_x")
+
+
+def member(ticker: str, added: date | None = None) -> Any:
+    from cerno.reference.lists import IndexMember
+
+    return IndexMember(ticker, "0000000001", ticker, added)
+
+
+def test_index_plan_adds_removes_and_never_drops_unresolved() -> None:
+    from cerno.jobs.universe import plan_index
+
+    plan = plan_index(
+        [member("AAA", date(1990, 1, 2)), member("BBB"), member("NEW"), member("ZZZ")],
+        current={"s_bbb": "BBB", "s_old": "OLD", "s_ren": "ZZZ"},  # s_ren was renamed to ZZZ
+        active={"AAA": "s_aaa", "BBB": "s_bbb", "ZZZ": "s_ren"},
+        seen_before=set(),
+        today=D2,
+    )
+    assert plan.added == [("s_aaa", date(1990, 1, 2))]  # listed date when known
+    assert plan.removed == ["s_old"]
+    assert plan.unmatched == ["NEW"] and plan.members == 4
+
+    again = plan_index(
+        [member("AAA", date(1990, 1, 2)), member("FUT", date(2099, 1, 1))],
+        current={},
+        active={"AAA": "s_aaa", "FUT": "s_fut"},
+        seen_before={"s_aaa"},  # left once: back from today, not from its first add date
+        today=D2,
+    )
+    assert again.added == [("s_aaa", D2), ("s_fut", D2)]
+
+
+def _open_members(duck: DuckDB) -> set[str]:
+    with duck.cursor() as cur:
+        rows = cur.execute(
+            "SELECT s.ticker FROM index_member m JOIN security s ON s.id = m.security_id "
+            "WHERE m.valid_to IS NULL"
+        ).fetchall()
+    return {str(r[0]) for r in rows}
+
+
+def _members_on(duck: DuckDB, day: date) -> set[str]:
+    with duck.cursor() as cur:
+        rows = cur.execute(
+            "SELECT s.ticker FROM index_member m JOIN security s ON s.id = m.security_id "
+            "WHERE m.valid_from <= ? AND (m.valid_to IS NULL OR m.valid_to > ?)",
+            [day, day],
+        ).fetchall()
+    return {str(r[0]) for r in rows}
+
+
+UNIVERSE = [f"T{i}" for i in range(8)]
+
+
+@settings(max_examples=25, deadline=None)
+@given(st.lists(st.sets(st.sampled_from(UNIVERSE)), min_size=1, max_size=6))
+def test_membership_as_of_each_day_matches_that_days_list(days: list[set[str]]) -> None:
+    """Point in time: replaying daily lists, the members valid on day N are day N's list."""
+    import tempfile
+
+    from cerno.jobs.universe import apply_lists, load_index_state, plan_index
+
+    with tempfile.TemporaryDirectory() as tmp:
+        storage = open_storage(DataDir(Path(tmp) / "data"))
+        try:
+            duck = storage.duck
+            feed = [ref(t, str(100 + i)) for i, t in enumerate(UNIVERSE)]
+            apply_plan(duck, plan_universe([], feed, **minting()), D1)
+            start = date(2026, 1, 5)
+            for offset, listed in enumerate(days):
+                today = date.fromordinal(start.toordinal() + offset)
+                current, active, seen = load_index_state(duck, "test")
+                plan = plan_index(
+                    [member(t) for t in sorted(listed)],
+                    current=current,
+                    active=active,
+                    seen_before=seen,
+                    today=today,
+                )
+                apply_lists(duck, "test", plan, [], today)
+                assert _open_members(duck) == listed
+            for offset, listed in enumerate(days):
+                day = date.fromordinal(start.toordinal() + offset)
+                assert _members_on(duck, day) == listed
+        finally:
+            storage.close()
+
+
+def test_sync_universe_adds_etfs_and_sp500_outside_demo(tmp_path: Path) -> None:
+    import asyncio
+
+    from cerno.jobs.builtin import sync_universe
+    from cerno.jobs.tracker import JobTracker
+
+    class Router:
+        async def call(self, *args: object, **kwargs: object) -> object:
+            refs = [ref("AAPL", "320193", "Apple"), ref("SPY", "884394", "SPDR S&P 500")]
+            return SimpleNamespace(data=refs, provider="sec_edgar")
+
+    layer = SimpleNamespace(router=Router(), registry=SimpleNamespace(get=lambda _id: None))
+    storage = open_storage(DataDir(tmp_path / "data"))
+    launched: list[str] = []
+
+    async def then() -> None:
+        launched.append("classify")
+
+    async def go() -> str:
+        tracker = JobTracker()
+        handle = await tracker.create("sync_universe", "Universe")
+        return await sync_universe(layer, storage, then=then).run(handle)  # type: ignore[arg-type]
+
+    try:
+        message = asyncio.run(go())
+        assert "1 S&P 500 members (502 not found)" in message
+        assert message.endswith("from sec_edgar")
+        assert launched == ["classify"]
+        with storage.duck.cursor() as cur:
+            types = dict(cur.execute("SELECT ticker, type FROM security").fetchall())
+            tracks = cur.execute("SELECT tracks FROM security WHERE ticker = 'XLK'").fetchone()
+        assert types["SPY"] == "etf" and types["XLK"] == "etf" and types["AAPL"] is None
+        assert tracks == ("technology",)
+        assert _open_members(storage.duck) == {"AAPL"}
+    finally:
+        storage.close()

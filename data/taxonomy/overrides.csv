@@ -1,0 +1,55 @@
+cik,industry,company,reason
+0001652044,interactive_media,Alphabet Inc.,SIC 7370 (computer services); search and video platforms
+0001326801,interactive_media,Meta Platforms,SIC 7370 (computer services); social platforms
+0001713445,interactive_media,Reddit,SIC 7374 (data processing); social platform
+0001751008,software,AppLovin,SIC 7370; app advertising software
+0001327811,software,Workday,SIC 7374 (data processing); enterprise software
+0000814547,software,Fair Isaac (FICO),SIC 7389 (business services NEC); scoring software
+0001086222,it_services,Akamai Technologies,SIC 7389 (business services NEC); content delivery and cloud
+0001467373,it_services,Accenture,SIC 7389 (business services NEC); IT consulting
+0001383312,it_services,Broadridge Financial Solutions,SIC 7389 (business services NEC); fintech outsourcing
+0001402057,it_services,CDW,SIC 5961 (catalog retail); IT reseller and services
+0001403161,payments,Visa,SIC 7389 (business services NEC)
+0001141391,payments,Mastercard,SIC 7389 (business services NEC)
+0001633917,payments,PayPal,SIC 7389 (business services NEC)
+0000798354,payments,Fiserv,SIC 7389 (business services NEC)
+0001136893,payments,Fidelity National Information Services,SIC 7389 (business services NEC)
+0001123360,payments,Global Payments,SIC 7389 (business services NEC)
+0001175454,payments,Corpay,SIC 7389 (business services NEC)
+0001512673,payments,Block,SIC 7372 (software); payments and banking apps
+0001679788,capital_markets,Coinbase Global,SIC 6199 (finance services); crypto exchange and brokerage
+0001408198,exchanges_data,MSCI,SIC 7389 (business services NEC); index and analytics data
+0001013237,exchanges_data,FactSet Research Systems,SIC 7370 (computer services); financial data
+0001442145,exchanges_data,Verisk Analytics,SIC 7374 (data processing); insurance data and analytics
+0001057352,real_estate_services,CoStar Group,SIC 7389 (business services NEC); real estate data and marketplaces
+0001065088,broadline_retail,eBay,SIC 7389 (business services NEC); online marketplace
+0001792789,consumer_services,DoorDash,SIC 7389 (business services NEC); delivery platform
+0001543151,rail_ground_transport,Uber Technologies,SIC 7389 (business services NEC); ride-hailing and delivery
+0000946581,entertainment,Take-Two Interactive,SIC 7372 (software); video games
+0001744489,entertainment,Walt Disney,SIC 7990 (amusement and recreation); studios and streaming
+0001335258,entertainment,Live Nation Entertainment,SIC 7900 (amusement and recreation); live events
+0001973266,entertainment,TKO Group Holdings,SIC 7900 (amusement and recreation); sports entertainment
+0000804328,semiconductors,Qualcomm,SIC 3663 (communications equipment); chip designer
+0002115436,oil_gas_integrated,ExxonMobil Holdings,SIC 2911 (refining); integrated major
+0000093410,oil_gas_integrated,Chevron,SIC 2911 (refining); integrated major
+0001163165,oil_gas_production,ConocoPhillips,SIC 2911 (refining); exploration and production since its 2012 spin-off
+0000066740,conglomerates,3M,SIC 3841 (medical instruments); diversified industrial
+0000773840,conglomerates,Honeywell International,SIC 3724 (aircraft engines); diversified industrial
+0000040545,aerospace_defense,GE Aerospace,SIC 3600 (electrical equipment); jet engines
+0001781335,industrial_machinery,Otis Worldwide,SIC 3600 (electrical equipment); elevators and escalators
+0000075362,heavy_machinery,PACCAR,SIC 3711 (motor vehicles); heavy trucks
+0000815097,lodging_leisure,Carnival,SIC 4400 (water transportation); cruise line
+0000884887,lodging_leisure,Royal Caribbean Cruises,SIC 4400 (water transportation); cruise line
+0001513761,lodging_leisure,Norwegian Cruise Line Holdings,SIC 4400 (water transportation); cruise line
+0000055785,household_personal_products,Kimberly-Clark,SIC 2670 (converted paper); tissues and diapers
+0000089800,specialty_chemicals,Sherwin-Williams,SIC 5200 (building materials retail); paints and coatings
+0000001800,medical_devices,Abbott Laboratories,SIC 2834 (pharmaceuticals); devices and diagnostics are most of sales
+0000313616,diagnostics_research,Danaher,SIC 3823 (industrial instruments); life-science and diagnostics tools
+0000097745,diagnostics_research,Thermo Fisher Scientific,SIC 3829 (measuring devices); life-science tools
+0000879169,biotechnology,Incyte,SIC 8731 (commercial research); biopharma
+0001692819,independent_power,Vistra,SIC 4911 (electric services); competitive power producer
+0001868275,independent_power,Constellation Energy,SIC 4911 (electric services); competitive power producer
+0000024741,electronic_components,Corning,SIC 3357 (insulated wire); glass and optical components
+0000006951,semiconductor_equipment,Applied Materials,SIC 3674 (semiconductors); wafer fabrication equipment
+0000319201,semiconductor_equipment,KLA,SIC 3827 (optical instruments); wafer inspection equipment
+0000097210,semiconductor_equipment,Teradyne,SIC 3825 (electrical test instruments); semiconductor test equipment

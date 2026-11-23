@@ -20,7 +20,7 @@ Without it the provider stays off and `cerno doctor` reminds you.
 | Capability | What you get |
 |---|---|
 | `reference.search`, `reference.universe` | SEC's list of ~10,000 listed operating companies |
-| `reference.profile` | Name, CIK, exchange, SIC industry, country, website |
+| `reference.profile` | Name, CIK, exchange, SIC industry (classifies companies, see [Sectors & industries](/taxonomy/)), country, website |
 | `fundamentals.facts_asreported` | XBRL facts exactly as filed, every filing's version (point-in-time) |
 | `fundamentals.shares` | Cover-page shares outstanding (all classes summed) |
 | `filings.list`, `filings.document` | The latest ~1,000 filings per company and their text |
