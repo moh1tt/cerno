@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/moh1tt/cerno/compare/v0.1.8...v0.1.9) (2026-11-23)
+
+
+### Features
+
+* **search:** security search and ⌘K (P1-05) ([81ad7ad](https://github.com/moh1tt/cerno/commit/81ad7ada037236f10974152b837e9ecc1c40ada4))
+
 ## [0.1.8](https://github.com/moh1tt/cerno/compare/v0.1.7...v0.1.8) (2026-11-23)
 
 
