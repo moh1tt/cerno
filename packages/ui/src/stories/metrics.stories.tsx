@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Story } from "@ladle/react";
+import { useState } from "react";
 
 import { ConfidencePill } from "../components/confidence-pill";
 import { DeltaBadge } from "../components/delta-badge";
 import { PercentileBar } from "../components/percentile-bar";
+import { Slider } from "../components/slider";
 import { ProgressBar } from "../components/progress-bar";
 import { StatGrid } from "../components/stat-grid";
 
@@ -82,3 +84,42 @@ export const ProgressBars: Story = () => (
     ))}
   </div>
 );
+
+export const Sliders: Story = () => {
+  const [growth, setGrowth] = useState(0.08);
+  const [wacc, setWacc] = useState(0.09);
+  const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+  return (
+    <div className="flex max-w-sm flex-col gap-6 rounded-card border border-subtle bg-surface p-4">
+      <Slider
+        label="Revenue growth, years 1-5"
+        value={growth}
+        min={-0.1}
+        max={0.4}
+        step={0.005}
+        onChange={setGrowth}
+        format={pct}
+        mark={{ value: 0.055, label: "5-yr history" }}
+      />
+      <Slider
+        label="WACC"
+        value={wacc}
+        min={0.04}
+        max={0.16}
+        step={0.0025}
+        onChange={setWacc}
+        format={pct}
+        hint="Discount rate"
+      />
+      <Slider
+        label="Disabled"
+        value={0.5}
+        min={0}
+        max={1}
+        step={0.1}
+        onChange={() => {}}
+        disabled
+      />
+    </div>
+  );
+};

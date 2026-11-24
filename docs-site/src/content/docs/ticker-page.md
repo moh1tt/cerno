@@ -84,7 +84,35 @@ Ten periods show, newest on the left.
   restatements. By default you see the latest filed figures.
 - **CSV** and **XLSX** download the table as shown (values in dollars, not common size).
 
+## Valuation
+
+**Multiples vs their own history.** P/E, EV/EBITDA, EV/Sales and P/FCF, weekly over 5 or
+10 years. The shaded band is the rolling five-year mean ± one standard deviation, and the
+badge gives today's percentile within the window. Each week uses the trailing-twelve-month
+figures *as first reported* and public by that week's close, so history never uses later
+information. Hover a chart to read any week. Multiples are blank where the denominator is
+zero or negative (for example losses).
+
+**Discounted cash flow.** A three-stage model: revenue grows at your rate for five years,
+the growth fades in a straight line to terminal growth over years six to ten, and a growing
+perpetuity follows. Free cash flow is revenue times your margin.
+
+- Four sliders: growth, free-cash-flow margin, discount rate (WACC) and terminal growth.
+  Marks show the history, TTM and computed defaults. Arrow keys move a slider one step.
+- **WACC** = E/V·(r_f + β·5%) + D/V·r_d·(1−t). r_f is the 10-year Treasury from FRED; without
+  a free FRED key Cerno uses 4.25% and says so. β is the 2-year weekly beta, r_d is interest
+  expense over debt, and t is the effective tax rate.
+- The **sensitivity table** shows the value per share across ±1 point of WACC and ±0.5 point
+  of terminal growth; the outlined cell is your current pair.
+- **What the price implies** (reverse DCF): the constant yearly free-cash-flow growth over ten
+  years that makes the model equal today's enterprise value, next to the last five years'
+  revenue growth and your assumption.
+- Your assumptions are saved per ticker in this browser. **Reset** returns to the defaults.
+
+The model reruns in your browser as you drag; Cerno's tests check it against the server's
+Python implementation. Research only, not advice.
+
 ## Tabs and shortcuts
 
-Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart and Financials are
-ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.
+Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart, Financials and
+Valuation are ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.

@@ -50,6 +50,7 @@ export { PriceTicker, type PriceTickerProps } from "./components/price-ticker";
 export { Monogram, type MonogramProps, tileColor } from "./components/monogram";
 export { ProviderBadge, type ProviderBadgeProps } from "./components/provider-badge";
 export { Sparkline, type SparklineProps, sparklineGeometry } from "./components/sparkline";
+export { Slider, type SliderProps } from "./components/slider";
 export { type StatItem, StatGrid, type StatGridProps } from "./components/stat-grid";
 export { EmptyState, ErrorState, Loading, Skeleton, SkeletonText } from "./components/states";
 export {

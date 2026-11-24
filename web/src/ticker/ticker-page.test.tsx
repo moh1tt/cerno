@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import type { Security, Snapshot } from "../lib/api/use-security";
 import { mergeQuote } from "../lib/live/bars";
@@ -146,6 +146,72 @@ const FUNDAMENTALS = {
   shares_outstanding: [],
 };
 
+const weeks = (n: number, value: (i: number) => number) =>
+  Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(2021, 0, 1 + 7 * i));
+    const v = value(i);
+    return { date: d.toISOString().slice(0, 10), value: v, mean: 30, upper: 34, lower: 26 };
+  });
+
+const VALUATION = {
+  symbol: "AAPL",
+  as_of: "2026-11-20",
+  price: 100,
+  market_cap: 1000,
+  enterprise_value: 1100,
+  history_from: "2010-01-04",
+  multiples: [
+    {
+      id: "pe_hist",
+      points: weeks(260, (i) => 20 + i / 13),
+      current: 40,
+      percentile_5y: 0.97,
+      percentile_10y: 0.98,
+    },
+    {
+      id: "ev_ebitda",
+      points: weeks(260, () => 22),
+      current: 22,
+      percentile_5y: 0.5,
+      percentile_10y: 0.5,
+    },
+    {
+      id: "ev_sales",
+      points: weeks(260, () => 8),
+      current: 8,
+      percentile_5y: 0.5,
+      percentile_10y: 0.5,
+    },
+    {
+      id: "p_fcf",
+      points: weeks(260, () => 30),
+      current: 30,
+      percentile_5y: 0.5,
+      percentile_10y: 0.5,
+    },
+  ],
+  dcf: {
+    revenue: 1000,
+    fcff: 180,
+    margin: 0.18,
+    growth: 0.12,
+    growth_source: "history",
+    growth_5y: 0.1,
+    debt: 150,
+    cash: 300,
+    shares: 50,
+    beta: 1.1,
+    risk_free: 0.0425,
+    risk_free_source: "default",
+    erp: 0.05,
+    cost_of_debt: 0.05,
+    tax_rate: 0.2,
+    wacc: 0.09,
+    terminal_growth: 0.025,
+    implied_growth: 0.05,
+  },
+};
+
 function renderAt(path: string, security: Security | null) {
   vi.stubGlobal(
     "fetch",
@@ -155,6 +221,11 @@ function renderAt(path: string, security: Security | null) {
         new Response(JSON.stringify(body), {
           status,
           headers: { "Content-Type": "application/json" },
+        });
+      if (url.pathname.startsWith("/api/v1/valuation/"))
+        return json({
+          data: VALUATION,
+          meta: { delayed: false, missing_capabilities: ["macro.series"] },
         });
       if (url.pathname.startsWith("/api/v1/fundamentals/"))
         return json({
@@ -230,7 +301,7 @@ describe("Ticker page", () => {
     ).toBeInTheDocument();
     expect(router.state.location.search).toEqual({ tab: "financials" });
     fireEvent.keyDown(window, { key: "]" });
-    expect(await screen.findByText(/Valuation arrives in/)).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Valuation multiples" })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "[" });
     fireEvent.keyDown(window, { key: "[" });
     fireEvent.keyDown(window, { key: "[" }); // valuation → financials → chart → overview
@@ -259,6 +330,35 @@ describe("Ticker page", () => {
     expect(router.state.location.search).toMatchObject({ row: "gross_profit" });
     fireEvent.click(within(section).getByRole("radio", { name: "Quarterly" }));
     expect(router.state.location.search).toMatchObject({ per: "quarterly", row: "gross_profit" });
+  });
+
+  it("shows multiples with percentiles and an interactive DCF that is saved per symbol", async () => {
+    localStorage.removeItem("cerno.dcf");
+    renderAt("/t/AAPL?tab=valuation", AAPL);
+    const multiples = await screen.findByRole("region", { name: "Valuation multiples" });
+    const pe = within(multiples).getByRole("article", { name: "P/E" });
+    expect(within(pe).getByText("40.0×")).toBeInTheDocument();
+    expect(within(pe).getByText("97th percentile · 5Y")).toBeInTheDocument();
+
+    // Defaults: the dcf-cases.json case 0 inputs give $99.63 a share (Python fixture).
+    const result = screen.getByRole("region", { name: "DCF result" });
+    // The headline and the grid's centre cell (current WACC and terminal growth).
+    expect(within(result).getAllByText("$99.63")).toHaveLength(2);
+    const growth = screen.getByRole("slider", { name: "Revenue growth, years 1–5" });
+    expect(growth).toHaveAttribute("aria-valuetext", "12.0%");
+    growth.focus();
+    fireEvent.keyDown(growth, { key: "ArrowRight" });
+    await waitFor(() => expect(growth).toHaveAttribute("aria-valuetext", "12.3%"));
+    expect(within(result).queryAllByText("$99.63")).toHaveLength(0);
+    expect(
+      JSON.parse(localStorage.getItem("cerno.dcf") ?? "{}").state.bySymbol.AAPL.growth,
+    ).toBeCloseTo(0.1225);
+
+    const reverse = screen.getByRole("region", { name: "Reverse DCF" });
+    expect(within(reverse).getByText(/the market prices in/)).toBeInTheDocument();
+    expect(screen.getByText("Consensus (needs an estimates provider)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(await within(result).findAllByText("$99.63")).toHaveLength(2);
   });
 
   it("shows Snapshot insights with tone icons and opens their evidence on the chart", async () => {

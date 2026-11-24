@@ -521,6 +521,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/valuation/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Valuation
+     * @description Multiples history (EQ-30) and DCF defaults (EQ-32, EQ-33), point in time.
+     */
+    get: operations["getValuation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -530,6 +550,25 @@ export interface components {
      * @enum {string}
      */
     Adjustment: "raw" | "split" | "total";
+    /** BandPointOut */
+    BandPointOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Lower */
+      lower: number | null;
+      /**
+       * Mean
+       * @description Rolling 5-year mean (metric `multiple_band`).
+       */
+      mean: number | null;
+      /** Upper */
+      upper: number | null;
+      /** Value */
+      value: number | null;
+    };
     /** BarEvent */
     BarEvent: {
       /**
@@ -781,6 +820,72 @@ export interface components {
        */
       sync_available: boolean;
     };
+    /** DcfOut */
+    DcfOut: {
+      /** Beta */
+      beta: number;
+      /**
+       * Cash
+       * @description Cash, equivalents and short-term investments.
+       */
+      cash: number;
+      /** Cost Of Debt */
+      cost_of_debt: number;
+      /** Debt */
+      debt: number;
+      /** Erp */
+      erp: number;
+      /**
+       * Fcff
+       * @description TTM free cash flow to the firm (`fcff_ttm`).
+       */
+      fcff: number | null;
+      /**
+       * Growth
+       * @description Default revenue growth for years 1-5.
+       */
+      growth: number;
+      /**
+       * Growth 5Y
+       * @description Historical revenue CAGR (about 5 years).
+       */
+      growth_5y: number | null;
+      /**
+       * Growth Source
+       * @enum {string}
+       */
+      growth_source: "history" | "default";
+      /**
+       * Implied Growth
+       * @description Reverse DCF (`reverse_dcf_growth`) at the default WACC.
+       */
+      implied_growth: number | null;
+      /**
+       * Margin
+       * @description FCFF / revenue (TTM).
+       */
+      margin: number | null;
+      /**
+       * Revenue
+       * @description TTM revenue, the model's base year.
+       */
+      revenue: number | null;
+      /** Risk Free */
+      risk_free: number;
+      /**
+       * Risk Free Source
+       * @enum {string}
+       */
+      risk_free_source: "fred" | "default";
+      /** Shares */
+      shares: number | null;
+      /** Tax Rate */
+      tax_rate: number;
+      /** Terminal Growth */
+      terminal_growth: number;
+      /** Wacc */
+      wacc: number;
+    };
     /** Envelope[BarSeries] */
     Envelope_BarSeries_: {
       data: components["schemas"]["BarSeries"];
@@ -824,6 +929,11 @@ export interface components {
     /** Envelope[SnapshotOut] */
     Envelope_SnapshotOut_: {
       data: components["schemas"]["SnapshotOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[ValuationOut] */
+    Envelope_ValuationOut_: {
+      data: components["schemas"]["ValuationOut"];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[list[BootstrapItem]] */
@@ -1331,6 +1441,28 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** MultipleOut */
+    MultipleOut: {
+      /** Current */
+      current: number | null;
+      /**
+       * Id
+       * @description Metric registry id.
+       */
+      id: string;
+      /** Percentile 10Y */
+      percentile_10y: number | null;
+      /**
+       * Percentile 5Y
+       * @description Metric `multiple_percentile`, 5 years.
+       */
+      percentile_5y: number | null;
+      /**
+       * Points
+       * @description Weekly, oldest first, up to 10 years.
+       */
+      points: components["schemas"]["BandPointOut"][];
+    };
     /** Onboarding */
     Onboarding: {
       /** Available Lists */
@@ -1758,6 +1890,30 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** ValuationOut */
+    ValuationOut: {
+      /**
+       * As Of
+       * @description Last close used.
+       */
+      as_of: string | null;
+      dcf: components["schemas"]["DcfOut"] | null;
+      /** Enterprise Value */
+      enterprise_value: number | null;
+      /**
+       * History From
+       * @description First stored daily bar.
+       */
+      history_from: string | null;
+      /** Market Cap */
+      market_cap: number | null;
+      /** Multiples */
+      multiples: components["schemas"]["MultipleOut"][];
+      /** Price */
+      price: number | null;
+      /** Symbol */
+      symbol: string;
     };
     /**
      * View
@@ -2556,6 +2712,40 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_SnapshotOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getValuation: {
+    parameters: {
+      query?: {
+        /** @description Value as known at the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_ValuationOut_"];
         };
       };
       /** @description Validation Error */

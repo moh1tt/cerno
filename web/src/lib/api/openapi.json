@@ -6,6 +6,63 @@
         "title": "Adjustment",
         "type": "string"
       },
+      "BandPointOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rolling 5-year mean (metric `multiple_band`).",
+            "title": "Mean"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": ["date", "value", "mean", "upper", "lower"],
+        "title": "BandPointOut",
+        "type": "object"
+      },
       "BarEvent": {
         "properties": {
           "kind": {
@@ -475,6 +532,155 @@
         "title": "DatasetHealth",
         "type": "object"
       },
+      "DcfOut": {
+        "properties": {
+          "beta": {
+            "title": "Beta",
+            "type": "number"
+          },
+          "cash": {
+            "description": "Cash, equivalents and short-term investments.",
+            "title": "Cash",
+            "type": "number"
+          },
+          "cost_of_debt": {
+            "title": "Cost Of Debt",
+            "type": "number"
+          },
+          "debt": {
+            "title": "Debt",
+            "type": "number"
+          },
+          "erp": {
+            "title": "Erp",
+            "type": "number"
+          },
+          "fcff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TTM free cash flow to the firm (`fcff_ttm`).",
+            "title": "Fcff"
+          },
+          "growth": {
+            "description": "Default revenue growth for years 1-5.",
+            "title": "Growth",
+            "type": "number"
+          },
+          "growth_5y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Historical revenue CAGR (about 5 years).",
+            "title": "Growth 5Y"
+          },
+          "growth_source": {
+            "enum": ["history", "default"],
+            "title": "Growth Source",
+            "type": "string"
+          },
+          "implied_growth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reverse DCF (`reverse_dcf_growth`) at the default WACC.",
+            "title": "Implied Growth"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "FCFF / revenue (TTM).",
+            "title": "Margin"
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TTM revenue, the model's base year.",
+            "title": "Revenue"
+          },
+          "risk_free": {
+            "title": "Risk Free",
+            "type": "number"
+          },
+          "risk_free_source": {
+            "enum": ["fred", "default"],
+            "title": "Risk Free Source",
+            "type": "string"
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares"
+          },
+          "tax_rate": {
+            "title": "Tax Rate",
+            "type": "number"
+          },
+          "terminal_growth": {
+            "title": "Terminal Growth",
+            "type": "number"
+          },
+          "wacc": {
+            "title": "Wacc",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenue",
+          "fcff",
+          "margin",
+          "growth",
+          "growth_source",
+          "growth_5y",
+          "debt",
+          "cash",
+          "shares",
+          "beta",
+          "risk_free",
+          "risk_free_source",
+          "erp",
+          "cost_of_debt",
+          "tax_rate",
+          "wacc",
+          "terminal_growth",
+          "implied_growth"
+        ],
+        "title": "DcfOut",
+        "type": "object"
+      },
       "Envelope_BarSeries_": {
         "properties": {
           "data": {
@@ -590,6 +796,19 @@
         },
         "required": ["data"],
         "title": "Envelope[SnapshotOut]",
+        "type": "object"
+      },
+      "Envelope_ValuationOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ValuationOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[ValuationOut]",
         "type": "object"
       },
       "Envelope_list_BootstrapItem__": {
@@ -1685,6 +1904,60 @@
         },
         "required": ["id", "version", "label", "unit", "formula", "description", "code"],
         "title": "MetricOut",
+        "type": "object"
+      },
+      "MultipleOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "id": {
+            "description": "Metric registry id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "percentile_10y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile 10Y"
+          },
+          "percentile_5y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Metric `multiple_percentile`, 5 years.",
+            "title": "Percentile 5Y"
+          },
+          "points": {
+            "description": "Weekly, oldest first, up to 10 years.",
+            "items": {
+              "$ref": "#/components/schemas/BandPointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": ["id", "points", "current", "percentile_5y", "percentile_10y"],
+        "title": "MultipleOut",
         "type": "object"
       },
       "Onboarding": {
@@ -2800,6 +3073,102 @@
         },
         "required": ["loc", "msg", "type"],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "ValuationOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last close used.",
+            "title": "As Of"
+          },
+          "dcf": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DcfOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enterprise_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enterprise Value"
+          },
+          "history_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First stored daily bar.",
+            "title": "History From"
+          },
+          "market_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Cap"
+          },
+          "multiples": {
+            "items": {
+              "$ref": "#/components/schemas/MultipleOut"
+            },
+            "title": "Multiples",
+            "type": "array"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "as_of",
+          "price",
+          "market_cap",
+          "enterprise_value",
+          "multiples",
+          "dcf",
+          "history_from"
+        ],
+        "title": "ValuationOut",
         "type": "object"
       },
       "View": {
@@ -4049,6 +4418,66 @@
         },
         "summary": "Get Snapshot",
         "tags": ["securities"]
+      }
+    },
+    "/api/v1/valuation/{symbol}": {
+      "get": {
+        "description": "Multiples history (EQ-30) and DCF defaults (EQ-32, EQ-33), point in time.",
+        "operationId": "getValuation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Value as known at the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Value as known at the end of this day (ET).",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ValuationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Valuation",
+        "tags": ["valuation"]
       }
     }
   }
