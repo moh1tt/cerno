@@ -15,7 +15,7 @@ import httpx
 import pytest
 
 from cerno.plugin_sdk import Capability, ProviderContext, ProviderError, RateLimitedError
-from cerno.plugin_sdk.schemas import IdentifiersRequest
+from cerno.plugin_sdk.schemas import CusipRequest, IdentifiersRequest
 from cerno.plugin_sdk.testing import FixedClock, ProviderContract
 from cerno.providers.builtin.openfigi import OpenFigiConfig, OpenFigiProvider
 from cerno.providers.builtin.openfigi.provider import parse_mapping, security_type, to_openfigi
@@ -33,6 +33,7 @@ class TestOpenFigiContract(ProviderContract):
         Capability.REFERENCE_IDENTIFIERS: IdentifiersRequest(
             symbols=["AAPL", "TSM", "SPY", "BRK-B", "ZZZZQ"]
         ),
+        Capability.REFERENCE_CUSIP: CusipRequest(cusips=["S00000AA1", "S00000BB2", "S00000ZZ9"]),
     }
 
 

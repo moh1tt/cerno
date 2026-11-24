@@ -98,6 +98,7 @@ def test_api_reports_demo_for_empty_datasets_in_demo_mode(client: TestClient) ->
         "prices",
         "intraday",
         "fundamentals",
+        "institutions",
     ]
 
     bars(duck_of(client), [("S1", NOW.date(), 10, 9, 9.5, "demo")])

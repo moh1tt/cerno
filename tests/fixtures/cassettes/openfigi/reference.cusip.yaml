@@ -1,0 +1,20 @@
+interactions:
+- request:
+    body: '[{"idType":"ID_CUSIP","idValue":"S00000AA1","exchCode":"US"},{"idType":"ID_CUSIP","idValue":"S00000BB2","exchCode":"US"},{"idType":"ID_CUSIP","idValue":"S00000ZZ9","exchCode":"US"}]'
+    headers: {}
+    method: POST
+    uri: https://api.openfigi.com/v3/mapping
+  response:
+    body:
+      string: '[{"data":[{"figi":"BBG000SYNAAP","name":"SYNTHETIC APPLE INC","ticker":"AAPL","exchCode":"US","compositeFIGI":"BBG000SYNAAP","securityType":"Common
+        Stock","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHAAP","securityType2":"Common Stock","securityDescription":"AAPL"}]},{"data":[{"figi":"BBG000SYNBRK","name":"SYNTHETIC
+        HOLDINGS-CL B","ticker":"BRK/B","exchCode":"US","compositeFIGI":"BBG000SYNBRK","securityType":"Common
+        Stock","marketSector":"Equity","shareClassFIGI":"BBG0SYNTHBRK","securityType2":"Common Stock","securityDescription":"BRK/B"}]},{"warning":"No
+        identifier found."}]'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

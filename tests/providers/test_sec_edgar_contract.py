@@ -15,6 +15,8 @@ from cerno.plugin_sdk import Capability
 from cerno.plugin_sdk.schemas import (
     FilingDocumentRequest,
     FilingsRequest,
+    Form13FDatasetsRequest,
+    Form13FHoldingsRequest,
     FundamentalsRequest,
     LatestFilingsRequest,
     SearchRequest,
@@ -46,4 +48,7 @@ class TestSecEdgarContract(ProviderContract):
         Capability.FUNDAMENTALS_SHARES: SymbolRequest(symbol="AAPL"),
         Capability.FILINGS_DOCUMENT: FilingDocumentRequest(url=FORM4_URL),
         Capability.FILINGS_LATEST: LatestFilingsRequest(forms=["10-K", "10-K/A"], limit=20),
+        # Synthetic (tests/fixtures/synthetic/sec_13f.py): the real files are ~100 MB.
+        Capability.OWNERSHIP_13F_DATASETS: Form13FDatasetsRequest(limit=2),
+        Capability.OWNERSHIP_13F_HOLDINGS: Form13FHoldingsRequest(dataset_id="01jun2026-31aug2026"),
     }

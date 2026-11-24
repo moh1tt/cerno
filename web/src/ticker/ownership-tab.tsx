@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * Ownership tab: insider transactions (EQ-71) with 12 months of net open-market buying and
- * cluster-buy flags (methodology: ≥ 3 insiders in 30 days). Institutional holders (EQ-70)
- * arrive with the opt-in SEC 13F download; until then that section shows its gate.
+ * cluster-buy flags (methodology: ≥ 3 insiders in 30 days), and institutional holders from
+ * SEC 13F data sets (EQ-70), loaded by the opt-in "13F institutional holders" job.
  */
 import { useNavigate } from "@tanstack/react-router";
-import { Users } from "lucide-react";
+import { Building2, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import {
+  Button,
   CapabilityGate,
+  DeltaBadge,
   EmptyState,
   ErrorState,
   FreshnessBadge,
@@ -20,7 +22,14 @@ import {
   formatNumber,
 } from "@cerno/ui";
 
-import { type InsiderMonth, type InsiderTrade, useInsiders } from "../lib/api/use-ownership";
+import {
+  type InsiderMonth,
+  type InsiderTrade,
+  type InstitutionalHolder,
+  type Institutions as InstitutionsData,
+  useInsiders,
+  useInstitutions,
+} from "../lib/api/use-ownership";
 import { useProviders } from "../lib/api/use-providers";
 import { useMetrics } from "../lib/api/use-security";
 import { Toggle } from "./controls";
@@ -114,18 +123,249 @@ export function OwnershipTab({ symbol, isFund }: { symbol: string; isFund: boole
         )}
       </section>
 
-      <section
-        aria-label="Institutional holders"
-        className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4"
-      >
-        <h2 className="text-section font-semibold text-primary">Institutional holders</h2>
-        <CapabilityGate
-          missing={missing.includes("ownership.institutions")}
-          capability="ownership.institutions"
-          reason="Top holders and their quarter-on-quarter changes come from SEC 13F reports. They arrive with an optional download of SEC's quarterly 13F data, coming in the next release."
-        />
-      </section>
+      <InstitutionsSection symbol={symbol} onAddKey={onAddKey} />
     </div>
+  );
+}
+
+const quarter = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
+};
+const pct = (v: number | null | undefined) => (v == null ? "—" : `${formatNumber(v * 100, 1)}%`);
+
+const GATE_REASON =
+  "Top holders and their quarter-over-quarter changes come from SEC 13F reports. Cerno can " +
+  "download SEC's quarterly 13F data (about 100 MB per quarter; two quarters are kept). It's " +
+  "off by default: turn on the “13F institutional holders” job in Settings → Jobs. It needs " +
+  "SEC EDGAR, which is free.";
+
+function InstitutionsSection({
+  symbol,
+  onAddKey,
+}: {
+  symbol: string;
+  onAddKey: (provider?: string) => void;
+}) {
+  const query = useInstitutions(symbol);
+  const navigate = useNavigate();
+  const meta = query.data?.meta;
+  const data = query.data?.data;
+  const gated = meta?.missing_capabilities?.includes("ownership.institutions") ?? false;
+  return (
+    <section
+      aria-label="Institutional holders"
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-subtle bg-surface p-4"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="text-section font-semibold text-primary">Institutional holders</h2>
+        {data?.period && (
+          <span className="text-dense text-secondary">
+            {quarter(data.period)} · quarter ended {day(data.period)}
+          </span>
+        )}
+      </div>
+      {query.isPending ? (
+        <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading holders">
+          <Skeleton className="h-12 w-80" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-row w-full" />
+          ))}
+        </div>
+      ) : query.isError || !data ? (
+        <ErrorState
+          title="Institutional holders didn't load"
+          detail="The request failed. Settings → Data health shows the 13F data set."
+          onRetry={() => void query.refetch()}
+        />
+      ) : gated ? (
+        <div className="flex flex-col gap-3">
+          <CapabilityGate
+            missing
+            capability="ownership.institutions"
+            reason={GATE_REASON}
+            unlockedBy={[{ id: "sec_edgar", name: "SEC EDGAR", note: "free, email only" }]}
+            onAddKey={onAddKey}
+          />
+          <div className="flex justify-center">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void navigate({ to: "/settings/jobs" })}
+            >
+              Open Settings → Jobs
+            </Button>
+          </div>
+        </div>
+      ) : !data.period ? (
+        <EmptyState
+          icon={Building2}
+          title={data.matched ? "No complete quarter yet" : "No 13F holders matched yet"}
+          description={
+            data.matched
+              ? "A quarter is shown once its 45-day filing deadline has passed and its reports are loaded."
+              : data.pending_cusips > 0
+                ? `13F reports name securities by CUSIP. ${formatNumber(data.pending_cusips, 0)} CUSIPs are still waiting to be matched to tickers; the 13F job continues on its next run.`
+                : "No 13F filer reported a position in this company in the loaded quarters."
+          }
+        />
+      ) : (
+        <InstitutionsBody data={data} />
+      )}
+      {meta?.fetched_at && !gated && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-micro text-tertiary">
+          <FreshnessBadge
+            freshness={{ kind: "asof", at: new Date(meta.fetched_at) }}
+            provider={{ id: "sec_edgar", name: "SEC EDGAR" }}
+          />
+          <span>
+            13F reports are filed up to 45 days after each quarter; holdings exclude options and
+            bonds.
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function InstitutionsBody({ data }: { data: InstitutionsData }) {
+  const metrics = useMetrics();
+  const ownDef = metrics.data?.inst_ownership;
+  const changeDef = metrics.data?.inst_holder_change;
+  const latest = data.trend.at(-1);
+  const before = data.trend.at(-2);
+  const delta =
+    latest?.ownership != null && before?.ownership != null
+      ? (latest.ownership - before.ownership) * 100
+      : null;
+  return (
+    <>
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+        <div className="flex flex-col">
+          <Tooltip
+            content={ownDef ? `${ownDef.description} ${ownDef.formula}` : "Institutional ownership"}
+          >
+            <span className="text-dense text-secondary underline decoration-subtle decoration-dotted underline-offset-4">
+              Institutional ownership
+            </span>
+          </Tooltip>
+          <span className="flex items-baseline gap-2">
+            <span className="text-panel font-semibold text-primary tnum">
+              {pct(latest?.ownership)}
+            </span>
+            {delta != null && before && (
+              <span className="text-dense">
+                <DeltaBadge value={delta} digits={1} kind="absolute" />
+                <span className="ml-1 text-tertiary">pts vs {quarter(before.period)}</span>
+              </span>
+            )}
+          </span>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-dense text-secondary">13F holders</span>
+          <span className="text-panel font-semibold text-primary tnum">
+            {formatNumber(data.holder_count, 0)}
+          </span>
+        </div>
+        {data.previous_period && (
+          <div className="flex flex-col text-dense text-secondary">
+            <span className="tnum">
+              <span aria-hidden className="mr-1 text-up">
+                ▲
+              </span>
+              {formatNumber(data.new_count, 0)} new position{data.new_count === 1 ? "" : "s"}
+            </span>
+            <span className="tnum">
+              <span aria-hidden className="mr-1 text-down">
+                ▼
+              </span>
+              {formatNumber(data.sold_out_count, 0)} sold out
+            </span>
+          </div>
+        )}
+        {data.trend.length > 1 && (
+          <table className="text-dense">
+            <caption className="text-left text-micro text-tertiary">Ownership by quarter</caption>
+            <tbody>
+              {data.trend.map((q) => (
+                <tr key={q.period}>
+                  <th scope="row" className="pr-3 text-left font-normal text-secondary">
+                    {quarter(q.period)}
+                  </th>
+                  <td className="pr-3 text-right text-primary tnum">{pct(q.ownership)}</td>
+                  <td className="text-right text-tertiary tnum">
+                    {formatNumber(q.holders, 0)} holder{q.holders === 1 ? "" : "s"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <div className="-mx-4 overflow-x-auto px-4">
+        <table className="w-full min-w-[40rem] text-dense">
+          <caption className="sr-only">
+            Top {data.holders.length} institutional holders by shares
+          </caption>
+          <thead>
+            <tr className="h-row border-b border-subtle text-left text-micro text-tertiary">
+              <th scope="col" className="pr-3 font-normal">
+                Manager
+              </th>
+              <th scope="col" className="pr-3 text-right font-normal">
+                Shares
+              </th>
+              <th scope="col" className="pr-3 text-right font-normal">
+                Value
+              </th>
+              <th scope="col" className="pr-3 text-right font-normal">
+                <Tooltip
+                  content={
+                    changeDef ? `${changeDef.description} ${changeDef.formula}` : "Change in shares"
+                  }
+                >
+                  <span className="underline decoration-subtle decoration-dotted underline-offset-4">
+                    Change
+                  </span>
+                </Tooltip>
+              </th>
+              <th scope="col" className="text-right font-normal">
+                Change %
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.holders.map((h) => (
+              <HolderRow key={h.filer_cik} h={h} compare={data.previous_period != null} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function HolderRow({ h, compare }: { h: InstitutionalHolder; compare: boolean }) {
+  return (
+    <tr className="h-row border-b border-subtle text-primary">
+      <td className="max-w-72 py-1 pr-3">
+        <span className="block truncate">{h.filer_name}</span>
+      </td>
+      <td className="pr-3 text-right whitespace-nowrap tnum">{formatNumber(h.shares, 0)}</td>
+      <td className="pr-3 text-right whitespace-nowrap tnum">{usd(h.value_usd)}</td>
+      <td className="pr-3 text-right whitespace-nowrap tnum">
+        {compare ? <DeltaBadge value={h.change} digits={0} kind="absolute" /> : "—"}
+      </td>
+      <td className="text-right whitespace-nowrap tnum">
+        {!compare ? (
+          "—"
+        ) : h.status === "new" ? (
+          <span className="rounded-chip bg-tint-up px-1.5 text-micro text-primary">New</span>
+        ) : (
+          <DeltaBadge value={(h.change_pct ?? 0) * 100} digits={1} kind="percent" />
+        )}
+      </td>
+    </tr>
   );
 }
 

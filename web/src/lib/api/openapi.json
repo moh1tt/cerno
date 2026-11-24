@@ -851,6 +851,19 @@
         "title": "Envelope[InsidersOut]",
         "type": "object"
       },
+      "Envelope_InstitutionsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InstitutionsOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[InstitutionsOut]",
+        "type": "object"
+      },
       "Envelope_IntradaySeries_": {
         "properties": {
           "data": {
@@ -1618,6 +1631,60 @@
         "title": "Health",
         "type": "object"
       },
+      "HolderOut": {
+        "properties": {
+          "change": {
+            "description": "Metric `inst_holder_change`.",
+            "title": "Change",
+            "type": "number"
+          },
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change \u00f7 previous shares; None when new.",
+            "title": "Change Pct"
+          },
+          "filer_cik": {
+            "title": "Filer Cik",
+            "type": "string"
+          },
+          "filer_name": {
+            "title": "Filer Name",
+            "type": "string"
+          },
+          "shares": {
+            "title": "Shares",
+            "type": "number"
+          },
+          "status": {
+            "enum": ["new", "added", "reduced", "unchanged"],
+            "title": "Status",
+            "type": "string"
+          },
+          "value_usd": {
+            "description": "Market value the manager reported at quarter end.",
+            "title": "Value Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "filer_cik",
+          "filer_name",
+          "shares",
+          "value_usd",
+          "change",
+          "change_pct",
+          "status"
+        ],
+        "title": "HolderOut",
+        "type": "object"
+      },
       "IndicatorOut": {
         "properties": {
           "id": {
@@ -1892,6 +1959,108 @@
         },
         "required": ["id", "category", "tone", "text", "score", "evidence", "values"],
         "title": "InsightOut",
+        "type": "object"
+      },
+      "InstitutionsOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "datasets": {
+            "description": "Labels of the loaded 13F data sets.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datasets",
+            "type": "array"
+          },
+          "holder_count": {
+            "title": "Holder Count",
+            "type": "integer"
+          },
+          "holders": {
+            "description": "Top 20 by shares.",
+            "items": {
+              "$ref": "#/components/schemas/HolderOut"
+            },
+            "title": "Holders",
+            "type": "array"
+          },
+          "matched": {
+            "description": "13F CUSIPs are matched to this company's securities.",
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "new_count": {
+            "description": "Managers reporting a position for the first time.",
+            "title": "New Count",
+            "type": "integer"
+          },
+          "pending_cusips": {
+            "description": "CUSIPs still waiting to be matched to tickers.",
+            "title": "Pending Cusips",
+            "type": "integer"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest complete quarter; None without data.",
+            "title": "Period"
+          },
+          "previous_period": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Period"
+          },
+          "sold_out_count": {
+            "description": "Managers that reported one last quarter only.",
+            "title": "Sold Out Count",
+            "type": "integer"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "trend": {
+            "description": "Every loaded complete quarter, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/QuarterOut"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symbol",
+          "as_of",
+          "period",
+          "previous_period",
+          "holders",
+          "holder_count",
+          "new_count",
+          "sold_out_count",
+          "trend",
+          "matched",
+          "pending_cusips",
+          "datasets"
+        ],
+        "title": "InstitutionsOut",
         "type": "object"
       },
       "IntradayPoint": {
@@ -2737,6 +2906,38 @@
         "title": "ProviderState",
         "type": "string"
       },
+      "QuarterOut": {
+        "properties": {
+          "holders": {
+            "title": "Holders",
+            "type": "integer"
+          },
+          "ownership": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Metric `inst_ownership` (fraction).",
+            "title": "Ownership"
+          },
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "shares": {
+            "title": "Shares",
+            "type": "number"
+          }
+        },
+        "required": ["period", "holders", "shares", "ownership"],
+        "title": "QuarterOut",
+        "type": "object"
+      },
       "QuoteMode": {
         "enum": ["live", "delayed", "polling", "demo"],
         "title": "QuoteMode",
@@ -3073,6 +3274,18 @@
               }
             ],
             "title": "Next Run At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the job costs or brings.",
+            "title": "Note"
           }
         },
         "required": ["kind", "label", "cron", "default_cron", "enabled"],
@@ -4803,6 +5016,66 @@
           }
         },
         "summary": "Get Insiders",
+        "tags": ["ownership"]
+      }
+    },
+    "/api/v1/ownership/{symbol}/institutions": {
+      "get": {
+        "description": "Top institutional holders with quarter-over-quarter change and the ownership trend.",
+        "operationId": "getInstitutions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only 13F reports filed by the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only 13F reports filed by the end of this day (ET).",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_InstitutionsOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Institutions",
         "tags": ["ownership"]
       }
     },

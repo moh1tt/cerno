@@ -131,8 +131,25 @@ covers: SEC EDGAR returns the latest Form 4 filings, which may cover less than 1
 busy filers.
 
 Insider trades need [SEC EDGAR](/cerno/providers/sec-edgar/) (free; contact email only) or
-[Finnhub](/cerno/providers/finnhub/) (free key). **Institutional holders** (13F) arrive in the
-next release as an optional download of SEC's quarterly 13F data.
+[Finnhub](/cerno/providers/finnhub/) (free key).
+
+**Institutional holders** come from the 13F reports that managers with over $100M in US
+equities file each quarter. The section shows:
+
+- **Institutional ownership**: shares reported by 13F filers ÷ shares outstanding, with the
+  change in points since the previous quarter and a quarter-by-quarter table. It can exceed
+  100% because lent shares are reported twice.
+- **13F holders**, with how many opened a new position and how many sold out.
+- The **top 20 holders** by shares, with value, change in shares and change in percent
+  (**New** for a first position).
+
+A quarter appears once its 45-day filing deadline has passed. Options and bonds are left out.
+
+This data is **opt-in**: turn on **13F institutional holders** in **Settings › Jobs**. The job
+downloads SEC's quarterly 13F data (about 100 MB per quarter; it keeps two quarters), then
+matches the securities, which 13F lists by CUSIP, to tickers through
+[OpenFIGI](/cerno/providers/openfigi/). Matching takes a few runs for the long tail of
+small holdings. It needs [SEC EDGAR](/cerno/providers/sec-edgar/).
 
 ## Filings
 

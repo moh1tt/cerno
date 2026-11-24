@@ -141,6 +141,10 @@ class JobDefinition:
     """Default cron (minute hour day month weekday, US/Eastern); users can change it."""
     retries: int = 2
     """Retries after a failed scheduled run (5 then 15 minutes later)."""
+    enabled_by_default: bool = True
+    """False for opt-in jobs (large downloads): off until the user turns them on."""
+    note: str | None = None
+    """One line for Settings → Jobs: what turning the job on costs or brings."""
 
 
 class JobTracker:

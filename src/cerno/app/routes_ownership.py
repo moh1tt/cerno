@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Ownership tab (P1-07c; EQ-71): insider transactions, monthly net open-market buying and
-cluster buys, point in time. Institutional holders (EQ-70) arrive with the opt-in SEC 13F
-job; until then `meta.missing_capabilities` reports `ownership.institutions`."""
+"""Ownership tab (P1-07c): insider transactions, monthly net open-market buying and cluster
+buys (EQ-71), and institutional holders from SEC 13F data sets (EQ-70), point in time.
+
+Institutional holders come from the opt-in `sync_13f` job. Until it has loaded a data set,
+`meta.missing_capabilities` reports `ownership.institutions`."""
 
 from __future__ import annotations
 
@@ -13,6 +15,8 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from cerno.app.schemas import Envelope, Meta
+from cerno.fundamentals.store import shares_history
+from cerno.institutions import store as f13
 from cerno.market.calendar import NEW_YORK
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.errors import NotFoundError
@@ -20,12 +24,15 @@ from cerno.plugin_sdk.schemas import InsiderTransaction, SymbolRequest
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
 from cerno.quant import insiders as q
+from cerno.quant import institutions as qi
 from cerno.securities.resolve import resolve
 
 router = APIRouter(prefix="/api/v1", tags=["ownership"])
 
-NEEDS = [Capability.OWNERSHIP_INSIDERS, Capability.OWNERSHIP_INSTITUTIONS]
+NEEDS = [Capability.OWNERSHIP_INSIDERS]
 MONTHS = 12
+SHARES_WINDOW = timedelta(days=120)
+"""Shares outstanding used for a quarter: the cover-page count nearest its end, within this."""
 
 
 class InsiderOut(BaseModel):
@@ -144,3 +151,123 @@ async def get_insiders(
         )
 
     return Envelope(data=await asyncio.to_thread(compute), meta=meta)
+
+
+# --- institutional holders (EQ-70) ---------------------------------------------------------
+
+
+class HolderOut(BaseModel):
+    filer_cik: str
+    filer_name: str
+    shares: float
+    value_usd: float = Field(description="Market value the manager reported at quarter end.")
+    change: float = Field(description="Metric `inst_holder_change`.")
+    change_pct: float | None = Field(description="Change ÷ previous shares; None when new.")
+    status: qi.Status
+
+
+class QuarterOut(BaseModel):
+    period: date
+    holders: int
+    shares: float
+    ownership: float | None = Field(description="Metric `inst_ownership` (fraction).")
+
+
+class InstitutionsOut(BaseModel):
+    symbol: str
+    as_of: datetime
+    period: date | None = Field(description="Latest complete quarter; None without data.")
+    previous_period: date | None
+    holders: list[HolderOut] = Field(description=f"Top {qi.TOP} by shares.")
+    holder_count: int
+    new_count: int = Field(description="Managers reporting a position for the first time.")
+    sold_out_count: int = Field(description="Managers that reported one last quarter only.")
+    trend: list[QuarterOut] = Field(description="Every loaded complete quarter, oldest first.")
+    matched: bool = Field(description="13F CUSIPs are matched to this company's securities.")
+    pending_cusips: int = Field(description="CUSIPs still waiting to be matched to tickers.")
+    datasets: list[str] = Field(description="Labels of the loaded 13F data sets.")
+
+
+def _holder(h: qi.Holder) -> HolderOut:
+    return HolderOut(
+        filer_cik=h.filer_cik,
+        filer_name=h.filer_name,
+        shares=h.shares,
+        value_usd=h.value_usd,
+        change=h.change,
+        change_pct=h.change_pct,
+        status=h.status,
+    )
+
+
+def _nearest_shares(history: list[tuple[date, float]], period: date) -> float | None:
+    near = [(abs((d - period).days), v) for d, v in history if abs(d - period) <= SHARES_WINDOW]
+    return min(near)[1] if near else None
+
+
+@router.get(
+    "/ownership/{symbol}/institutions",
+    response_model=Envelope[InstitutionsOut],
+    operation_id="getInstitutions",
+)
+async def get_institutions(
+    request: Request,
+    symbol: str,
+    as_of: Annotated[
+        date | None, Query(description="Only 13F reports filed by the end of this day (ET).")
+    ] = None,
+) -> Envelope[InstitutionsOut]:
+    """Top institutional holders with quarter-over-quarter change and the ownership trend."""
+    layer: ProviderLayer = request.app.state.providers
+    duck = request.app.state.storage.duck
+    found = await resolve(layer, duck, symbol, datetime.now(UTC))
+    if found is None:
+        raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
+    cutoff = _cutoff(as_of)
+
+    def compute() -> tuple[InstitutionsOut, datetime | None]:
+        loaded = f13.loaded(duck)
+        securities = f13.securities(duck, found.issuer_id)
+        quarters = f13.periods(duck, cutoff) if securities else []
+        shares = shares_history(duck, found.issuer_id, cutoff) if quarters else []
+        by_period = {p: f13.positions(duck, securities, p, cutoff) for p in quarters}
+        latest = by_period[quarters[0]] if quarters else {}
+        previous = by_period[quarters[1]] if len(quarters) > 1 else None
+        trend = [
+            QuarterOut(
+                period=p,
+                holders=len(by_period[p]),
+                shares=(held := sum(x.shares for x in by_period[p].values())),
+                ownership=qi.ownership(held, _nearest_shares(shares, p)),
+            )
+            for p in reversed(quarters)
+        ]
+        holders = qi.top_holders(latest, previous)
+        out = InstitutionsOut(
+            symbol=found.ticker,
+            as_of=cutoff,
+            period=quarters[0] if quarters else None,
+            previous_period=quarters[1] if len(quarters) > 1 else None,
+            holders=[_holder(h) for h in holders],
+            holder_count=len(latest),
+            new_count=sum(1 for c in latest if previous is not None and c not in previous),
+            sold_out_count=qi.sold_out(latest, previous) if previous is not None else 0,
+            trend=trend,
+            matched=bool(securities),
+            pending_cusips=f13.mapping_stats(duck)[1] if loaded else 0,
+            datasets=[d.label for d in loaded],
+        )
+        return out, max((d.loaded_at for d in loaded), default=None)
+
+    data, loaded_at = await asyncio.to_thread(compute)
+    has_data = loaded_at is not None
+    # Holders come only from loaded 13F data sets: none loaded → the capability gate.
+    missing = [] if has_data else [Capability.OWNERSHIP_INSTITUTIONS.value]
+    return Envelope(
+        data=data,
+        meta=Meta(
+            provider="sec_edgar" if has_data else None,
+            fetched_at=loaded_at,
+            missing_capabilities=missing,
+        ),
+    )

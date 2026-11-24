@@ -135,6 +135,14 @@ DATASETS: tuple[DatasetSpec, ...] = (
         checks=(Check("bad_z", "Scores that aren't finite numbers", "isnan(z) OR isinf(z)"),),
     ),
     DatasetSpec(
+        "institutions",
+        "Institutional holders",
+        "f13_filing",
+        "Form 13F holdings reports from SEC's quarterly data sets (opt-in job).",
+        time_column="filed_at",
+        max_age=200 * DAY,  # a new quarter every 3 months, posted ~2 weeks after it ends
+    ),
+    DatasetSpec(
         "graph",
         "Graph",
         "relationship",

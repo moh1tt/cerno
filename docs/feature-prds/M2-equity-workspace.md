@@ -69,7 +69,7 @@ The best single-stock research page on the internet: in 5 seconds the user knows
 ### 3.8 Graph → embeds M5 ego-graph scoped to issuer (tier-1 default, expand to 2/3).
 
 ### 3.9 Ownership
-- EQ-70 Institutional holders top 20 with QoQ change; % inst. ownership trend.
+- EQ-70 Institutional holders top 20 with QoQ change; % inst. ownership trend. *(P1-07c: opt-in SEC 13F data sets; see decisions 2026-11-24.)*
 - EQ-71 Insider transactions table + net insider buy/sell chart; cluster-buy detection flag.
 
 ### 3.10 Filings

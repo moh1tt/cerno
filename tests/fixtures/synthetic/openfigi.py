@@ -16,6 +16,10 @@ def job(ticker: str) -> dict[str, str]:
     return {"idType": "TICKER", "idValue": ticker, "exchCode": "US"}
 
 
+def cusip_job(cusip: str) -> dict[str, str]:
+    return {"idType": "ID_CUSIP", "idValue": cusip, "exchCode": "US"}
+
+
 def row(ticker: str, name: str, figi: str, type1: str, type2: str) -> dict[str, object]:
     return {"data": [{"figi": figi, "name": name, "ticker": ticker, "exchCode": "US",
                       "compositeFIGI": figi, "securityType": type1, "marketSector": "Equity",
@@ -39,6 +43,18 @@ def main() -> None:
             {"warning": "No identifier found."},
         ], method="POST", request_body=[job(t) for t in ("AAPL", "TSM", "SPY", "BRK/B", "ZZZZQ")]),
     ])  # fmt: skip
+
+    write_cassette("openfigi", "reference.cusip", [
+        interaction(API, {}, [
+            AAPL,
+            row("BRK/B", "SYNTHETIC HOLDINGS-CL B", "BBG000SYNBRK", "Common Stock", "Common Stock"),
+            {"warning": "No identifier found."},
+        ], method="POST", request_body=[cusip_job(c) for c in CUSIPS]),
+    ])  # fmt: skip
+
+
+CUSIPS = ("S00000AA1", "S00000BB2", "S00000ZZ9")
+"""Invented CUSIPs (synthetic Apple, synthetic Berkshire class B, unknown)."""
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ list gave them.
 | Capability | What you get |
 |---|---|
 | `reference.identifiers` | Composite FIGI, share-class FIGI and security type for US tickers |
+| `reference.cusip` | The US listing a CUSIP belongs to; the opt-in 13F job uses it to match institutional holdings to tickers |
 
 ## What the types mean
 

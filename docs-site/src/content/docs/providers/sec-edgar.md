@@ -26,10 +26,13 @@ Without it the provider stays off and `cerno doctor` reminds you.
 | `filings.list`, `filings.document` | The latest ~1,000 filings per company and their text |
 | `filings.latest` | SEC's latest-filings feed across all companies (the last few business days); refreshes [statements](/cerno/fundamentals/#when-data-is-fetched) when a company files |
 | `ownership.insiders` | Form 4 non-derivative transactions from the 8 most recent filings |
+| `ownership.13f_datasets`, `ownership.13f_holdings` | SEC's quarterly Form 13F data sets: the list, and one quarter's share positions (used by the opt-in **13F institutional holders** job) |
 
 ## Notes
 
 - A fact becomes visible at 23:59:59 New York time on its filing date, so backtests never
   see a number before it was public.
-- Institutional holdings (13F) arrive later as a background sync of SEC's quarterly data sets.
+- Institutional holdings come from SEC's quarterly 13F data sets (about 100 MB each), downloaded
+  only when you turn on **13F institutional holders** in **Settings › Jobs**. See
+  [Ownership](/cerno/ticker-page/#ownership).
 - [SEC: Accessing EDGAR data](https://www.sec.gov/os/accessing-edgar-data)

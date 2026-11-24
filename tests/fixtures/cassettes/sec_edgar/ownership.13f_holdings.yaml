@@ -1,0 +1,52 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
+  response:
+    body:
+      string: <html><body><table><tr><td><a href="/files/structureddata/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip">2026
+        June July August 13F</a></td><td>96.05 MB</td></tr><tr><td><a href="/files/structureddata/data/form-13f-data-sets/01mar2026-31may2026_form13f.zip">2026
+        March April May 13F</a></td><td>94.81 MB</td></tr><tr><td><a href="/files/structureddata/data/form-13f-data-sets/2023q4_form13f.zip">2023
+        Q4 13F</a></td><td>70 MB</td></tr></table></body></html>
+    headers:
+      content-type:
+      - text/html; charset=utf-8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.sec.gov/files/structureddata/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip
+  response:
+    body:
+      string: !!binary |
+        UEsDBBQAAAAIAKpleF1rR9mhgQAAAD0BAAAOAAAAU1VCTUlTU0lPTi50c3aFzc0OgjAMB/BzfZfF
+        rQvcx+igKtuyj4Mn3v8tNBgzJDH01Kb9/WuspZw5+NXXZaAEjh/sp3U0hSDXYeFtW56RwPIdIiUO
+        Y3CJYkjlIr+lBPbi08F7MHUSKLEHpZ2YE7Q70FLcqt+2jeOed/85nnEElEd+NacBevdfHQJ8aVz/
+        8BdQSwMEFAAAAAgAqmV4Xe2ypae1AAAAogEAAA0AAABDT1ZFUlBBR0UudHN2lc/BCsIwDAbgc32K
+        vsBg68B77OKsZGlNM3Un3/8trE4dHgYaKPz8oR8teI85h8g3HocdihFMUdQDIXcgUU4jiJY+ZBhK
+        VY6aT+K4ZJ0Smn2gwP0ADD3KjcvyBT62m/o9TeW21ZxMW1fHkStXu60pkyfWA2rw1kMKCmSJvGna
+        vT1E6gqe7SwumlvX8ApDIrTQnUOOki2lXy33ZU2mMYyXz8X/5Xb9lRzLf9FGpsmqjFmf0txu7lBL
+        AwQUAAAACACqZXhdYyLX1zoBAABEAwAADQAAAElORk9UQUJMRS50c3aVksFuwyAMhs/eU+SyY6eG
+        pNV2NMRJ0Aig2KnUU7R73/88lqRKs1XVChIYMN+PfozGELMNfvRDp6kH6+sgqB2N/AkeOwq1ZR7S
+        iVhxaWUcMoMZ2EaobWPhhG4gYG5jn/JljeQcCeIgBp1L3BOxdOSlsmx6kqQJQVrqO/TYJP4piPXN
+        iIO0IwdH240We6o2Wz54etlfW75Tx90cQQ589gkt1mQYo6PMegMmdMBTBmIOoOZ7kE8jtwCT6LJO
+        /T5b/YedL+zDFV3VvkrPOjxEF/fRP+7dsMsZrRa0+bpclpc/QJc3aB18lZkAPghl6u3wmql9sV8k
+        jCkAPj5WZ9KcfhPuS6gnTde6SVHKQ4zwPtPLrf3lH4tWEbURaYOrUjFwZlymYRpmJa0VQDHTjxv4
+        8Te7eLZqprS1VibaN1BLAwQUAAAACACqZXhdQ7+mowQAAAACAAAAFQAAAEZPUk0xM0ZfbWV0YWRh
+        dGEuanNvbquuBQBQSwECFAAUAAAACACqZXhda0fZoYEAAAA9AQAADgAAAAAAAAAAAAAAgAEAAAAA
+        U1VCTUlTU0lPTi50c3ZQSwECFAAUAAAACACqZXhd7bKlp7UAAACiAQAADQAAAAAAAAAAAAAAgAGt
+        AAAAQ09WRVJQQUdFLnRzdlBLAQIUABQAAAAIAKpleF1jItfXOgEAAEQDAAANAAAAAAAAAAAAAACA
+        AY0BAABJTkZPVEFCTEUudHN2UEsBAhQAFAAAAAgAqmV4XUO/pqMEAAAAAgAAABUAAAAAAAAAAAAA
+        AIAB8gIAAEZPUk0xM0ZfbWV0YWRhdGEuanNvblBLBQYAAAAABAAEAPUAAAApAwAAAAA=
+    headers:
+      content-type:
+      - application/zip
+    status:
+      code: 200
+      message: OK
+version: 1

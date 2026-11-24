@@ -166,6 +166,7 @@ function ScheduleRow({ schedule: s }: { schedule: ScheduleInfo }) {
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body font-medium">{s.label}</span>
+        {s.note && <span className="text-dense text-tertiary">{s.note}</span>}
         <span className="text-dense text-secondary">
           {s.enabled ? describeCron(s.cron) : "Off: runs only when you start it"}
           {s.enabled && changed && <span className="text-tertiary"> · changed</span>}
