@@ -325,20 +325,30 @@ export function TickerPage({
   }, [onTab]);
 
   if (query.isPending) return <TickerSkeleton />;
+  // The page keeps its heading in every state (a11y; e2e smoke runs without a backend).
+  const fallbackHeading = (
+    <h1 className="font-mono text-section font-semibold text-primary">{symbol.toUpperCase()}</h1>
+  );
   if (query.error instanceof UnknownSymbolError)
     return (
-      <EmptyState
-        title={`No security called ${symbol.toUpperCase()}`}
-        description="No provider lists this symbol. Search with ⌘K by ticker or company name."
-      />
+      <div className="flex flex-col gap-4">
+        {fallbackHeading}
+        <EmptyState
+          title={`No security called ${symbol.toUpperCase()}`}
+          description="No provider lists this symbol. Search with ⌘K by ticker or company name."
+        />
+      </div>
     );
   if (query.isError || !security)
     return (
-      <ErrorState
-        title="This security didn't load"
-        detail="The request failed. Settings → Data health shows provider status."
-        onRetry={() => void query.refetch()}
-      />
+      <div className="flex flex-col gap-4">
+        {fallbackHeading}
+        <ErrorState
+          title="This security didn't load"
+          detail="The request failed. Settings → Data health shows provider status."
+          onRetry={() => void query.refetch()}
+        />
+      </div>
     );
 
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
