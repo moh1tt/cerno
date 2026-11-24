@@ -7,6 +7,7 @@ import {
   type ISeriesApi,
   type ISeriesMarkersPluginApi,
   LineStyle,
+  TickMarkType,
   type SeriesMarker,
   type Time,
   type UTCTimestamp,
@@ -28,6 +29,7 @@ import {
   useThemeVersion,
 } from "@cerno/ui";
 
+import { useProviders } from "../lib/api/use-providers";
 import { type BarEvent, isIntraday, useBars } from "../lib/live/bars";
 import { NEW_YORK, RANGES, type RangeId, barAt, lastSessions } from "./format";
 
@@ -35,16 +37,41 @@ const DEFAULT_RANGE = RANGES[5] ?? { id: "1Y", tf: "1d", from: () => undefined }
 
 const time = (ms: number) => (ms / 1000) as UTCTimestamp;
 
-function formatter(intraday: boolean, long: boolean) {
+function formatter(intraday: boolean) {
   const fmt = new Intl.DateTimeFormat("en-US", {
     timeZone: intraday ? NEW_YORK : "UTC",
     ...(intraday
       ? { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
-      : long
-        ? { year: "numeric", month: "short" }
-        : { year: "numeric", month: "short", day: "numeric" }),
+      : { year: "numeric", month: "short", day: "numeric" }),
   });
   return (t: Time) => fmt.format((t as number) * 1000);
+}
+
+/** Axis labels sized to the tick: the year at year boundaries, the month at month
+ * boundaries, then day or time. Full dates collide at the left edge. */
+function tickFormatter(intraday: boolean) {
+  const zone = intraday ? NEW_YORK : "UTC";
+  const year = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric" });
+  const month = new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "short" });
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "short", day: "numeric" });
+  const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return (t: Time, type: TickMarkType) => {
+    const d = (t as number) * 1000;
+    switch (type) {
+      case TickMarkType.Year:
+        return year.format(d);
+      case TickMarkType.Month:
+        return month.format(d);
+      case TickMarkType.DayOfMonth:
+        return day.format(d);
+      default:
+        return clock.format(d);
+    }
+  };
 }
 
 function canDraw(): boolean {
@@ -81,6 +108,7 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
   const [failed] = useState(() => !canDraw());
   const [hover, setHover] = useState<Hover | null>(null);
   const theme = useThemeVersion();
+  const providers = useProviders();
 
   // Create once; the canvas follows the container's size.
   useEffect(() => {
@@ -137,10 +165,10 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
         vertLine: { color: text, labelBackgroundColor: toRgba(cssVar(el, "--bg-elevated")) },
         horzLine: { color: text, labelBackgroundColor: toRgba(cssVar(el, "--bg-elevated")) },
       },
-      localization: { timeFormatter: formatter(intraday, false) },
+      localization: { timeFormatter: formatter(intraday) },
       timeScale: {
         timeVisible: intraday,
-        tickMarkFormatter: formatter(intraday, range.tf !== "1d"),
+        tickMarkFormatter: tickFormatter(intraday),
       },
     });
     series.current.applyOptions({
@@ -148,7 +176,7 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
       topColor: toRgba(line, 0.22),
       bottomColor: toRgba(line, 0),
     });
-  }, [theme, up, intraday, range.tf]);
+  }, [theme, up, intraday]);
 
   // Data and markers.
   useEffect(() => {
@@ -177,6 +205,10 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
   const change = first && shown ? shown.c / first.o - 1 : null;
   const splits = events.filter((e) => e.kind === "split").length;
   const dividends = events.length - splits;
+  const providerId = query.data?.meta.provider;
+  const source = providerId
+    ? (providers.data?.find((p) => p.id === providerId)?.display_name ?? providerId)
+    : null;
 
   return (
     <section
@@ -191,7 +223,7 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
           {shown ? (
             <>
               <span className="text-tertiary">
-                {formatter(intraday, false)(time(shown.t))}
+                {formatter(intraday)(time(shown.t))}
                 {intraday ? " ET" : ""}
               </span>
               <span className="font-medium text-primary">{formatNumber(shown.c, 2)}</span>
@@ -249,7 +281,7 @@ export function PriceChart({ symbol, className }: { symbol: string; className?: 
           <Tooltip content="Dividend ex-date (cash per share in the Financials tab).">
             <span tabIndex={0}>D dividend</span>
           </Tooltip>
-          {query.data?.meta.provider ? ` · prices from ${query.data.meta.provider}` : ""}
+          {source ? ` · prices from ${source}` : ""}
         </p>
       )}
       <span className="sr-only">

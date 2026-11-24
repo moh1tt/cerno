@@ -207,7 +207,7 @@ async def get_security(request: Request, symbol: str) -> Envelope[SecurityOut]:
         meta=Meta(
             provider=str(details["profile_provider"]) if details["profile_provider"] else None,
             missing_capabilities=layer.router.missing(
-                [Capability.REFERENCE_PROFILE, Capability.BARS_DAILY]
+                [Capability.REFERENCE_PROFILE, Capability.BARS_DAILY, Capability.NEWS_HEADLINES]
             ),
         ),
     )

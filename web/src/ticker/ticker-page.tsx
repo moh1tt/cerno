@@ -20,6 +20,7 @@ import {
   formatCompact,
 } from "@cerno/ui";
 
+import { useProviders } from "../lib/api/use-providers";
 import {
   type Security,
   UnknownSymbolError,
@@ -76,7 +77,7 @@ function Header({ security }: { security: Security }) {
           size="hero"
           price={price}
           change={quote?.change ?? null}
-          changePercent={quote?.change_pct ?? null}
+          changePercent={quote?.change_pct != null ? quote.change_pct * 100 : null}
         />
         {quote && (
           <FreshnessBadge
@@ -93,7 +94,12 @@ function Header({ security }: { security: Security }) {
 
 function KeyStats({ security }: { security: Security }) {
   const metrics = useMetrics();
-  const items: StatItem[] = security.key_stats.stats.map((s) => {
+  // Funds have no earnings, sales or market cap of their own: show what applies.
+  const stats =
+    security.type === "etf"
+      ? security.key_stats.stats.filter((s) => s.value != null)
+      : security.key_stats.stats;
+  const items: StatItem[] = stats.map((s) => {
     const def = metrics.data?.[s.id];
     return {
       label: def?.label ?? s.id,
@@ -128,14 +134,19 @@ function KeyStats({ security }: { security: Security }) {
 }
 
 function About({ security }: { security: Security }) {
-  const facts: StatItem[] = [
-    { label: "Sector", value: security.sector ?? "—" },
-    { label: "Industry", value: security.industry ?? "—" },
-    { label: "Employees", value: security.employees ? formatCompact(security.employees, 1) : "—" },
-    { label: "Listed since", value: security.ipo_date ?? "—" },
-    { label: "Country", value: security.country ?? "—" },
-    { label: "CIK", value: security.cik ?? "—" },
+  const navigate = useNavigate();
+  const providers = useProviders();
+  const sec = providers.data?.find((p) => p.id === "sec_edgar");
+  const entries: [string, string | null | undefined][] = [
+    ["Sector", security.sector],
+    ["Industry", security.industry],
+    ["Employees", security.employees ? formatCompact(security.employees, 1) : null],
+    ["Listed since", security.ipo_date],
+    ["Country", security.country],
+    ["CIK", security.cik],
   ];
+  const facts: StatItem[] = entries.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  const classified = security.sector != null || security.cik != null;
   return (
     <section aria-labelledby="about" className="rounded-card border border-subtle bg-surface p-4">
       <h2 id="about" className="mb-3 text-body font-semibold text-primary">
@@ -148,8 +159,23 @@ function About({ security }: { security: Security }) {
           No company description from {security.profile_provider ?? "the profile provider"}.
         </p>
       )}
-      {security.type !== "etf" && (
+      {security.type !== "etf" && facts.length > 0 && (
         <StatGrid items={facts} columns={3} className="max-sm:grid-cols-2" />
+      )}
+      {security.type !== "etf" && !classified && sec && sec.state !== "ready" && (
+        <p className="mt-3 text-dense text-tertiary">
+          Sector, industry and CIK come from SEC EDGAR, which is free and needs only a contact
+          email.{" "}
+          <button
+            type="button"
+            className="text-accent hover:underline"
+            onClick={() =>
+              void navigate({ to: "/setup", search: { step: "keys", provider: "sec_edgar" } })
+            }
+          >
+            Set up SEC EDGAR
+          </button>
+        </p>
       )}
       {security.website && (
         <a
@@ -166,7 +192,7 @@ function About({ security }: { security: Security }) {
   );
 }
 
-function Rail() {
+function Rail({ missing }: { missing: readonly string[] }) {
   const navigate = useNavigate();
   const addKey = (provider?: string) =>
     void navigate({ to: "/setup", search: provider ? { step: "keys", provider } : {} });
@@ -174,13 +200,20 @@ function Rail() {
     <aside aria-label="Signals" className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
       <section className="rounded-card border border-subtle bg-surface p-4">
         <h2 className="mb-2 text-body font-semibold text-primary">Latest news</h2>
-        <CapabilityGate
-          missing
-          capability="news.headlines"
-          reason="Headlines and sentiment need a news provider. They arrive with the News module."
-          unlockedBy={NEWS}
-          onAddKey={addKey}
-        />
+        {missing.includes("news.headlines") ? (
+          <CapabilityGate
+            missing
+            capability="news.headlines"
+            reason="Headlines and sentiment need a news provider."
+            unlockedBy={NEWS}
+            onAddKey={addKey}
+          />
+        ) : (
+          <EmptyState
+            title="News arrives in Phase 2"
+            description="Headlines with sentiment and events, from your news providers."
+          />
+        )}
       </section>
       <section className="rounded-card border border-subtle bg-surface p-4">
         <h2 className="mb-2 text-body font-semibold text-primary">Supply chain</h2>
@@ -329,7 +362,7 @@ export function TickerPage({
             <KeyStats security={security} />
             <About security={security} />
           </div>
-          <Rail />
+          <Rail missing={query.data?.meta?.missing_capabilities ?? []} />
         </div>
       ) : (
         <Later tab={current} />

@@ -5,14 +5,14 @@ export const TABS = [
   { id: "overview", label: "Overview" },
   { id: "chart", label: "Chart", arrives: "P1-06b" },
   { id: "financials", label: "Financials", arrives: "P1-07" },
-  { id: "valuation", label: "Valuation", arrives: "Phase 2" },
+  { id: "valuation", label: "Valuation", arrives: "P1-07" },
   { id: "factors", label: "Factors", arrives: "Phase 2" },
   { id: "estimates", label: "Estimates", arrives: "Phase 2" },
-  { id: "news", label: "News & Sentiment", arrives: "Phase 1 · news" },
+  { id: "news", label: "News & Sentiment", arrives: "Phase 2" },
   { id: "graph", label: "Graph", arrives: "Phase 2" },
-  { id: "ownership", label: "Ownership", arrives: "Phase 2" },
-  { id: "filings", label: "Filings", arrives: "Phase 1 · filings" },
-  { id: "peers", label: "Peers", arrives: "Phase 2" },
+  { id: "ownership", label: "Ownership", arrives: "P1-07" },
+  { id: "filings", label: "Filings", arrives: "P1-07" },
+  { id: "peers", label: "Peers", arrives: "P1-07" },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];
