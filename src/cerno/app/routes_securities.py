@@ -164,7 +164,7 @@ async def _priced(layer: ProviderLayer, duck: DuckDB, found: Found, now: datetim
         await fetch_recent(layer, duck, Listing(found.security_id, found.ticker), now)
 
 
-async def _benchmark(layer: ProviderLayer, duck: DuckDB, found: Found, now: datetime) -> None:
+async def ensure_benchmark(layer: ProviderLayer, duck: DuckDB, found: Found, now: datetime) -> None:
     """Beta needs the benchmark's prices: store them on first use (one bars call)."""
     if found.ticker == BENCHMARK:
         return
@@ -187,7 +187,7 @@ async def get_security(request: Request, symbol: str) -> Envelope[SecurityOut]:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     await asyncio.gather(
         _priced(layer, storage.duck, found, now),
-        _benchmark(layer, storage.duck, found, now),
+        ensure_benchmark(layer, storage.duck, found, now),
         ensure_profile(layer, storage.duck, found, now),
         ensure_fundamentals(layer, storage.duck, found, now),
     )
@@ -255,7 +255,7 @@ async def get_snapshot(request: Request, symbol: str) -> Envelope[SnapshotOut]:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     await asyncio.gather(
         _priced(layer, storage.duck, found, now),
-        _benchmark(layer, storage.duck, found, now),
+        ensure_benchmark(layer, storage.duck, found, now),
         ensure_fundamentals(layer, storage.duck, found, now),
     )
     snap = await asyncio.to_thread(snapshot, storage.duck, found, now)

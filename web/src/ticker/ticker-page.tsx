@@ -34,6 +34,7 @@ import type { ChartView } from "./chart-settings";
 import { ChartTab } from "./chart-tab";
 import { FinancialsTab } from "./financials-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
+import { ValuationTab } from "./valuation-tab";
 import { formatStat } from "./format";
 import { PriceChart } from "./price-chart";
 import { SnapshotCard } from "./snapshot-card";
@@ -426,6 +427,8 @@ export function TickerPage({
           view={financials}
           onView={onFinancials}
         />
+      ) : current.id === "valuation" ? (
+        <ValuationTab symbol={security.symbol} isFund={security.type === "etf"} />
       ) : (
         <Later tab={current} />
       )}

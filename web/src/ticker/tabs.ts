@@ -5,7 +5,7 @@ export const TABS = [
   { id: "overview", label: "Overview" },
   { id: "chart", label: "Chart" },
   { id: "financials", label: "Financials" },
-  { id: "valuation", label: "Valuation", arrives: "P1-07b" },
+  { id: "valuation", label: "Valuation" },
   { id: "factors", label: "Factors", arrives: "Phase 2" },
   { id: "estimates", label: "Estimates", arrives: "Phase 2" },
   { id: "news", label: "News & Sentiment", arrives: "Phase 2" },
