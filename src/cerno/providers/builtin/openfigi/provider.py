@@ -7,6 +7,9 @@ depositary receipts (`securityType2 = "Depositary Receipt"`), ETFs (`ETP`) and c
 stock apart. Tickers OpenFIGI doesn't know are left out of the answer.
 
 Share classes are written with a slash at OpenFIGI (`BRK/B`); Cerno uses a dash (`BRK-B`).
+
+`reference.cusip` maps CUSIPs (how 13F reports name securities, EQ-70) to their US
+listing the same way, with `idType = ID_CUSIP`.
 """
 
 from __future__ import annotations
@@ -28,7 +31,12 @@ from cerno.plugin_sdk import (
     RateLimit,
     Window,
 )
-from cerno.plugin_sdk.schemas import IdentifiersRequest, SecurityIdentifiers
+from cerno.plugin_sdk.schemas import (
+    CusipMatch,
+    CusipRequest,
+    IdentifiersRequest,
+    SecurityIdentifiers,
+)
 from cerno.providers.builtin._rest import RestClient
 
 API = "https://api.openfigi.com/v3"
@@ -61,6 +69,39 @@ def security_type(row: Mapping[str, Any]) -> str | None:
     return _TYPES.get(str(row.get("securityType") or "")) or _TYPES2.get(
         str(row.get("securityType2") or "")
     )
+
+
+def from_openfigi(ticker: str) -> str:
+    return ticker.strip().upper().replace("/", "-").replace(" ", "-")
+
+
+def _equity(result: Any) -> dict[str, Any] | None:
+    rows = result.get("data") if isinstance(result, dict) else None
+    equity = [r for r in rows or [] if r.get("marketSector") in (None, "Equity")]
+    return equity[0] if equity else None
+
+
+def parse_cusips(cusips: Iterable[str], body: Any) -> list[CusipMatch]:
+    """One result per job, in request order; CUSIPs OpenFIGI doesn't know are left out."""
+    if not isinstance(body, list):
+        raise ProviderError("OpenFIGI returned an unexpected response")
+    out = []
+    for cusip, result in zip(cusips, body, strict=False):
+        row = _equity(result)
+        if row is None:
+            continue
+        ticker = row.get("ticker")
+        out.append(
+            CusipMatch(
+                cusip=cusip,
+                symbol=from_openfigi(ticker) if ticker else None,
+                figi=row.get("compositeFIGI") or row.get("figi"),
+                share_class_figi=row.get("shareClassFIGI"),
+                security_type=security_type(row),
+                name=row.get("name"),
+            )
+        )
+    return out
 
 
 def parse_mapping(symbols: Iterable[str], body: Any) -> list[SecurityIdentifiers]:
@@ -103,6 +144,11 @@ class OpenFigiProvider(Provider):
             quality=90,
             notes="Composite FIGI and security type (ADR, ETF, common…), 10 tickers per call",
         ),
+        Capability.REFERENCE_CUSIP: CapabilitySpec(
+            latency=Latency.STATIC,
+            quality=90,
+            notes="CUSIP → US listing for 13F holdings, 10 CUSIPs per call",
+        ),
     }
 
     def __init__(self, config: BaseModel, ctx: ProviderContext) -> None:
@@ -128,4 +174,12 @@ class OpenFigiProvider(Provider):
         out: list[SecurityIdentifiers] = []
         for start in range(0, len(req.symbols), BATCH):
             out += await self._map(req.symbols[start : start + BATCH])
+        return out
+
+    async def reference_cusip(self, req: CusipRequest) -> list[CusipMatch]:
+        out: list[CusipMatch] = []
+        for start in range(0, len(req.cusips), BATCH):
+            chunk = req.cusips[start : start + BATCH]
+            jobs = [{"idType": "ID_CUSIP", "idValue": c, "exchCode": "US"} for c in chunk]
+            out += parse_cusips(chunk, await self._api.post_json("mapping", jobs))
         return out

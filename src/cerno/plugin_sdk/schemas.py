@@ -35,6 +35,20 @@ class IdentifiersRequest(Model):
     symbols: list[str] = Field(min_length=1, max_length=100)
 
 
+class CusipRequest(Model):
+    cusips: list[str] = Field(min_length=1, max_length=100, description="9-character CUSIPs.")
+
+
+class Form13FDatasetsRequest(Model):
+    limit: int = Field(default=4, ge=1, le=60, description="Newest first.")
+
+
+class Form13FHoldingsRequest(Model):
+    dataset_id: str = Field(
+        min_length=1, max_length=80, description="An id from `ownership.13f_datasets`."
+    )
+
+
 class UniverseRequest(Model):
     security_types: list[str] = Field(default_factory=list, description="Empty = all types.")
 
@@ -183,6 +197,17 @@ class SecurityIdentifiers(Model):
     name: str | None = None
 
 
+class CusipMatch(Model):
+    """The US listing a CUSIP belongs to (`reference.cusip`)."""
+
+    cusip: str = Field(description="As requested.")
+    symbol: str | None = Field(default=None, description="Cerno form (BRK-B).")
+    figi: str | None = Field(default=None, description="Composite (country-level) FIGI.")
+    share_class_figi: str | None = None
+    security_type: str | None = None
+    name: str | None = None
+
+
 class Profile(Model):
     symbol: str
     name: str
@@ -307,6 +332,49 @@ class InstitutionalHolding(Model):
     shares: float
     value_usd: float | None = None
     filed_at: AwareDatetime | None = None
+
+
+class Form13FDataset(Model):
+    """One quarterly bulk file of Form 13F filings (`ownership.13f_datasets`)."""
+
+    id: str = Field(description="Stable id, e.g. 01jun2026-31aug2026.")
+    label: str
+    filed_from: date = Field(description="First filing date the file covers.")
+    filed_to: date = Field(description="Last filing date the file covers.")
+    size_bytes: int | None = None
+
+
+class Form13FFiling(Model):
+    """One 13F holdings report: the cover of a batch of `Form13FHolding`s."""
+
+    accession: str
+    filer_cik: str
+    filer_name: str
+    form: str = Field(description='"13F-HR" or "13F-HR/A".')
+    period: date = Field(description="Quarter end the holdings are reported for.")
+    filed_at: AwareDatetime
+    amendment_type: Literal["restatement", "new_holdings"] | None = Field(
+        default=None, description="None for an original report."
+    )
+
+
+class Form13FHolding(Model):
+    """One position of a 13F report: shares (not principal amounts), no options."""
+
+    accession: str
+    cusip: str
+    figi: str | None = None
+    issuer_name: str
+    title_of_class: str | None = None
+    shares: float
+    value_usd: float
+
+
+class Form13FBatch(Model):
+    """A chunk of one dataset (`ownership.13f_holdings` streams these)."""
+
+    filings: list[Form13FFiling] = Field(default_factory=list)
+    holdings: list[Form13FHolding] = Field(default_factory=list)
 
 
 class NewsItem(Model):

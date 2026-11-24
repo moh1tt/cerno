@@ -319,12 +319,70 @@ const INSIDERS = {
   net_value_12m: -1_850_000,
   clusters: [{ start: "2026-11-01", end: "2026-11-20", insiders: ["A", "B", "Jane Doe"] }],
 };
+const holder = (over: Record<string, unknown>) => ({
+  filer_cik: "1",
+  filer_name: "Synthetic Capital LLC",
+  shares: 1_000_000,
+  value_usd: 200_000_000,
+  change: 0,
+  change_pct: 0,
+  status: "unchanged",
+  ...over,
+});
+const INSTITUTIONS = {
+  symbol: "AAPL",
+  as_of: "2026-12-01T00:00:00Z",
+  period: "2026-09-30",
+  previous_period: "2026-06-30",
+  holders: [
+    holder({ change: 250_000, change_pct: 0.25, status: "added" }),
+    holder({
+      filer_cik: "2",
+      filer_name: "Example Advisors LP",
+      shares: 400_000,
+      change: 400_000,
+      change_pct: null,
+      status: "new",
+    }),
+    holder({
+      filer_cik: "3",
+      filer_name: "Quiet Pension Fund",
+      shares: 100_000,
+      change: 0,
+      change_pct: null,
+      status: "unreported",
+    }),
+  ],
+  holder_count: 3,
+  new_count: 1,
+  sold_out_count: 3,
+  trend: [
+    { period: "2026-06-30", holders: 4, shares: 900_000, ownership: 0.612 },
+    { period: "2026-09-30", holders: 2, shares: 1_400_000, ownership: 0.634 },
+  ],
+  matched: true,
+  pending_cusips: 0,
+  datasets: ["13F filings 2026-09-01 to 2026-11-30"],
+};
+const NO_INSTITUTIONS = {
+  ...INSTITUTIONS,
+  period: null,
+  previous_period: null,
+  holders: [],
+  holder_count: 0,
+  new_count: 0,
+  sold_out_count: 0,
+  trend: [],
+  matched: false,
+  datasets: [],
+};
 
 function renderAt(
   path: string,
   security: Security | null,
   documents = true,
   insiders: boolean = true,
+  holders: boolean = false,
 ) {
   vi.stubGlobal(
     "fetch",
@@ -335,6 +393,16 @@ function renderAt(
           status,
           headers: { "Content-Type": "application/json" },
         });
+      if (url.pathname.endsWith("/institutions"))
+        return json({
+          data: holders ? INSTITUTIONS : NO_INSTITUTIONS,
+          meta: {
+            delayed: false,
+            provider: holders ? "sec_edgar" : null,
+            fetched_at: holders ? "2026-12-01T12:00:00Z" : null,
+            missing_capabilities: holders ? [] : ["ownership.institutions"],
+          },
+        });
       if (url.pathname.startsWith("/api/v1/ownership/"))
         return json({
           data: insiders
@@ -344,9 +412,7 @@ function renderAt(
             delayed: false,
             provider: insiders ? "sec_edgar" : null,
             fetched_at: insiders ? "2026-12-01T12:00:00Z" : null,
-            missing_capabilities: insiders
-              ? ["ownership.institutions"]
-              : ["ownership.insiders", "ownership.institutions"],
+            missing_capabilities: insiders ? [] : ["ownership.insiders"],
           },
         });
       if (url.pathname.endsWith("/risk-diff"))
@@ -568,9 +634,29 @@ describe("Ticker page", () => {
     expect(within(table).queryByText("Option exercise")).toBeNull();
     expect(within(section).getByText(/Covers trades since Nov 2, 2026/)).toBeInTheDocument();
     const inst = screen.getByRole("region", { name: "Institutional holders" });
-    expect(within(inst).getByRole("region", { name: "Data source needed" })).toHaveTextContent(
-      "13F",
-    );
+    expect(
+      await within(inst).findByRole("region", { name: "Data source needed" }),
+    ).toHaveTextContent("13F institutional holders");
+    expect(within(inst).getByRole("button", { name: "Open Settings → Jobs" })).toBeInTheDocument();
+  });
+
+  it("shows top 13F holders with changes and the ownership trend", async () => {
+    renderAt("/t/AAPL?tab=ownership", AAPL, true, true, true);
+    const inst = await screen.findByRole("region", { name: "Institutional holders" });
+    expect(
+      await within(inst).findByText("Q3 2026 · quarter ended Sep 30, 2026"),
+    ).toBeInTheDocument();
+    expect(within(inst).getAllByText("63.4%")).toHaveLength(2); // headline and trend table
+    expect(within(inst).getByText("pts vs Q2 2026")).toBeInTheDocument();
+    expect(within(inst).getByText("3 sold out")).toBeInTheDocument();
+    const table = within(inst).getByRole("table", { name: /Top 3 institutional holders/ });
+    const rows = within(table).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Synthetic Capital LLC");
+    expect(rows[1]).toHaveTextContent("+250,000");
+    expect(rows[1]).toHaveTextContent("+25.0%");
+    expect(within(rows[2] as HTMLElement).getByText("New")).toBeInTheDocument();
+    expect(within(rows[3] as HTMLElement).getByText("No prior report")).toBeInTheDocument();
+    expect(within(inst).getByRole("table", { name: "Ownership by quarter" })).toBeInTheDocument();
   });
 
   it("gates insider trades without a Form 4 provider", async () => {

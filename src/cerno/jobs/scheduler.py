@@ -57,6 +57,7 @@ class ScheduleInfo(BaseModel):
     cron: str | None = Field(description="Current cron (US/Eastern); None = runs on demand only.")
     default_cron: str | None
     enabled: bool
+    note: str | None = Field(default=None, description="What the job costs or brings.")
     next_run_at: datetime | None = None
     last_run: RunInfo | None = None
 
@@ -69,8 +70,14 @@ def _aware(value: datetime | None) -> datetime | None:
 class RunLog:
     """Writes run starts and outcomes to `job_run` (state changes only, not progress)."""
 
-    def __init__(self, sessions: sessionmaker[Session]) -> None:
+    def __init__(
+        self,
+        sessions: sessionmaker[Session],
+        enabled_by_default: Callable[[str], bool] = lambda _kind: True,
+    ) -> None:
         self._sessions = sessions
+        self._enabled_by_default = enabled_by_default
+        """A new job row's `enabled`: running an opt-in job once must not schedule it."""
         self._rows: dict[str, int] = {}
         self._known_jobs: set[str] = set()
 
@@ -90,7 +97,7 @@ class RunLog:
     def ensure_job(self, s: Session, kind: str) -> Job:
         job = s.get(Job, kind)
         if job is None:
-            job = Job(id=kind, schedule=None, enabled=True)
+            job = Job(id=kind, schedule=None, enabled=self._enabled_by_default(kind))
             s.add(job)
             s.flush()
         return job
@@ -157,7 +164,12 @@ class JobScheduler:
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.tracker = tracker
-        self.log = RunLog(sessions)
+
+        def default(kind: str) -> bool:
+            definition = tracker.definitions.get(kind)
+            return definition.enabled_by_default if definition else True
+
+        self.log = RunLog(sessions, default)
         self._sessions = sessions
         self._now = now
         self._scheduler: AsyncIOScheduler | None = None
@@ -185,7 +197,7 @@ class JobScheduler:
     def _settings(self, s: Session, definition: JobDefinition) -> tuple[str | None, bool]:
         job = s.get(Job, definition.kind)
         if job is None:
-            return definition.schedule, True
+            return definition.schedule, definition.enabled_by_default
         return (job.schedule or definition.schedule), job.enabled
 
     def schedules(self) -> list[ScheduleInfo]:
@@ -201,6 +213,7 @@ class JobScheduler:
                         cron=cron,
                         default_cron=d.schedule,
                         enabled=enabled,
+                        note=d.note,
                         next_run_at=self.next_run(d.kind),
                         last_run=self.log.last(s, d.kind),
                     )

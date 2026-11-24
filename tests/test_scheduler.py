@@ -47,7 +47,12 @@ def test_schedules_api(client: TestClient) -> None:
         "sync_bars_daily",
         "sync_bars_intraday",
         "watch_filings",
+        "sync_13f",
     ]
+    assert schedules["sync_13f"]["enabled"] is False  # opt-in: ~100 MB download per quarter
+    assert schedules["sync_13f"]["next_run_at"] is None
+    assert "100 MB" in schedules["sync_13f"]["note"]
+    assert schedules["sync_universe"]["note"] is None
     assert schedules["classify_issuers"]["cron"] == "30 6 * * *"
     assert schedules["identify_securities"]["cron"] == "45 6 * * *"
     assert schedules["sync_fundamentals"]["cron"] == "0 7 * * *"

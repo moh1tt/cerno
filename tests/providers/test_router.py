@@ -237,6 +237,13 @@ async def test_stream_uses_best_provider() -> None:
     assert [q.symbol async for q in stream] == ["X", "Y"]
 
 
+async def test_opening_a_stream_spends_budget_and_skips_spent_providers() -> None:
+    router = make_router(scripted("pa", rate_limits=(RateLimit(1, Window.MINUTE),)), scripted("pb"))
+    first, _ = await router.stream(Capability.QUOTES_STREAM, StreamRequest(symbols=["X"]))
+    second, _ = await router.stream(Capability.QUOTES_STREAM, StreamRequest(symbols=["X"]))
+    assert (first.id, second.id) == ("pa", "pb")
+
+
 async def test_quotes_marked_delayed_unless_realtime() -> None:
     from cerno.plugin_sdk import CapabilitySpec, Latency
 

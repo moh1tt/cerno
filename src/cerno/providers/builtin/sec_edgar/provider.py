@@ -10,9 +10,13 @@ The plugin paces its own HTTP calls to that limit, since one capability call
 from __future__ import annotations
 
 import asyncio
+import os
+import tempfile
 import time
 from collections import OrderedDict
+from collections.abc import AsyncIterator
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, ClassVar
 from urllib.parse import urlencode, urlsplit
 from xml.etree.ElementTree import ParseError
@@ -39,6 +43,10 @@ from cerno.plugin_sdk.schemas import (
     FilingDocument,
     FilingDocumentRequest,
     FilingsRequest,
+    Form13FBatch,
+    Form13FDataset,
+    Form13FDatasetsRequest,
+    Form13FHoldingsRequest,
     FundamentalFact,
     FundamentalsRequest,
     InsiderTransaction,
@@ -51,7 +59,7 @@ from cerno.plugin_sdk.schemas import (
     SymbolRequest,
     UniverseRequest,
 )
-from cerno.providers.builtin.sec_edgar import parse
+from cerno.providers.builtin.sec_edgar import form13f, parse
 
 TICKERS_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
 CURRENT_URL = "https://www.sec.gov/cgi-bin/browse-edgar"
@@ -134,6 +142,14 @@ class SecEdgarProvider(Provider):
             quality=90,
             cost=1 + INSIDER_FILINGS,
             notes=f"Form 4, latest {INSIDER_FILINGS} filings",
+        ),
+        Capability.OWNERSHIP_13F_DATASETS: CapabilitySpec(
+            latency=Latency.STATIC, quality=95, notes="Quarterly Form 13F data sets"
+        ),
+        Capability.OWNERSHIP_13F_HOLDINGS: CapabilitySpec(
+            latency=Latency.STATIC,
+            quality=95,
+            notes="Downloads one quarterly 13F file (~100 MB) and streams its share positions",
         ),
     }
 
@@ -309,3 +325,48 @@ class SecEdgarProvider(Provider):
             xml = (await self._get(parse.raw_ownership_xml_url(row.cik, f))).text
             out.extend(parse.parse_form4(xml, f.filed_at, f.accession))
         return out
+
+    async def _datasets(self) -> list[form13f.Listed]:
+        return form13f.parse_listing((await self._get(form13f.LISTING_URL)).text)
+
+    async def ownership_13f_datasets(self, req: Form13FDatasetsRequest) -> list[Form13FDataset]:
+        return [x.dataset for x in (await self._datasets())[: req.limit]]
+
+    async def _download(self, url: str, dest: Path) -> None:
+        await self._pacer.wait()
+        async with self.ctx.http.stream("GET", url, headers=self._headers) as r:
+            if r.status_code == 404:
+                raise NotFoundError("SEC has no such 13F data set")
+            if r.status_code == 403:
+                raise AuthError("SEC rejected the request; set CERNO_SEC_USER_AGENT")
+            if r.status_code >= 400:
+                raise ProviderError(f"SEC returned HTTP {r.status_code}")
+            size = 0
+            with dest.open("wb") as f:
+                async for chunk in r.aiter_bytes():
+                    size += len(chunk)
+                    if size > form13f.MAX_ZIP_BYTES:
+                        raise ProviderError("SEC's 13F file is larger than expected")
+                    await asyncio.to_thread(f.write, chunk)
+
+    async def ownership_13f_holdings(
+        self, req: Form13FHoldingsRequest
+    ) -> AsyncIterator[Form13FBatch]:
+        """Download one data set to a temporary file, then stream its reports and share
+        positions; parsing runs in a worker thread and the file is removed afterwards."""
+        listed = {x.dataset.id: x for x in await self._datasets()}.get(req.dataset_id.lower())
+        if listed is None:
+            raise NotFoundError(f"SEC lists no 13F data set {req.dataset_id}")
+        fd, name = tempfile.mkstemp(prefix="cerno-13f-", suffix=".zip")
+        os.close(fd)
+        path = Path(name)
+        reader = form13f.batches(path)
+        try:
+            await self._download(f"https://www.sec.gov{listed.path}", path)
+            done = object()
+            while (batch := await asyncio.to_thread(next, reader, done)) is not done:
+                assert isinstance(batch, Form13FBatch)
+                yield batch
+        finally:
+            reader.close()  # closes the ZIP so the file can be removed (Windows)
+            await asyncio.to_thread(path.unlink, missing_ok=True)

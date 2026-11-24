@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
+  response:
+    body:
+      string: <html><body><table><tr><td><a href="/files/structureddata/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip">2026
+        June July August 13F</a></td><td>96.05 MB</td></tr><tr><td><a href="/files/structureddata/data/form-13f-data-sets/01mar2026-31may2026_form13f.zip">2026
+        March April May 13F</a></td><td>94.81 MB</td></tr><tr><td><a href="/files/structureddata/data/form-13f-data-sets/2023q4_form13f.zip">2023
+        Q4 13F</a></td><td>70 MB</td></tr></table></body></html>
+    headers:
+      content-type:
+      - text/html; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

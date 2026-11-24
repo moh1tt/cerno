@@ -87,7 +87,7 @@ def test_openapi_export(tmp_path: Path) -> None:
 def test_capabilities_endpoint_reports_missing(client: TestClient) -> None:
     body = client.get("/api/v1/capabilities").json()
     routes = {r["capability"]: r["providers"] for r in body["data"]}
-    assert len(routes) == 28
+    assert len(routes) == 31
     assert routes["reference.identifiers"] == ["openfigi"]  # keyless, on by default
     assert routes["bars.daily"] == ["demo"]  # zero-config: the bundled demo provider
     assert routes["filings.document"] == []  # sec_edgar needs CERNO_SEC_USER_AGENT

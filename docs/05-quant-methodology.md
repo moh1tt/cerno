@@ -136,6 +136,14 @@ Given a shock `s_Z` (return or "disruption" severity) on node Z, the first-order
 - **Multiples:** historical band = rolling 5-yr mean ± σ; peer z-score.
 - **Implied expectations panel:** shows market-implied growth vs historical 5-yr growth vs consensus.
 
+## 8a. Ownership (EQ-70, EQ-71; `cerno.quant.institutions`, `cerno.quant.insiders`)
+- **13F position** of a manager in a quarter = Σ share lines (SSHPRNAMTTYPE = SH, no PUTCALL) of its effective report: the latest original or restatement filed by the cutoff, plus every "new holdings" amendment filed after it. Same-day reports: the later accession number wins. A report counts from the end of its filing date (New York).
+- **Complete quarter:** its 45-day filing deadline has passed at the cutoff and a loaded data set covers that deadline.
+- `inst_ownership` = Σ 13F shares across the issuer's share classes at quarter end ÷ cover-page shares outstanding nearest quarter end (within 120 days). Can exceed 100% (lent shares are reported by both sides).
+- `inst_holder_change` = shares this quarter − shares the previous complete quarter (0 if not reported). Status: new (none before, though the manager reported other share positions), added, reduced, unchanged, or unreported (the manager's previous effective report has no share positions at all, e.g. an empty or missing report; the change is unknown). Sold out counts only managers that reported share positions this quarter.
+- **Values in thousands:** a position whose price (value ÷ shares) is between 1/3000 and 1/300 of the median price that ≥ 5 managers report for the same CUSIP and quarter is scaled × 1,000 (some filers still report thousands after 2023).
+- Insiders: see §2 Sentiment (cluster buys = ≥ 3 insiders in 30 days; only codes P and S count).
+
 ## 9. Performance metrics (portfolio & backtest)
 CAGR, annualized vol (√252), Sharpe (excess over T-bill), Sortino, Calmar, max drawdown & duration, hit rate, beta/alpha vs benchmark (OLS on daily excess), tracking error, information ratio, up/down capture, TWR (daily chain-linking, cash-flow-adjusted), MWR/IRR.
 

@@ -141,9 +141,7 @@ def test_insiders_api_on_demo_is_gated(client: TestClient) -> None:
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["data"]["transactions"] == [] and len(body["data"]["monthly"]) == 12
-    assert {"ownership.insiders", "ownership.institutions"} <= set(
-        body["meta"]["missing_capabilities"]
-    )
+    assert "ownership.insiders" in body["meta"]["missing_capabilities"]
     assert client.get("/api/v1/ownership/NOPE/insiders").status_code == 404
 
 

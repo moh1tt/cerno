@@ -19,6 +19,7 @@ class Capability(StrEnum):
     REFERENCE_PROFILE = "reference.profile"
     REFERENCE_UNIVERSE = "reference.universe"
     REFERENCE_IDENTIFIERS = "reference.identifiers"
+    REFERENCE_CUSIP = "reference.cusip"
     QUOTES_SNAPSHOT = "quotes.snapshot"
     QUOTES_STREAM = "quotes.stream"
     BARS_DAILY = "bars.daily"
@@ -33,6 +34,8 @@ class Capability(StrEnum):
     CALENDAR_EARNINGS = "calendar.earnings"
     OWNERSHIP_INSIDERS = "ownership.insiders"
     OWNERSHIP_INSTITUTIONS = "ownership.institutions"
+    OWNERSHIP_13F_DATASETS = "ownership.13f_datasets"
+    OWNERSHIP_13F_HOLDINGS = "ownership.13f_holdings"
     NEWS_HEADLINES = "news.headlines"
     NEWS_STREAM = "news.stream"
     FILINGS_LIST = "filings.list"
@@ -66,6 +69,7 @@ SIGNATURES: dict[Capability, CapabilitySignature] = {
     C.REFERENCE_PROFILE: CapabilitySignature(s.SymbolRequest, s.Profile),
     C.REFERENCE_UNIVERSE: CapabilitySignature(s.UniverseRequest, list[s.SecurityRef]),
     C.REFERENCE_IDENTIFIERS: CapabilitySignature(s.IdentifiersRequest, list[s.SecurityIdentifiers]),
+    C.REFERENCE_CUSIP: CapabilitySignature(s.CusipRequest, list[s.CusipMatch]),
     C.QUOTES_SNAPSHOT: CapabilitySignature(s.QuotesRequest, list[s.Quote]),
     C.QUOTES_STREAM: CapabilitySignature(s.StreamRequest, s.Quote, streaming=True),
     C.BARS_DAILY: CapabilitySignature(s.BarsRequest, list[s.Bar]),
@@ -82,6 +86,10 @@ SIGNATURES: dict[Capability, CapabilitySignature] = {
     C.CALENDAR_EARNINGS: CapabilitySignature(s.DateRangeRequest, list[s.EarningsEvent]),
     C.OWNERSHIP_INSIDERS: CapabilitySignature(s.SymbolRequest, list[s.InsiderTransaction]),
     C.OWNERSHIP_INSTITUTIONS: CapabilitySignature(s.SymbolRequest, list[s.InstitutionalHolding]),
+    C.OWNERSHIP_13F_DATASETS: CapabilitySignature(s.Form13FDatasetsRequest, list[s.Form13FDataset]),
+    C.OWNERSHIP_13F_HOLDINGS: CapabilitySignature(
+        s.Form13FHoldingsRequest, s.Form13FBatch, streaming=True
+    ),
     C.NEWS_HEADLINES: CapabilitySignature(s.NewsRequest, list[s.NewsItem]),
     C.NEWS_STREAM: CapabilitySignature(s.StreamRequest, s.NewsItem, streaming=True),
     C.FILINGS_LIST: CapabilitySignature(s.FilingsRequest, list[s.Filing]),

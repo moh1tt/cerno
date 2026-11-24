@@ -53,11 +53,14 @@ DEFAULT_PRIORITIES: dict[Capability, tuple[str, ...]] = {
     # SEC first: its CIKs tie share classes (GOOG/GOOGL) to one issuer (MD-10, MD-12).
     C.REFERENCE_UNIVERSE: ("sec_edgar", "alpaca", "polygon", "fmp", "finnhub", "demo"),
     C.REFERENCE_IDENTIFIERS: ("openfigi",),
+    C.REFERENCE_CUSIP: ("openfigi",),
     C.FILINGS_LIST: ("sec_edgar", "demo"),
     C.FILINGS_LATEST: ("sec_edgar",),
     C.FILINGS_DOCUMENT: ("sec_edgar", "demo"),
     C.OWNERSHIP_INSIDERS: ("sec_edgar", "finnhub", "fmp", "demo"),
     C.OWNERSHIP_INSTITUTIONS: ("sec_edgar", "fmp", "demo"),
+    C.OWNERSHIP_13F_DATASETS: ("sec_edgar",),
+    C.OWNERSHIP_13F_HOLDINGS: ("sec_edgar",),
     C.NEWS_HEADLINES: ("finnhub", "alpaca", "fmp", "marketaux", "tiingo", "polygon", "demo"),
     C.MACRO_SERIES: ("fred", "demo"),
     C.LLM_CHAT: ("ollama", "anthropic", "openai"),
@@ -280,8 +283,12 @@ class CapabilityRouter:
             by_id = {p.id: p for p in chain}
             chain = [by_id[pid] for pid in providers if pid in by_id]
         for provider in chain:
-            if self.breaker.allow(provider.id) and not self.plan_restricted(
-                provider.id, capability
+            if (
+                self.breaker.allow(provider.id)
+                and not self.plan_restricted(provider.id, capability)
+                and self.budgets.try_spend(
+                    provider.id, type(provider).capabilities[capability].cost
+                )
             ):
                 method = getattr(provider, capability.method_name)
                 return provider, method(request)

@@ -131,6 +131,24 @@ describe("Jobs › Schedules", () => {
     expect(within(row).getByText("Last run Done:")).toBeInTheDocument();
   });
 
+  it("explains opt-in jobs that are off", async () => {
+    renderJobs([
+      {
+        ...universe,
+        kind: "sync_13f",
+        label: "13F institutional holders",
+        enabled: false,
+        next_run_at: null,
+        last_run: null,
+        note: "Optional: downloads SEC's quarterly 13F data (about 100 MB per quarter, two kept).",
+      },
+    ]);
+    const row = await screen.findByRole("listitem", { name: "13F institutional holders" });
+    expect(within(row).getByText(/about 100 MB per quarter/)).toBeInTheDocument();
+    expect(within(row).getByText("Off: runs only when you start it")).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Turn on" })).toBeInTheDocument();
+  });
+
   it("runs now, changes the schedule, rejects bad crons and turns off", async () => {
     const calls = renderJobs([universe]);
     const row = await screen.findByRole("listitem", { name: "Universe" });

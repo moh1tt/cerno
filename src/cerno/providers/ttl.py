@@ -18,6 +18,7 @@ FIXED_TTL: dict[C, timedelta] = {
     C.REFERENCE_PROFILE: timedelta(days=7),
     C.REFERENCE_UNIVERSE: timedelta(days=1),
     C.REFERENCE_IDENTIFIERS: timedelta(days=7),
+    C.REFERENCE_CUSIP: timedelta(days=7),
     C.QUOTES_SNAPSHOT: timedelta(seconds=5),
     C.BARS_INTRADAY: timedelta(minutes=1),
     C.FUNDAMENTALS_STATEMENTS: timedelta(days=1),
@@ -30,6 +31,7 @@ FIXED_TTL: dict[C, timedelta] = {
     C.CALENDAR_EARNINGS: timedelta(hours=6),
     C.OWNERSHIP_INSIDERS: timedelta(hours=12),
     C.OWNERSHIP_INSTITUTIONS: timedelta(days=1),
+    C.OWNERSHIP_13F_DATASETS: timedelta(hours=12),
     C.NEWS_HEADLINES: timedelta(minutes=2),
     C.FILINGS_LIST: timedelta(minutes=10),
     C.FILINGS_LATEST: timedelta(minutes=1),
@@ -39,7 +41,9 @@ FIXED_TTL: dict[C, timedelta] = {
     C.MACRO_SERIES: timedelta(hours=12),
 }
 # Streams and LLM calls are never cached.
-UNCACHED = frozenset({C.QUOTES_STREAM, C.NEWS_STREAM, C.LLM_CHAT, C.LLM_EMBED})
+UNCACHED = frozenset(
+    {C.QUOTES_STREAM, C.NEWS_STREAM, C.OWNERSHIP_13F_HOLDINGS, C.LLM_CHAT, C.LLM_EMBED}
+)
 
 
 def next_daily_bar_refresh(now: datetime) -> datetime:

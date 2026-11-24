@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
+from cerno.institutions import store as f13
 from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
@@ -21,9 +22,15 @@ from cerno.jobs.universe import (
     plan_universe,
     with_core_etfs,
 )
-from cerno.plugin_sdk import NotFoundError
+from cerno.plugin_sdk import NotFoundError, ProviderError
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import (
+    CusipMatch,
+    CusipRequest,
+    Form13FBatch,
+    Form13FDataset,
+    Form13FDatasetsRequest,
+    Form13FHoldingsRequest,
     IdentifiersRequest,
     LatestFiling,
     LatestFilingsRequest,
@@ -698,6 +705,140 @@ def sync_bars_intraday(
     )
 
 
+F13_QUARTERS = 2
+"""Quarterly 13F data sets kept (~100 MB download each): this quarter and the one before,
+enough for quarter-over-quarter changes (EQ-70)."""
+F13_MAP_PER_RUN = 3_000
+"""CUSIPs looked up per run: ~12 minutes at OpenFIGI's keyless 25 calls/min × 10."""
+F13_MAP_BATCH = 10
+F13_MAX_WAIT = timedelta(seconds=61)
+
+
+def sync_13f(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """Opt-in (EQ-70): load SEC's newest quarterly 13F data sets and map their CUSIPs to
+    securities through OpenFIGI. Off by default; Settings → Jobs turns it on."""
+
+    async def run(handle: JobHandle) -> str:
+        if not layer.registry.supporting(Capability.OWNERSHIP_13F_DATASETS):
+            await handle.skip("No provider offers 13F data sets; add SEC EDGAR (free)")
+            return ""
+        try:
+            listed: list[Form13FDataset] = (
+                await layer.router.call(
+                    Capability.OWNERSHIP_13F_DATASETS,
+                    Form13FDatasetsRequest(limit=F13_QUARTERS),
+                    use_cache=False,
+                )
+            ).data
+        except NotFoundError:
+            listed = []
+        except AllProvidersFailedError as error:
+            await handle.fail(_failure(layer, error))
+            return ""
+        keep = [d.id for d in listed]
+        await asyncio.to_thread(f13.link, storage.duck)  # securities added since the last run
+        have = {d.id for d in await asyncio.to_thread(f13.loaded, storage.duck)}
+        parts: list[str] = []
+        handle.info.unit = "positions"
+        for dataset in (d for d in listed if d.id not in have):
+            await handle.progress(0, None, f"Downloading {dataset.label} from SEC")
+            await asyncio.to_thread(f13.begin, storage.duck, dataset.id)
+            written = 0
+            try:
+                provider, stream = await layer.router.stream(
+                    Capability.OWNERSHIP_13F_HOLDINGS,
+                    Form13FHoldingsRequest(dataset_id=dataset.id),
+                )
+                try:
+                    async for batch in stream:
+                        assert isinstance(batch, Form13FBatch)
+                        written += await asyncio.to_thread(
+                            f13.write_batch, storage.duck, dataset.id, batch
+                        )
+                        await handle.progress(
+                            written, None, f"Loading {dataset.label}: {written:,} positions"
+                        )
+                finally:
+                    await stream.aclose()  # type: ignore[attr-defined]
+            except (MissingCapabilityError, ProviderError) as error:
+                await asyncio.to_thread(f13.begin, storage.duck, dataset.id)  # no half sets
+                await handle.fail(f"Couldn't load {dataset.label}: {error}")
+                return ""
+            await asyncio.to_thread(
+                f13.finish, storage.duck, dataset, provider.id, datetime.now(UTC), keep=keep
+            )
+            parts.append(f"{dataset.label}: {written:,} positions")
+        if not parts:
+            parts.append("13F data sets up to date")
+
+        parts.append(await _map_cusips(layer, storage, handle))
+        return " · ".join(p for p in parts if p)
+
+    return JobDefinition(
+        "sync_13f",
+        "13F institutional holders",
+        "institutions",
+        run,
+        schedule="0 8 * * 1",  # Mondays; SEC posts a new quarter in Mar, Jun, Sep and Dec
+        enabled_by_default=False,
+        note=(
+            "Optional: downloads SEC's quarterly 13F data (about 100 MB per quarter, two kept) "
+            "for institutional holders on the Ownership tab."
+        ),
+    )
+
+
+async def _map_cusips(layer: ProviderLayer, storage: Storage, handle: JobHandle) -> str:
+    """Look up unmapped CUSIPs, most valuable first, within OpenFIGI's budget."""
+    if not layer.registry.supporting(Capability.REFERENCE_CUSIP):
+        return "CUSIPs not mapped: no provider offers CUSIP lookups (OpenFIGI is free)"
+    now = datetime.now(UTC)
+    todo, due = await asyncio.to_thread(f13.pending, storage.duck, now, F13_MAP_PER_RUN)
+    if not todo:
+        return ""
+    handle.info.unit = "CUSIPs"
+    await handle.progress(0, len(todo), f"Matching {len(todo):,} CUSIPs to tickers")
+    linked = found = done = 0
+    stopped = ""
+    for start in range(0, len(todo), F13_MAP_BATCH):
+        chunk = todo[start : start + F13_MAP_BATCH]
+        try:
+            routed = await _within_budget(
+                layer,
+                lambda chunk=chunk: layer.router.call(  # type: ignore[misc]
+                    Capability.REFERENCE_CUSIP, CusipRequest(cusips=chunk)
+                ),
+                F13_MAX_WAIT,
+            )
+            matches: list[CusipMatch] = routed.data
+            provider = routed.provider
+        except NotFoundError:
+            matches, provider = [], "openfigi"
+        except AllProvidersFailedError as error:
+            stopped = (
+                "lookup budget used up; continues on the next run"
+                if layer.router.budget_wait(error) is not None
+                else _failure(layer, error)
+            )
+            break
+        found += len({m.cusip for m in matches if m.security_type in f13.MAP_TYPES})
+        linked += await asyncio.to_thread(
+            f13.record_matches, storage.duck, chunk, matches, provider, datetime.now(UTC)
+        )
+        done += len(chunk)
+        await handle.progress(done, len(todo))
+    parts = (
+        [f"{found:,} of {done:,} CUSIPs matched to US tickers ({linked:,} in your universe)"]
+        if done
+        else []
+    )
+    if due - done > 0:
+        parts.append(f"{due - done:,} left for later runs")
+    if stopped:
+        parts.append(f"CUSIP matching stopped: {stopped}")
+    return " · ".join(parts)
+
+
 def register_builtin_jobs(
     tracker: JobTracker,
     layer: ProviderLayer,
@@ -724,3 +865,4 @@ def register_builtin_jobs(
     tracker.register(prices)
     tracker.register(sync_bars_intraday(layer, storage, intraday_days))
     tracker.register(watch_filings(layer, storage))
+    tracker.register(sync_13f(layer, storage))

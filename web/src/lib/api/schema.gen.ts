@@ -439,6 +439,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ownership/{symbol}/institutions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Institutions
+     * @description Top institutional holders with quarter-over-quarter change and the ownership trend.
+     */
+    get: operations["getInstitutions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/providers": {
     parameters: {
       query?: never;
@@ -1040,6 +1060,11 @@ export interface components {
       data: components["schemas"]["InsidersOut"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[InstitutionsOut] */
+    Envelope_InstitutionsOut_: {
+      data: components["schemas"]["InstitutionsOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[IntradaySeries] */
     Envelope_IntradaySeries_: {
       data: components["schemas"]["IntradaySeries"];
@@ -1356,6 +1381,35 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** HolderOut */
+    HolderOut: {
+      /**
+       * Change
+       * @description Metric `inst_holder_change`.
+       */
+      change: number;
+      /**
+       * Change Pct
+       * @description Change ÷ previous shares; None when new or unreported.
+       */
+      change_pct: number | null;
+      /** Filer Cik */
+      filer_cik: string;
+      /** Filer Name */
+      filer_name: string;
+      /** Shares */
+      shares: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "added" | "reduced" | "unchanged" | "unreported";
+      /**
+       * Value Usd
+       * @description Market value the manager reported at quarter end.
+       */
+      value_usd: number;
+    };
     /** IndicatorOut */
     IndicatorOut: {
       /**
@@ -1481,6 +1535,60 @@ export interface components {
       values: {
         [key: string]: number;
       };
+    };
+    /** InstitutionsOut */
+    InstitutionsOut: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /**
+       * Datasets
+       * @description Labels of the loaded 13F data sets.
+       */
+      datasets: string[];
+      /** Holder Count */
+      holder_count: number;
+      /**
+       * Holders
+       * @description Top 20 by shares.
+       */
+      holders: components["schemas"]["HolderOut"][];
+      /**
+       * Matched
+       * @description 13F CUSIPs are matched to this company's securities.
+       */
+      matched: boolean;
+      /**
+       * New Count
+       * @description Managers reporting a position for the first time.
+       */
+      new_count: number;
+      /**
+       * Pending Cusips
+       * @description CUSIPs still waiting to be matched to tickers.
+       */
+      pending_cusips: number;
+      /**
+       * Period
+       * @description Latest complete quarter; None without data.
+       */
+      period: string | null;
+      /** Previous Period */
+      previous_period: string | null;
+      /**
+       * Sold Out Count
+       * @description Managers that reported one last quarter only.
+       */
+      sold_out_count: number;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Trend
+       * @description Every loaded complete quarter, oldest first.
+       */
+      trend: components["schemas"]["QuarterOut"][];
     };
     /** IntradayPoint */
     IntradayPoint: {
@@ -1863,6 +1971,23 @@ export interface components {
      * @enum {string}
      */
     ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
+    /** QuarterOut */
+    QuarterOut: {
+      /** Holders */
+      holders: number;
+      /**
+       * Ownership
+       * @description Metric `inst_ownership` (fraction).
+       */
+      ownership: number | null;
+      /**
+       * Period
+       * Format: date
+       */
+      period: string;
+      /** Shares */
+      shares: number;
+    };
     /**
      * QuoteMode
      * @enum {string}
@@ -1984,6 +2109,11 @@ export interface components {
       last_run?: components["schemas"]["RunInfo"] | null;
       /** Next Run At */
       next_run_at?: string | null;
+      /**
+       * Note
+       * @description What the job costs or brings.
+       */
+      note?: string | null;
     };
     /** ScheduleUpdate */
     ScheduleUpdate: {
@@ -2891,6 +3021,40 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_InsidersOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getInstitutions: {
+    parameters: {
+      query?: {
+        /** @description Only 13F reports filed by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_InstitutionsOut_"];
         };
       };
       /** @description Validation Error */
