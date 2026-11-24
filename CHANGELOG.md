@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.10](https://github.com/moh1tt/cerno/compare/v0.1.9...v0.1.10) (2026-11-24)
+
+
+### Features
+
+* **equity:** ticker page header, Overview tab and key stats (P1-06a) ([a21594c](https://github.com/moh1tt/cerno/commit/a21594c13529b02163797af99a17665478e1211f))
+* **equity:** ticker page header, Overview tab, key stats and brand icons (P1-06a, EQ-1, EQ-3) ([56dfba8](https://github.com/moh1tt/cerno/commit/56dfba8da1139667c69fc562bfa6b69aa3a04308))
+
+
+### Bug Fixes
+
+* **equity:** ticker page review fixes from screenshots (P1-06a, EQ-1, EQ-3) ([7582c96](https://github.com/moh1tt/cerno/commit/7582c96c8cf5b43ccb047a5bbd40c349e8da1196))
+
 ## [0.1.9](https://github.com/moh1tt/cerno/compare/v0.1.8...v0.1.9) (2026-11-23)
 
 
