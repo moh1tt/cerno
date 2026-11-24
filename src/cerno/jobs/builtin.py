@@ -215,7 +215,7 @@ async def _lookup(layer: ProviderLayer, item: classify.Pending) -> classify.Prof
             await asyncio.sleep(wait.total_seconds() + 0.05)
             continue
         profile: Profile = routed.data
-        return classify.Profiled(item.issuer_id, profile.sic, profile.country, routed.provider)
+        return classify.Profiled.of(item.issuer_id, profile, routed.provider)
 
 
 def _live_universe(layer: ProviderLayer) -> bool:

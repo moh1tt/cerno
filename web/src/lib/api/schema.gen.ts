@@ -291,6 +291,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/metrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Metrics
+     * @description Metric registry: what each number means and how it's computed (methodology §10).
+     */
+    get: operations["getMetrics"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/onboarding": {
     parameters: {
       query?: never;
@@ -436,6 +456,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/securities/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Security
+     * @description Identity, company profile and key stats. A ticker not stored yet is looked up and
+     *     added (one call), and a missing or stale profile is fetched (one call).
+     */
+    get: operations["getSecurity"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -445,6 +486,25 @@ export interface components {
      * @enum {string}
      */
     Adjustment: "raw" | "split" | "total";
+    /** BarEvent */
+    BarEvent: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "split" | "dividend";
+      /**
+       * T
+       * Format: date
+       * @description Ex-date.
+       */
+      t: string;
+      /**
+       * Value
+       * @description Split: new shares per old share; dividend: cash per share.
+       */
+      value: number;
+    };
     /** BarPoint */
     BarPoint: {
       /** C */
@@ -487,6 +547,11 @@ export interface components {
        * Format: date
        */
       end: string;
+      /**
+       * Events
+       * @description Splits and dividends in the range (chart markers).
+       */
+      events?: components["schemas"]["BarEvent"][];
       /**
        * History Complete
        * @description Backfill reached the provider's first bar.
@@ -692,6 +757,11 @@ export interface components {
       data: components["schemas"]["Onboarding"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[SecurityOut] */
+    Envelope_SecurityOut_: {
+      data: components["schemas"]["SecurityOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[list[BootstrapItem]] */
     Envelope_list_BootstrapItem__: {
       /** Data */
@@ -714,6 +784,12 @@ export interface components {
     Envelope_list_JobInfo__: {
       /** Data */
       data: components["schemas"]["JobInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[MetricOut]] */
+    Envelope_list_MetricOut__: {
+      /** Data */
+      data: components["schemas"]["MetricOut"][];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[list[ProviderInfo]] */
@@ -993,6 +1069,18 @@ export interface components {
      * @enum {string}
      */
     JobState: "queued" | "running" | "succeeded" | "failed" | "skipped";
+    /** KeyStatsOut */
+    KeyStatsOut: {
+      /**
+       * As Of
+       * @description Last close the stats use.
+       */
+      as_of: string | null;
+      /** Price */
+      price?: number | null;
+      /** Stats */
+      stats: components["schemas"]["StatOut"][];
+    };
     /** LastError */
     LastError: {
       /**
@@ -1065,6 +1153,22 @@ export interface components {
        * @description Provider that served the data.
        */
       provider?: string | null;
+    };
+    /** MetricOut */
+    MetricOut: {
+      /** Code */
+      code: string;
+      /** Description */
+      description: string;
+      /** Formula */
+      formula: string;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      unit: components["schemas"]["Unit"];
+      /** Version */
+      version: number;
     };
     /** Onboarding */
     Onboarding: {
@@ -1318,6 +1422,53 @@ export interface components {
        */
       type?: string | null;
     };
+    /** SecurityOut */
+    SecurityOut: {
+      /**
+       * Active
+       * @default true
+       */
+      active: boolean;
+      /** Cik */
+      cik?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Delisted At */
+      delisted_at?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Employees */
+      employees?: number | null;
+      /** Exchange */
+      exchange?: string | null;
+      /** Figi */
+      figi?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Ipo Date */
+      ipo_date?: string | null;
+      key_stats: components["schemas"]["KeyStatsOut"];
+      /** Name */
+      name: string;
+      /** Profile Provider */
+      profile_provider?: string | null;
+      /**
+       * Sector
+       * @description Open taxonomy sector name.
+       */
+      sector?: string | null;
+      /** Sic */
+      sic?: string | null;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Type
+       * @description "common", "etf", "adr", …
+       */
+      type?: string | null;
+      /** Website */
+      website?: string | null;
+    };
     /** SharesPoint */
     SharesPoint: {
       /**
@@ -1338,6 +1489,19 @@ export interface components {
       name: string;
       /** Tickers */
       tickers: string[];
+    };
+    /** StatOut */
+    StatOut: {
+      /**
+       * Id
+       * @description Metric id; definitions at `GET /api/v1/metrics`.
+       */
+      id: string;
+      /**
+       * Value
+       * @description None when what's stored can't give it.
+       */
+      value: number | null;
     };
     /**
      * Statement
@@ -1382,6 +1546,11 @@ export interface components {
      * @enum {string}
      */
     Timeframe: "1d" | "1w" | "1M";
+    /**
+     * Unit
+     * @enum {string}
+     */
+    Unit: "usd" | "price" | "ratio" | "fraction" | "shares" | "number";
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -1816,6 +1985,26 @@ export interface operations {
       };
     };
   };
+  getMetrics: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_MetricOut__"];
+        };
+      };
+    };
+  };
   getOnboarding: {
     parameters: {
       query?: never;
@@ -2062,6 +2251,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_list_SearchHitOut__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getSecurity: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_SecurityOut_"];
         };
       };
       /** @description Validation Error */

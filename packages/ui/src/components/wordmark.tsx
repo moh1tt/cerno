@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { cn } from "../lib/cn";
 
-/** Logo mark: a lens of concentric arcs (§9). */
+/** Logo mark (§9), drawn from `assets/logo/favicon.svg`: an open "C" whose two nodes
+ * connect to an accent hub. Ink follows `currentColor`, the hub and spokes the accent. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      aria-hidden
-      className={cn("size-5 text-accent", className)}
-    >
-      <path d="M4.5 12a7.5 7.5 0 0 1 15 0" />
-      <path d="M7.5 12a4.5 4.5 0 0 1 9 0" opacity={0.75} />
-      <path d="M10.5 12a1.5 1.5 0 0 1 3 0" opacity={0.5} />
-      <path d="M4.5 15.5h15" />
-      <path d="M8 19h8" opacity={0.6} />
+    <svg viewBox="4 4 56 56" aria-hidden className={cn("size-5 text-primary", className)}>
+      <path
+        d="M48.263 15.737A23 23 0 1 0 48.263 48.263"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={7}
+      />
+      <g className="text-accent" stroke="currentColor" strokeWidth={4.5}>
+        <line x1="32" y1="32" x2="48.263" y2="15.737" />
+        <line x1="32" y1="32" x2="48.263" y2="48.263" />
+      </g>
+      <circle cx="48.263" cy="15.737" r="7.5" fill="currentColor" />
+      <circle cx="48.263" cy="48.263" r="7.5" fill="currentColor" />
+      <circle cx="32" cy="32" r="9" className="fill-accent" />
     </svg>
   );
 }

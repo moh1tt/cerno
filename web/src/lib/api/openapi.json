@@ -6,6 +6,29 @@
         "title": "Adjustment",
         "type": "string"
       },
+      "BarEvent": {
+        "properties": {
+          "kind": {
+            "enum": ["split", "dividend"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "t": {
+            "description": "Ex-date.",
+            "format": "date",
+            "title": "T",
+            "type": "string"
+          },
+          "value": {
+            "description": "Split: new shares per old share; dividend: cash per share.",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": ["t", "kind", "value"],
+        "title": "BarEvent",
+        "type": "object"
+      },
       "BarPoint": {
         "properties": {
           "c": {
@@ -73,6 +96,14 @@
             "format": "date",
             "title": "End",
             "type": "string"
+          },
+          "events": {
+            "description": "Splits and dividends in the range (chart markers).",
+            "items": {
+              "$ref": "#/components/schemas/BarEvent"
+            },
+            "title": "Events",
+            "type": "array"
           },
           "history_complete": {
             "description": "Backfill reached the provider's first bar.",
@@ -517,6 +548,19 @@
         "title": "Envelope[Onboarding]",
         "type": "object"
       },
+      "Envelope_SecurityOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SecurityOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[SecurityOut]",
+        "type": "object"
+      },
       "Envelope_list_BootstrapItem__": {
         "properties": {
           "data": {
@@ -583,6 +627,23 @@
         },
         "required": ["data"],
         "title": "Envelope[list[JobInfo]]",
+        "type": "object"
+      },
+      "Envelope_list_MetricOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MetricOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[list[MetricOut]]",
         "type": "object"
       },
       "Envelope_list_ProviderInfo__": {
@@ -1206,6 +1267,44 @@
         "title": "JobState",
         "type": "string"
       },
+      "KeyStatsOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last close the stats use.",
+            "title": "As Of"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/StatOut"
+            },
+            "title": "Stats",
+            "type": "array"
+          }
+        },
+        "required": ["as_of", "stats"],
+        "title": "KeyStatsOut",
+        "type": "object"
+      },
       "LastError": {
         "properties": {
           "at": {
@@ -1329,6 +1428,40 @@
           }
         },
         "title": "Meta",
+        "type": "object"
+      },
+      "MetricOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": ["id", "version", "label", "unit", "formula", "description", "code"],
+        "title": "MetricOut",
         "type": "object"
       },
       "Onboarding": {
@@ -2016,6 +2149,187 @@
         "title": "SearchHitOut",
         "type": "object"
       },
+      "SecurityOut": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "delisted_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delisted At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "employees": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employees"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "figi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figi"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "ipo_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ipo Date"
+          },
+          "key_stats": {
+            "$ref": "#/components/schemas/KeyStatsOut"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "profile_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Provider"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Open taxonomy sector name.",
+            "title": "Sector"
+          },
+          "sic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"common\", \"etf\", \"adr\", \u2026",
+            "title": "Type"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": ["symbol", "name", "key_stats"],
+        "title": "SecurityOut",
+        "type": "object"
+      },
       "SharesPoint": {
         "properties": {
           "as_of": {
@@ -2056,6 +2370,30 @@
         },
         "required": ["id", "name", "description", "tickers"],
         "title": "StarterListInfo",
+        "type": "object"
+      },
+      "StatOut": {
+        "properties": {
+          "id": {
+            "description": "Metric id; definitions at `GET /api/v1/metrics`.",
+            "title": "Id",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when what's stored can't give it.",
+            "title": "Value"
+          }
+        },
+        "required": ["id", "value"],
+        "title": "StatOut",
         "type": "object"
       },
       "Statement": {
@@ -2137,6 +2475,11 @@
       "Timeframe": {
         "enum": ["1d", "1w", "1M"],
         "title": "Timeframe",
+        "type": "string"
+      },
+      "Unit": {
+        "enum": ["usd", "price", "ratio", "fraction", "shares", "number"],
+        "title": "Unit",
         "type": "string"
       },
       "ValidationError": {
@@ -2831,6 +3174,26 @@
         "tags": ["quotes"]
       }
     },
+    "/api/v1/metrics": {
+      "get": {
+        "description": "Metric registry: what each number means and how it's computed (methodology \u00a710).",
+        "operationId": "getMetrics",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_MetricOut__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Metrics",
+        "tags": ["securities"]
+      }
+    },
     "/api/v1/onboarding": {
       "get": {
         "description": "First-run state plus the starter lists the wizard offers.",
@@ -3166,6 +3529,47 @@
           }
         },
         "summary": "Search Securities",
+        "tags": ["securities"]
+      }
+    },
+    "/api/v1/securities/{symbol}": {
+      "get": {
+        "description": "Identity, company profile and key stats. A ticker not stored yet is looked up and\nadded (one call), and a missing or stale profile is fetched (one call).",
+        "operationId": "getSecurity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SecurityOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Security",
         "tags": ["securities"]
       }
     }

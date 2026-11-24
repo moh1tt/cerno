@@ -12,6 +12,7 @@ export {
   heatClass,
   heatStep,
 } from "./lib/format";
+export { toRgba } from "./lib/color";
 export { cssVar, useThemeVersion } from "./lib/use-theme-version";
 
 export { Button, type ButtonProps } from "./components/button";

@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/cerno-logo-dark.png">
+  <img alt="Cerno" src="assets/logo/cerno-logo-light.png" width="320">
+</picture>
+
 # Cerno
 
 **The open-source research terminal for investors.**

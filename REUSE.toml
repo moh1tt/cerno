@@ -25,3 +25,10 @@ path = ["data/graph/**", "data/demo/graph/*.jsonl"]
 precedence = "override"
 SPDX-FileCopyrightText = "Cerno contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Brand assets (logo, icons): binary images carry no SPDX header.
+[[annotations]]
+path = ["assets/logo/**", "web/public/favicon.*", "web/public/apple-touch-icon.png", "docs-site/public/favicon.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "Cerno contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

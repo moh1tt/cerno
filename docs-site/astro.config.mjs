@@ -10,6 +10,13 @@ export default defineConfig({
     starlight({
       title: "Cerno",
       description: "Open-source, self-hosted investment research terminal.",
+      logo: {
+        light: "../assets/logo/cerno-logo-light.png",
+        dark: "../assets/logo/cerno-logo-dark.png",
+        replacesTitle: true,
+      },
+      favicon: "/favicon.svg",
+      head: [{ tag: "link", attrs: { rel: "icon", href: "/cerno/favicon.ico", sizes: "32x32" } }],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/moh1tt/cerno" }],
       sidebar: [
         {
@@ -19,6 +26,7 @@ export default defineConfig({
             { label: "Install", slug: "install" },
             { label: "Keyboard shortcuts", slug: "shortcuts" },
             { label: "Search", slug: "search" },
+            { label: "Ticker page", slug: "ticker-page" },
             { label: "Sectors & industries", slug: "taxonomy" },
             { label: "Financial statements", slug: "fundamentals" },
             { label: "Price history", slug: "prices" },

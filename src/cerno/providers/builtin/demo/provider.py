@@ -192,18 +192,27 @@ class DemoProvider(Provider):
         return [sec_parse.TickerRow(s, int(r["cik"]), r["name"], r["exchange"])
                 for s, r in sorted(self.data.securities.items())]  # fmt: skip
 
+    def _etf_refs(self) -> list[SecurityRef]:
+        return [
+            SecurityRef(symbol=e.symbol, name=e.name, security_type="etf")
+            for e in ETFS
+            if e.symbol in self.data.daily
+        ]
+
     async def reference_search(self, req: SearchRequest) -> list[SecurityRef]:
-        return sec_parse.search_tickers(self._rows(), req.query, req.limit)
+        companies = sec_parse.search_tickers(self._rows(), req.query, req.limit)
+        sym = sec_parse.normalize_symbol(req.query)
+        text = req.query.strip().upper()
+        etfs = [r for r in self._etf_refs() if r.symbol.startswith(sym) or text in r.name.upper()]
+        exact = [r for r in etfs if r.symbol == sym]
+        rest = [r for r in etfs if r.symbol != sym]
+        return [*exact, *companies, *rest][: req.limit]
 
     async def reference_universe(self, req: UniverseRequest) -> list[SecurityRef]:
         types = set(req.security_types)
         companies = [r.ref() for r in self._rows()] if not types or "common" in types else []
         # The index ETFs have prices only, but they are listed so search and charts find them.
-        etfs = [
-            SecurityRef(symbol=e.symbol, name=e.name, security_type="etf")
-            for e in ETFS
-            if e.symbol in self.data.daily and (not types or "etf" in types)
-        ]
+        etfs = self._etf_refs() if not types or "etf" in types else []
         return companies + etfs
 
     async def reference_profile(self, req: SymbolRequest) -> Profile:

@@ -148,7 +148,7 @@ def build_synthetic(out: Path, seed: int = SEED, n_sessions: int = N_SESSIONS) -
         )
 
     company_specs = list(specs)
-    specs += [synth.PriceSpec(e.symbol, e.model.name, e.close, e.volume) for e in ETFS]
+    specs += [synth.PriceSpec(e.symbol, e.model.name, e.close, e.volume, jumps=False) for e in ETFS]
     daily = synth.simulate_daily(specs, n_sessions, seed)
     bars_1d = [
         {"symbol": s, "session": i, **vars_(bar)}
