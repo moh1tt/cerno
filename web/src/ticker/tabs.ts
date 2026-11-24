@@ -10,7 +10,7 @@ export const TABS = [
   { id: "estimates", label: "Estimates", arrives: "Phase 2" },
   { id: "news", label: "News & Sentiment", arrives: "Phase 2" },
   { id: "graph", label: "Graph", arrives: "Phase 2" },
-  { id: "ownership", label: "Ownership", arrives: "P1-07c" },
+  { id: "ownership", label: "Ownership" },
   { id: "filings", label: "Filings" },
   { id: "peers", label: "Peers", arrives: "P1-07c" },
 ] as const;

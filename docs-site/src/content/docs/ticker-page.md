@@ -112,6 +112,28 @@ perpetuity follows. Free cash flow is revenue times your margin.
 The model reruns in your browser as you drag; Cerno's tests check it against the server's
 Python implementation. Research only, not advice.
 
+## Ownership
+
+**Insider transactions** lists every trade insiders reported on SEC Form 4, newest first:
+who, their role, the type of transaction, shares (negative when they gave shares up), price,
+value and what they owned afterwards.
+
+Only **open-market buys and sales** count as signals. Grants, option exercises, tax
+withholding and gifts are listed in grey but never counted as buying or selling; **Buys and
+sales only** hides them.
+
+- **Net open-market buying, 12 months**: dollars bought minus dollars sold.
+- The monthly chart puts buying above the line and selling below it.
+- **Cluster buy** appears when three or more insiders bought within 30 days.
+
+Trades count from the day their Form 4 was public. The footer says which period the data
+covers: SEC EDGAR returns the latest Form 4 filings, which may cover less than 12 months for
+busy filers.
+
+Insider trades need [SEC EDGAR](/cerno/providers/sec-edgar/) (free; contact email only) or
+[Finnhub](/cerno/providers/finnhub/) (free key). **Institutional holders** (13F) arrive in the
+next release as an optional download of SEC's quarterly 13F data.
+
 ## Filings
 
 Every SEC filing for the company, newest first. Filter by type: annual and quarterly reports,
@@ -139,4 +161,4 @@ email). Demo data includes the list of filings but not their text.
 ## Tabs and shortcuts
 
 Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart, Financials,
-Valuation and Filings are ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.
+Valuation, Ownership and Filings are ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.

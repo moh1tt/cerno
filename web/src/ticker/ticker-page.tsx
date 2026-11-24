@@ -35,6 +35,7 @@ import { ChartTab } from "./chart-tab";
 import { FilingsTab } from "./filings-tab";
 import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
+import { OwnershipTab } from "./ownership-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
 import { ValuationTab } from "./valuation-tab";
 import { formatStat } from "./format";
@@ -436,6 +437,8 @@ export function TickerPage({
         />
       ) : current.id === "valuation" ? (
         <ValuationTab symbol={security.symbol} isFund={security.type === "etf"} />
+      ) : current.id === "ownership" ? (
+        <OwnershipTab symbol={security.symbol} isFund={security.type === "etf"} />
       ) : current.id === "filings" ? (
         <FilingsTab
           symbol={security.symbol}

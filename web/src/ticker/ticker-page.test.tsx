@@ -269,7 +269,63 @@ const RISK_DIFF = {
   unchanged: 2,
 };
 
-function renderAt(path: string, security: Security | null, documents = true) {
+const MONTHS = Array.from({ length: 12 }, (_, i) => ({
+  month: `2026-${String(i + 1).padStart(2, "0")}-01`,
+  bought: i === 10 ? 150_000 : 0,
+  sold: i === 11 ? 2_000_000 : 0,
+  net: i === 10 ? 150_000 : i === 11 ? -2_000_000 : 0,
+}));
+const trade = (over: Record<string, unknown>) => ({
+  insider_name: "Jane Doe",
+  title: "Director",
+  transaction_date: "2026-11-02",
+  code: "P",
+  code_label: "Open-market buy",
+  side: "buy",
+  shares: 1_000,
+  price: 50,
+  value: 50_000,
+  shares_after: 10_000,
+  filed_at: "2026-11-03T21:00:00Z",
+  accession: "0001140361-26-000001",
+  ...over,
+});
+const INSIDERS = {
+  symbol: "AAPL",
+  as_of: "2026-12-01T00:00:00Z",
+  transactions: [
+    trade({
+      insider_name: "Tim Cook",
+      title: "CEO",
+      transaction_date: "2026-12-01",
+      code: "S",
+      code_label: "Open-market sale",
+      side: "sell",
+      shares: -40_000,
+      value: 2_000_000,
+    }),
+    trade({
+      insider_name: "Ann Lee",
+      code: "M",
+      code_label: "Option exercise",
+      side: "other",
+      price: null,
+      value: null,
+    }),
+    trade({}),
+  ],
+  covered_from: "2026-11-02",
+  monthly: MONTHS,
+  net_value_12m: -1_850_000,
+  clusters: [{ start: "2026-11-01", end: "2026-11-20", insiders: ["A", "B", "Jane Doe"] }],
+};
+
+function renderAt(
+  path: string,
+  security: Security | null,
+  documents = true,
+  insiders: boolean = true,
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {
@@ -278,6 +334,20 @@ function renderAt(path: string, security: Security | null, documents = true) {
         new Response(JSON.stringify(body), {
           status,
           headers: { "Content-Type": "application/json" },
+        });
+      if (url.pathname.startsWith("/api/v1/ownership/"))
+        return json({
+          data: insiders
+            ? INSIDERS
+            : { ...INSIDERS, transactions: [], clusters: [], covered_from: null, net_value_12m: 0 },
+          meta: {
+            delayed: false,
+            provider: insiders ? "sec_edgar" : null,
+            fetched_at: insiders ? "2026-12-01T12:00:00Z" : null,
+            missing_capabilities: insiders
+              ? ["ownership.institutions"]
+              : ["ownership.insiders", "ownership.institutions"],
+          },
         });
       if (url.pathname.endsWith("/risk-diff"))
         return json({ data: RISK_DIFF, meta: { delayed: false, missing_capabilities: [] } });
@@ -478,6 +548,37 @@ describe("Ticker page", () => {
     );
     expect(screen.getByRole("link", { name: /Open on sec.gov/ })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "AAPL SEC filings" })).toBeInTheDocument();
+  });
+
+  it("shows insider trades with net buying, a cluster flag and the 13F gate", async () => {
+    renderAt("/t/AAPL?tab=ownership", AAPL);
+    const section = await screen.findByRole("region", { name: "Insider transactions" });
+    expect(await within(section).findByText("−$1.9M")).toBeInTheDocument();
+    expect(within(section).getByText("net sold", { exact: false })).toHaveClass("sr-only");
+    expect(within(section).getByRole("status")).toHaveTextContent(
+      "Cluster buy: 3 insiders, Nov 1, 2026 – Nov 20, 2026",
+    );
+    const table = within(section).getByRole("table", {
+      name: "Insider transactions, newest first",
+    });
+    expect(within(table).getAllByRole("row")).toHaveLength(4);
+    expect(within(table).getByText("−40,000")).toBeInTheDocument();
+    fireEvent.click(within(section).getByRole("button", { name: "Buys and sales only" }));
+    await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(3));
+    expect(within(table).queryByText("Option exercise")).toBeNull();
+    expect(within(section).getByText(/Covers trades since Nov 2, 2026/)).toBeInTheDocument();
+    const inst = screen.getByRole("region", { name: "Institutional holders" });
+    expect(within(inst).getByRole("region", { name: "Data source needed" })).toHaveTextContent(
+      "13F",
+    );
+  });
+
+  it("gates insider trades without a Form 4 provider", async () => {
+    renderAt("/t/AAPL?tab=ownership", AAPL, true, false);
+    const section = await screen.findByRole("region", { name: "Insider transactions" });
+    const gate = await within(section).findByRole("region", { name: "Data source needed" });
+    expect(gate).toHaveTextContent("SEC EDGAR");
+    expect(gate).toHaveTextContent("Finnhub");
   });
 
   it("shows Snapshot insights with tone icons and opens their evidence on the chart", async () => {

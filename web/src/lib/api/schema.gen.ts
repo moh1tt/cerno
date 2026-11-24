@@ -419,6 +419,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ownership/{symbol}/insiders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Insiders
+     * @description Insider transactions with monthly net open-market buying and cluster buys (EQ-71).
+     */
+    get: operations["getInsiders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/providers": {
     parameters: {
       query?: never;
@@ -811,6 +831,21 @@ export interface components {
       /** Label */
       label: string;
     };
+    /** ClusterOut */
+    ClusterOut: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /** Insiders */
+      insiders: string[];
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
     /** ConfigField */
     ConfigField: {
       /** Env Var */
@@ -998,6 +1033,11 @@ export interface components {
     /** Envelope[Health] */
     Envelope_Health_: {
       data: components["schemas"]["Health"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[InsidersOut] */
+    Envelope_InsidersOut_: {
+      data: components["schemas"]["InsidersOut"];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[IntradaySeries] */
@@ -1339,6 +1379,84 @@ export interface components {
        */
       profile?: components["schemas"]["ProfileBinOut"][] | null;
     };
+    /** InsiderOut */
+    InsiderOut: {
+      /** Accession */
+      accession: string | null;
+      /**
+       * Code
+       * @description Form 4 transaction code.
+       */
+      code: string;
+      /** Code Label */
+      code_label: string;
+      /** Filed At */
+      filed_at: string | null;
+      /** Insider Name */
+      insider_name: string;
+      /** Price */
+      price: number | null;
+      /**
+       * Shares
+       * @description Signed: negative when shares were disposed of.
+       */
+      shares: number;
+      /** Shares After */
+      shares_after: number | null;
+      /**
+       * Side
+       * @description buy (P), sell (S) or other (not counted as a signal).
+       * @enum {string}
+       */
+      side: "buy" | "sell" | "other";
+      /** Title */
+      title: string | null;
+      /**
+       * Transaction Date
+       * Format: date
+       */
+      transaction_date: string;
+      /**
+       * Value
+       * @description |shares| × price.
+       */
+      value: number | null;
+    };
+    /** InsidersOut */
+    InsidersOut: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /**
+       * Clusters
+       * @description Metric `insider_cluster_buy`, oldest first.
+       */
+      clusters: components["schemas"]["ClusterOut"][];
+      /**
+       * Covered From
+       * @description Oldest trade returned; the provider may cover less than 12 months.
+       */
+      covered_from: string | null;
+      /**
+       * Monthly
+       * @description Last 12 calendar months, oldest first.
+       */
+      monthly: components["schemas"]["MonthOut"][];
+      /**
+       * Net Value 12M
+       * @description Metric `insider_net_value` over 12 months.
+       */
+      net_value_12m: number;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Transactions
+       * @description Newest trade first.
+       */
+      transactions: components["schemas"]["InsiderOut"][];
+    };
     /** InsightOut */
     InsightOut: {
       category: components["schemas"]["Category"];
@@ -1591,6 +1709,20 @@ export interface components {
       unit: components["schemas"]["Unit"];
       /** Version */
       version: number;
+    };
+    /** MonthOut */
+    MonthOut: {
+      /** Bought */
+      bought: number;
+      /**
+       * Month
+       * Format: date
+       */
+      month: string;
+      /** Net */
+      net: number;
+      /** Sold */
+      sold: number;
     };
     /** MultipleOut */
     MultipleOut: {
@@ -2725,6 +2857,40 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_Onboarding_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getInsiders: {
+    parameters: {
+      query?: {
+        /** @description Only Form 4s public by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_InsidersOut_"];
         };
       };
       /** @description Validation Error */

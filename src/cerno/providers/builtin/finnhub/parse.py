@@ -160,7 +160,7 @@ def insiders(body: dict[str, Any]) -> list[InsiderTransaction]:
                 insider_name=row.get("name") or "Unknown",
                 transaction_date=day,
                 code=row["transactionCode"],
-                shares=abs(change),
+                shares=change,  # signed like SEC Form 4 (P0-05): negative = disposed
                 price=_num(row.get("transactionPrice")) or None,
                 shares_after=_num(row.get("share")),
                 filed_at=_midnight(filed) if filed else None,
