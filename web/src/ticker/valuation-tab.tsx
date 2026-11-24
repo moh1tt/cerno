@@ -550,7 +550,7 @@ function Dcf({
               </p>
             </div>
             <div>
-              <p className="text-micro text-tertiary">Price</p>
+              <p className="text-micro text-tertiary">Last close</p>
               <p className="text-section text-secondary tnum">{price(currentPrice)}</p>
             </div>
             {upside != null && (
@@ -593,7 +593,7 @@ function Dcf({
           </Tooltip>
           {implied != null ? (
             <p className="text-body text-secondary">
-              At {price(currentPrice)}, the market prices in{" "}
+              At the last close of {price(currentPrice)}, the market prices in{" "}
               <strong className="font-semibold text-primary tnum">{pct(implied)}</strong> a year
               free cash flow growth for ten years, at a {pct(a.wacc, 2)} discount rate and{" "}
               {pct(a.terminal, 2)} terminal growth.
