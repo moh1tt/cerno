@@ -163,6 +163,11 @@
         "title": "BarSeries",
         "type": "object"
       },
+      "Basis": {
+        "enum": ["latest", "original"],
+        "title": "Basis",
+        "type": "string"
+      },
       "BootstrapItem": {
         "properties": {
           "available": {
@@ -971,6 +976,21 @@
       },
       "FundamentalRow": {
         "properties": {
+          "common_size": {
+            "description": "Share of revenue (income, cash flow) or of total assets (balance sheet), metric `common_size`.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Common Size",
+            "type": "array"
+          },
           "item": {
             "title": "Item",
             "type": "string"
@@ -1008,9 +1028,24 @@
             },
             "title": "Values",
             "type": "array"
+          },
+          "yoy": {
+            "description": "Change vs the period ending a year earlier (metric `yoy_change`).",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Yoy",
+            "type": "array"
           }
         },
-        "required": ["item", "label", "unit", "values"],
+        "required": ["item", "label", "unit", "values", "yoy", "common_size"],
         "title": "FundamentalRow",
         "type": "object"
       },
@@ -1020,6 +1055,9 @@
             "format": "date-time",
             "title": "As Of",
             "type": "string"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/Basis"
           },
           "issuer_id": {
             "title": "Issuer Id",
@@ -1063,6 +1101,7 @@
           "issuer_id",
           "statement",
           "period",
+          "basis",
           "as_of",
           "periods",
           "rows",
@@ -2764,7 +2803,7 @@
         "type": "object"
       },
       "View": {
-        "enum": ["annual", "quarterly"],
+        "enum": ["annual", "quarterly", "ttm"],
         "title": "View",
         "type": "string"
       }
@@ -3151,7 +3190,7 @@
     },
     "/api/v1/fundamentals/{symbol}": {
       "get": {
-        "description": "One statement for a company as it was known on `as_of` (default: now).",
+        "description": "One statement for a company as it was known on `as_of` (default: now), with YoY\nchange and common-size ratios per cell.",
         "operationId": "getFundamentals",
         "parameters": [
           {
@@ -3211,6 +3250,17 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "`latest`: restatements applied (standardized); `original`: each period as first reported.",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Basis",
+              "default": "latest",
+              "description": "`latest`: restatements applied (standardized); `original`: each period as first reported."
+            }
           }
         ],
         "responses": {
@@ -3236,6 +3286,118 @@
           }
         },
         "summary": "Get Fundamentals",
+        "tags": ["fundamentals"]
+      }
+    },
+    "/api/v1/fundamentals/{symbol}/export": {
+      "get": {
+        "description": "The same statement as a CSV or XLSX download (EQ-24).",
+        "operationId": "exportFundamentals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statement",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Statement",
+              "default": "income"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/View",
+              "default": "annual"
+            }
+          },
+          {
+            "description": "Only filings public by the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only filings public by the end of this day (ET).",
+              "title": "As Of"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 40,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`latest`: restatements applied (standardized); `original`: each period as first reported.",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Basis",
+              "default": "latest",
+              "description": "`latest`: restatements applied (standardized); `original`: each period as first reported."
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": ["csv", "xlsx"],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Fundamentals",
         "tags": ["fundamentals"]
       }
     },

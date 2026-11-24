@@ -4,7 +4,9 @@
 Reads take `as_of`: only rows with `filed_at <= as_of` exist. For each item and period the
 latest such filing's value is shown; a cell is `restated` when it differs from the first
 value reported for that period. Quarterly views add Q4 for flow items (USD) as the fiscal
-year minus its three reported quarters, marked `derived`.
+year minus its three reported quarters, marked `derived`. The TTM view sums the four
+quarters ending at each quarter end (methodology §1.2), and `Basis.ORIGINAL` shows every
+period as first reported instead of with later restatements.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from cerno.fundamentals.concept_map import ConceptMap, Item, PeriodKind, Stateme
 from cerno.fundamentals.standardize import DERIVED, StdFact
 from cerno.jobs.universe import stage_rows
 from cerno.plugin_sdk.schemas import PeriodType, SharesOutstanding
+from cerno.quant.stats import Quarter, ttm
 from cerno.storage.duck import DuckDB
 
 RESTATED_TOLERANCE = 1e-6
@@ -33,6 +36,15 @@ QUARTER_SLACK = timedelta(days=7)
 class View(StrEnum):
     ANNUAL = "annual"
     QUARTERLY = "quarterly"
+    TTM = "ttm"
+    """Trailing twelve months at each quarter end; balance sheets as quarterly."""
+
+
+class Basis(StrEnum):
+    LATEST = "latest"
+    """Each period's latest filed value: restatements applied (standardized view)."""
+    ORIGINAL = "original"
+    """Each period as first reported (as-reported view)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,10 +219,12 @@ def _rank(provider: str) -> int:
     return PROVIDER_PRIORITY.index(provider) if provider in PROVIDER_PRIORITY else 99
 
 
-def _known(rows: Iterable[_Row]) -> dict[tuple[str, PeriodType, date], tuple[date | None, Cell]]:
-    """Per (item, period kind, period end): the best provider's latest value as of the read,
-    flagged if it differs from that provider's first report. Keyed by end, not start: some
-    providers don't send period starts."""
+def _known(
+    rows: Iterable[_Row], basis: Basis = Basis.LATEST
+) -> dict[tuple[str, PeriodType, date], tuple[date | None, Cell]]:
+    """Per (item, period kind, period end): the best provider's latest value as of the read
+    (or its first, for `Basis.ORIGINAL`), flagged if the two differ. Keyed by end, not start:
+    some providers don't send period starts."""
     history: dict[tuple[str, PeriodType, date], list[_Row]] = defaultdict(list)
     for r in rows:
         history[(r.item, r.period_type, r.end)].append(r)
@@ -224,9 +238,10 @@ def _known(rows: Iterable[_Row]) -> dict[tuple[str, PeriodType, date], tuple[dat
         first, last = mine[0], mine[-1]
         restated = not isclose(first.value, last.value, rel_tol=RESTATED_TOLERANCE)
         start = next((r.start for r in reversed(mine) if r.start is not None), None)
+        shown = first if basis is Basis.ORIGINAL else last
         out[key] = (start, Cell(
-            last.value, last.unit, last.filed_at, first.filed_at, last.accession, last.form,
-            last.source, last.provider, restated,
+            shown.value, shown.unit, shown.filed_at, first.filed_at, shown.accession, shown.form,
+            shown.source, shown.provider, restated,
         ))  # fmt: skip
     return out
 
@@ -304,15 +319,25 @@ def statement_table(
     view: View,
     as_of: datetime,
     limit: int = 12,
+    basis: Basis = Basis.LATEST,
 ) -> Table:
     """One statement as known on `as_of`: newest period first, at most `limit` periods.
 
-    Columns are period ends: fiscal years, or quarters plus derived Q4s. Balance sheets show
-    the instants at those same ends.
+    Columns are period ends: fiscal years, or quarters plus derived Q4s (TTM: the same quarter
+    ends). Balance sheets show the instants at those same ends.
     """
+    if view is View.TTM:
+        by_quarter = statement_table(
+            duck, issuer_id, cmap, statement, View.QUARTERLY, as_of, limit + 3, basis
+        )
+        if statement is Statement.BALANCE:
+            return Table(
+                by_quarter.periods[:limit], {k: v[:limit] for k, v in by_quarter.rows.items()}
+            )
+        return _trailing(by_quarter, cmap, limit)
     items = cmap.statement(statement)
     durations = {i.id for i in cmap.items.values() if i.period is PeriodKind.DURATION}
-    known = _known(load_rows(duck, issuer_id, durations | {i.id for i in items}, as_of))
+    known = _known(load_rows(duck, issuer_id, durations | {i.id for i in items}, as_of), basis)
 
     def spans(item_id: str, kind: PeriodType) -> dict[Span, Cell]:
         return {(sc[0], k[2]): sc[1] for k, sc in known.items() if k[0] == item_id and k[1] is kind}
@@ -345,6 +370,31 @@ def statement_table(
     periods = [Period(e, None if statement is Statement.BALANCE else starts[e]) for e in ends]
     rows = {item.id: [columns.get(item.id, {}).get(e) for e in ends] for item in items}
     return Table(periods, rows)
+
+
+def _trailing(quarters: Table, cmap: ConceptMap, limit: int) -> Table:
+    """TTM at each quarter end: the four quarters ending there when contiguous and spanning
+    about a year (`cerno.quant.stats.ttm`); share counts are averaged, not summed."""
+    periods = quarters.periods
+    shown = min(limit, max(len(periods) - 3, 0))
+    rows: dict[str, list[Cell | None]] = {}
+    for item_id, cells in quarters.rows.items():
+        item = cmap.items[item_id]
+        out: list[Cell | None] = []
+        for i in range(shown):
+            window = [(p, c) for p, c in zip(periods[i : i + 4], cells[i : i + 4], strict=True)]
+            parts = [c for _, c in window if c is not None]
+            if len(parts) < 4:
+                out.append(None)
+                continue
+            total = ttm([Quarter(p.start, p.end, c.value) for p, c in window if c is not None])
+            if total is None:
+                out.append(None)
+                continue
+            out.append(_derived(total / 4 if item.unit == "shares" else total, parts[0], parts))
+        rows[item_id] = out
+    spans = [Period(periods[i].end, periods[i + 3].start) for i in range(shown)]
+    return Table(spans, rows)
 
 
 def shares_history(duck: DuckDB, issuer_id: str, as_of: datetime) -> list[tuple[date, float]]:

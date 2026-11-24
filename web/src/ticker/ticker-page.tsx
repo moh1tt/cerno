@@ -32,6 +32,8 @@ import { useQuote } from "../lib/live/quotes";
 import { useRecents } from "../shell/recents";
 import type { ChartView } from "./chart-settings";
 import { ChartTab } from "./chart-tab";
+import { FinancialsTab } from "./financials-tab";
+import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
 import { formatStat } from "./format";
 import { PriceChart } from "./price-chart";
 import { SnapshotCard } from "./snapshot-card";
@@ -276,6 +278,8 @@ export function TickerPage({
   onTab,
   chart,
   onChart,
+  financials,
+  onFinancials,
 }: {
   symbol: string;
   tab: TabId;
@@ -283,6 +287,9 @@ export function TickerPage({
   chart: ChartView;
   /** Change the chart setup (and open the Chart tab); `persist` false for evidence links. */
   onChart: (patch: Partial<ChartView>, persist?: boolean) => void;
+  financials: FinancialsView;
+  /** Change the Financials view (and open the tab). */
+  onFinancials: (patch: Partial<FinancialsView>) => void;
 }) {
   const query = useSecurity(symbol);
   const security = query.data?.data;
@@ -348,6 +355,8 @@ export function TickerPage({
         },
         false,
       );
+    } else if (e.tab === "financials") {
+      onFinancials((e.metric && EVIDENCE_VIEW[e.metric]) || {});
     } else if (e.tab === "overview") {
       document.getElementById("key-stats-card")?.focus();
     } else if (TABS.some((t) => t.id === e.tab)) {
@@ -400,6 +409,13 @@ export function TickerPage({
         </div>
       ) : current.id === "chart" ? (
         <ChartTab symbol={security.symbol} view={chart} onView={onChart} />
+      ) : current.id === "financials" ? (
+        <FinancialsTab
+          symbol={security.symbol}
+          isFund={security.type === "etf"}
+          view={financials}
+          onView={onFinancials}
+        />
       ) : (
         <Later tab={current} />
       )}
