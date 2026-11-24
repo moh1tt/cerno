@@ -366,6 +366,30 @@
         "title": "CheckInfo",
         "type": "object"
       },
+      "ClusterOut": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "insiders": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Insiders",
+            "type": "array"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": ["start", "end", "insiders"],
+        "title": "ClusterOut",
+        "type": "object"
+      },
       "ConfigField": {
         "properties": {
           "env_var": {
@@ -812,6 +836,19 @@
         },
         "required": ["data"],
         "title": "Envelope[Health]",
+        "type": "object"
+      },
+      "Envelope_InsidersOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InsidersOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[InsidersOut]",
         "type": "object"
       },
       "Envelope_IntradaySeries_": {
@@ -1636,6 +1673,189 @@
         "title": "IndicatorOut",
         "type": "object"
       },
+      "InsiderOut": {
+        "properties": {
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession"
+          },
+          "code": {
+            "description": "Form 4 transaction code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "filed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed At"
+          },
+          "insider_name": {
+            "title": "Insider Name",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "shares": {
+            "description": "Signed: negative when shares were disposed of.",
+            "title": "Shares",
+            "type": "number"
+          },
+          "shares_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares After"
+          },
+          "side": {
+            "description": "buy (P), sell (S) or other (not counted as a signal).",
+            "enum": ["buy", "sell", "other"],
+            "title": "Side",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transaction_date": {
+            "format": "date",
+            "title": "Transaction Date",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "|shares| \u00d7 price.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "insider_name",
+          "title",
+          "transaction_date",
+          "code",
+          "code_label",
+          "side",
+          "shares",
+          "price",
+          "value",
+          "shares_after",
+          "filed_at",
+          "accession"
+        ],
+        "title": "InsiderOut",
+        "type": "object"
+      },
+      "InsidersOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "clusters": {
+            "description": "Metric `insider_cluster_buy`, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/ClusterOut"
+            },
+            "title": "Clusters",
+            "type": "array"
+          },
+          "covered_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Oldest trade returned; the provider may cover less than 12 months.",
+            "title": "Covered From"
+          },
+          "monthly": {
+            "description": "Last 12 calendar months, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/MonthOut"
+            },
+            "title": "Monthly",
+            "type": "array"
+          },
+          "net_value_12m": {
+            "description": "Metric `insider_net_value` over 12 months.",
+            "title": "Net Value 12M",
+            "type": "number"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "transactions": {
+            "description": "Newest trade first.",
+            "items": {
+              "$ref": "#/components/schemas/InsiderOut"
+            },
+            "title": "Transactions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symbol",
+          "as_of",
+          "transactions",
+          "covered_from",
+          "monthly",
+          "net_value_12m",
+          "clusters"
+        ],
+        "title": "InsidersOut",
+        "type": "object"
+      },
       "InsightOut": {
         "properties": {
           "category": {
@@ -2112,6 +2332,30 @@
         },
         "required": ["id", "version", "label", "unit", "formula", "description", "code"],
         "title": "MetricOut",
+        "type": "object"
+      },
+      "MonthOut": {
+        "properties": {
+          "bought": {
+            "title": "Bought",
+            "type": "number"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "number"
+          },
+          "sold": {
+            "title": "Sold",
+            "type": "number"
+          }
+        },
+        "required": ["month", "bought", "sold", "net"],
+        "title": "MonthOut",
         "type": "object"
       },
       "MultipleOut": {
@@ -4500,6 +4744,66 @@
         },
         "summary": "Update Onboarding",
         "tags": ["onboarding"]
+      }
+    },
+    "/api/v1/ownership/{symbol}/insiders": {
+      "get": {
+        "description": "Insider transactions with monthly net open-market buying and cluster buys (EQ-71).",
+        "operationId": "getInsiders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only Form 4s public by the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only Form 4s public by the end of this day (ET).",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_InsidersOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Insiders",
+        "tags": ["ownership"]
       }
     },
     "/api/v1/providers": {

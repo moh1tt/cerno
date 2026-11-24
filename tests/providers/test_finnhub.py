@@ -97,14 +97,14 @@ def test_search_keeps_us_listings_and_types() -> None:
     assert len(parse.search(body, limit=1)) == 1
 
 
-def test_insiders_sign_lives_in_code_not_shares() -> None:
+def test_insider_shares_are_signed_like_form_4() -> None:
     rows = parse.insiders({"data": [
         {"name": "X", "change": -100, "share": 900, "transactionDate": "2026-01-02",
          "filingDate": "2026-01-03", "transactionCode": "S", "transactionPrice": 0},
         {"name": "Y", "change": None, "transactionDate": "2026-01-02", "transactionCode": "P"},
     ]})  # fmt: skip
     assert len(rows) == 1
-    assert rows[0].shares == 100 and rows[0].price is None
+    assert rows[0].shares == -100 and rows[0].price is None  # disposed (P0-05)
     assert rows[0].filed_at == datetime(2026, 1, 3, tzinfo=UTC)
 
 
