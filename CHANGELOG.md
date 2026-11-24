@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.11](https://github.com/moh1tt/cerno/compare/v0.1.10...v0.1.11) (2026-11-24)
+
+
+### Features
+
+* **equity:** Chart tab and Cerno Snapshot (P1-06b) ([8c89c67](https://github.com/moh1tt/cerno/commit/8c89c67613e2b2c6edfa4df5276a8e3420496e74))
+* **equity:** Chart tab with indicators, compare, panes and Snapshot card (P1-06b, EQ-2, EQ-10, EQ-11, EQ-12, EQ-14) ([fdf6d70](https://github.com/moh1tt/cerno/commit/fdf6d70d4f808947a0a2bdc7b98d7eec36f1ea83))
+* **quant:** chart indicators and Cerno Snapshot insights (P1-06b, EQ-2, EQ-11) ([091e7cf](https://github.com/moh1tt/cerno/commit/091e7cffe4eb029244af3d512277a9fc286d6e84))
+
 ## [0.1.10](https://github.com/moh1tt/cerno/compare/v0.1.9...v0.1.10) (2026-11-24)
 
 
