@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 
-import type { Security } from "../lib/api/use-security";
+import type { Security, Snapshot } from "../lib/api/use-security";
+import { mergeQuote } from "../lib/live/bars";
+import { canonical, cleanIndicators, cleanSymbols, indicatorLabel } from "./chart-settings";
 import { routeTree } from "../routeTree.gen";
 import { barAt, formatStat, lastSessions, RANGES } from "./format";
 
@@ -61,6 +63,43 @@ const AAPL: Security = {
   },
 };
 
+const SNAPSHOT: Snapshot = {
+  symbol: "AAPL",
+  as_of: "2026-11-20",
+  insights: [
+    {
+      id: "vs_benchmark",
+      category: "performance",
+      tone: "positive",
+      text: "Up 24.0% over 12 months with dividends, 9.0 points ahead of SPY",
+      score: 0.26,
+      evidence: {
+        tab: "chart",
+        indicators: [],
+        compare: ["SPY"],
+        range: "1Y",
+        metric: "return_1y",
+      },
+      values: { return: 0.24, benchmark_return: 0.15 },
+    },
+    {
+      id: "sma200_streak",
+      category: "trend",
+      tone: "negative",
+      text: "4.1% below its 200-day average, below it for 12 sessions straight",
+      score: 0.2,
+      evidence: {
+        tab: "chart",
+        indicators: ["sma:50", "sma:200"],
+        compare: [],
+        range: "1Y",
+        metric: "sma",
+      },
+      values: { gap: -0.041, streak: 12 },
+    },
+  ],
+};
+
 function renderAt(path: string, security: Security | null) {
   vi.stubGlobal(
     "fetch",
@@ -71,6 +110,8 @@ function renderAt(path: string, security: Security | null) {
           status,
           headers: { "Content-Type": "application/json" },
         });
+      if (url.pathname.endsWith("/snapshot"))
+        return json({ data: SNAPSHOT, meta: { delayed: false, missing_capabilities: [] } });
       if (url.pathname.startsWith("/api/v1/securities/"))
         return security
           ? json({ data: security, meta: { delayed: false, missing_capabilities: [] } })
@@ -144,6 +185,41 @@ describe("Ticker page", () => {
     expect(router.state.location.search).toEqual({});
   });
 
+  it("shows Snapshot insights with tone icons and opens their evidence on the chart", async () => {
+    const router = renderAt("/t/AAPL", AAPL);
+    const card = await screen.findByRole("region", { name: "Cerno Snapshot" });
+    expect(await within(card).findByText(/9.0 points ahead of SPY/)).toBeInTheDocument();
+    expect(within(card).getByLabelText("Positive")).toBeInTheDocument();
+    expect(within(card).getByLabelText("Negative")).toBeInTheDocument();
+    fireEvent.click(within(card).getAllByRole("button", { name: /Chart/ })[1] as HTMLElement);
+    expect(await screen.findByRole("region", { name: "AAPL chart" })).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({
+      tab: "chart",
+      tf: "1d",
+      ind: "sma:50,sma:200",
+      win: 12,
+    });
+  });
+
+  it("keeps the chart setup in the URL: interval keys, indicators, compare", async () => {
+    localStorage.clear();
+    const router = renderAt("/t/AAPL?tab=chart&ind=bb,rsi:9&cmp=spy,aapl,qqq", AAPL);
+    const chart = await screen.findByRole("region", { name: "AAPL chart" });
+    const overlays = within(chart).getByRole("list", { name: "Chart overlays" });
+    expect(within(overlays).getByText("Bollinger 20, 2")).toBeInTheDocument();
+    expect(within(overlays).getByText("RSI 9")).toBeInTheDocument();
+    expect(within(overlays).getByText("SPY")).toBeInTheDocument();
+    expect(within(overlays).queryByText("AAPL")).not.toBeInTheDocument(); // not against itself
+    fireEvent.keyDown(window, { key: "6" });
+    expect(router.state.location.search).toMatchObject({ tab: "chart", tf: "1w" });
+    fireEvent.click(within(overlays).getByRole("button", { name: "Remove RSI 9" }));
+    expect(router.state.location.search).toMatchObject({ ind: "bb:20:2" });
+    const input = within(chart).getByLabelText("Compare with");
+    fireEvent.change(input, { target: { value: "msft" } });
+    fireEvent.submit(input);
+    expect(router.state.location.search).toMatchObject({ cmp: "SPY,QQQ,MSFT" });
+  });
+
   it("says so when no provider lists the symbol", async () => {
     renderAt("/t/ZZZZQ", null);
     expect(await screen.findByText("No security called ZZZZQ")).toBeInTheDocument();
@@ -152,5 +228,43 @@ describe("Ticker page", () => {
   it("flags a delisted security", async () => {
     renderAt("/t/OLD", { ...AAPL, symbol: "OLD", active: false, delisted_at: "2024-05-01" });
     expect(await screen.findByRole("status")).toHaveTextContent("Delisted on 2024-05-01");
+  });
+});
+
+describe("chart helpers", () => {
+  it("canonicalizes indicator specs like the server", () => {
+    expect(canonical("BB")).toBe("bb:20:2");
+    expect(canonical("sma:050")).toBe("sma:50");
+    expect(canonical("macd::30")).toBe("macd:12:30:9");
+    expect(canonical("nope")).toBeUndefined();
+    expect(canonical("rsi:x")).toBeUndefined();
+    expect(
+      cleanIndicators(["sma:50", "SMA:50", "ema", "obv", "atr", "rsi", "macd", "vwap"]),
+    ).toEqual(["sma:50", "ema:20", "obv", "atr:14", "rsi:14", "macd:12:26:9"]);
+    expect(indicatorLabel("bb:20:2")).toBe("Bollinger 20, 2");
+    expect(cleanSymbols(["spy", "aapl", "x y", "QQQ", "spy"], "AAPL")).toEqual(["SPY", "QQQ"]);
+  });
+
+  it("folds a live quote into the last daily, weekly or monthly bar", () => {
+    const fri = { t: Date.parse("2026-11-20T00:00:00Z"), o: 10, h: 11, l: 9, c: 10, v: 100 };
+    const q = (last: number, ts: string, volume?: number) => ({ last, ts, volume: volume ?? null });
+    // Same session: high, close and volume move.
+    const moved = mergeQuote([fri], q(12, "2026-11-20T18:00:00Z", 150), "1d");
+    expect(moved.at(-1)).toMatchObject({ h: 12, l: 9, c: 12, v: 150 });
+    // Next session: a new bar opens.
+    const next = mergeQuote([fri], q(9.5, "2026-11-23T15:00:00Z"), "1d");
+    expect(next).toHaveLength(2);
+    expect(next[1]).toMatchObject({ t: Date.parse("2026-11-23T00:00:00Z"), o: 10, c: 9.5, l: 9.5 });
+    // Weekly: Monday's quote starts the next week; Thursday's moves the week of Mon 16th.
+    const week = { ...fri, t: Date.parse("2026-11-16T00:00:00Z") };
+    expect(mergeQuote([week], q(11, "2026-11-19T15:00:00Z"), "1w")).toHaveLength(1);
+    expect(mergeQuote([week], q(11, "2026-11-23T15:00:00Z"), "1w")[1]?.t).toBe(
+      Date.parse("2026-11-23T00:00:00Z"),
+    );
+    // Monthly: stamped with the 1st.
+    const month = { ...fri, t: Date.parse("2026-11-02T00:00:00Z") };
+    expect(mergeQuote([month], q(11, "2026-11-23T15:00:00Z"), "1M")).toHaveLength(1);
+    // An older quote changes nothing.
+    expect(mergeQuote([fri], q(50, "2026-11-19T15:00:00Z"), "1d")).toEqual([fri]);
   });
 });

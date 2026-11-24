@@ -86,6 +86,10 @@ export const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["⌘", "\\"], label: "Toggle sidebar" },
   { keys: ["?"], label: "Keyboard shortcuts" },
   { keys: ["Esc"], label: "Close panel or dialog" },
+  { keys: ["[", "]"], label: "Ticker page: previous / next tab" },
+  { keys: ["←", "→"], label: "Chart: scroll back / forward" },
+  { keys: ["+", "−"], label: "Chart: zoom in / out" },
+  { keys: ["1", "–", "7"], label: "Chart: interval 1m · 5m · 15m · 1h · 1D · 1W · 1M" },
 ];
 
 /** A plausible ticker the user typed into the palette ("nvda", "BRK.B"). */

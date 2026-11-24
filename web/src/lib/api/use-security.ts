@@ -45,3 +45,26 @@ export function useMetrics() {
     retry: 1,
   });
 }
+
+export type Snapshot = Schemas["SnapshotOut"];
+export type Insight = Schemas["InsightOut"];
+export type SnapshotResult = Schemas["Envelope_SnapshotOut_"];
+
+/** Cerno Snapshot (EQ-2): up to three deterministic insights with evidence links. Asked
+ * for after the security loads, so the first open fetches prices and filings once. */
+export function useSnapshot(symbol: string, enabled = true) {
+  const sym = symbol.trim().toUpperCase();
+  return useQuery({
+    queryKey: ["snapshot", sym],
+    enabled,
+    queryFn: async (): Promise<SnapshotResult> => {
+      const { data, error } = await api.GET("/api/v1/securities/{symbol}/snapshot", {
+        params: { path: { symbol: sym } },
+      });
+      if (error || !data) throw new Error("snapshot request failed");
+      return data;
+    },
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+}

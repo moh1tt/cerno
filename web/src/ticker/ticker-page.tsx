@@ -22,6 +22,7 @@ import {
 
 import { useProviders } from "../lib/api/use-providers";
 import {
+  type Insight,
   type Security,
   UnknownSymbolError,
   useMetrics,
@@ -29,9 +30,12 @@ import {
 } from "../lib/api/use-security";
 import { useQuote } from "../lib/live/quotes";
 import { useRecents } from "../shell/recents";
+import type { ChartView } from "./chart-settings";
+import { ChartTab } from "./chart-tab";
 import { formatStat } from "./format";
-import { TABS, type TabId } from "./tabs";
 import { PriceChart } from "./price-chart";
+import { SnapshotCard } from "./snapshot-card";
+import { TABS, type TabId } from "./tabs";
 
 const NEWS: readonly GateProvider[] = [
   { id: "finnhub", name: "Finnhub", note: "free key" },
@@ -119,8 +123,10 @@ function KeyStats({ security }: { security: Security }) {
   const asOf = security.key_stats.as_of;
   return (
     <section
+      id="key-stats-card"
+      tabIndex={-1}
       aria-labelledby="key-stats"
-      className="rounded-card border border-subtle bg-surface p-4"
+      className="rounded-card border border-subtle bg-surface p-4 outline-none"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 id="key-stats" className="text-body font-semibold text-primary">
@@ -261,14 +267,22 @@ export function TickerSkeleton() {
   );
 }
 
+/** Months a Snapshot evidence range shows on the chart. */
+const RANGE_MONTHS: Record<string, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "5Y": 60 };
+
 export function TickerPage({
   symbol,
   tab,
   onTab,
+  chart,
+  onChart,
 }: {
   symbol: string;
   tab: TabId;
   onTab: (tab: TabId) => void;
+  chart: ChartView;
+  /** Change the chart setup (and open the Chart tab); `persist` false for evidence links. */
+  onChart: (patch: Partial<ChartView>, persist?: boolean) => void;
 }) {
   const query = useSecurity(symbol);
   const security = query.data?.data;
@@ -321,6 +335,25 @@ export function TickerPage({
     );
 
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
+  const onEvidence = (insight: Insight) => {
+    const e = insight.evidence;
+    if (e.tab === "chart") {
+      const months = e.range ? RANGE_MONTHS[e.range] : undefined;
+      onChart(
+        {
+          tf: "1d",
+          ind: e.indicators.length ? e.indicators : chart.ind,
+          cmp: e.compare,
+          win: months,
+        },
+        false,
+      );
+    } else if (e.tab === "overview") {
+      document.getElementById("key-stats-card")?.focus();
+    } else if (TABS.some((t) => t.id === e.tab)) {
+      onTab(e.tab as TabId);
+    }
+  };
   return (
     <div className="flex flex-col gap-4">
       {!security.active && (
@@ -359,11 +392,14 @@ export function TickerPage({
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-4">
             <PriceChart symbol={security.symbol} />
+            <SnapshotCard symbol={security.symbol} enabled onEvidence={onEvidence} />
             <KeyStats security={security} />
             <About security={security} />
           </div>
           <Rail missing={query.data?.meta?.missing_capabilities ?? []} />
         </div>
+      ) : current.id === "chart" ? (
+        <ChartTab symbol={security.symbol} view={chart} onView={onChart} />
       ) : (
         <Later tab={current} />
       )}

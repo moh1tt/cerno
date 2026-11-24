@@ -3,7 +3,7 @@
  * doesn't pull the chart library into the entry chunk. */
 export const TABS = [
   { id: "overview", label: "Overview" },
-  { id: "chart", label: "Chart", arrives: "P1-06b" },
+  { id: "chart", label: "Chart" },
   { id: "financials", label: "Financials", arrives: "P1-07" },
   { id: "valuation", label: "Valuation", arrives: "P1-07" },
   { id: "factors", label: "Factors", arrives: "Phase 2" },

@@ -18,6 +18,13 @@ data, and which provider it came from (see [Live quotes](/cerno/live-quotes/)).
 - **Price chart**: ranges 1D, 5D, 1M, 6M, YTD, 1Y, 5Y and Max. Hover to read the date,
   close and volume. Markers show splits and dividends; prices are split-adjusted (see
   [Price history](/cerno/prices/)).
+- **Cerno Snapshot**: three short insights picked by fixed rules from prices and filings,
+  for example "50-day average crossed above the 200-day 4 sessions ago" or "Revenue grew
+  11.7% year over year in the quarter ended Sep 26, 2026". Each links to its evidence: the
+  Chart tab set up to show it, the Financials tab, or the key stats. The rules cover moving
+  averages, the 52-week range, RSI extremes, unusual volume, the 1-year return against SPY,
+  and revenue and gross-margin changes against the same quarter a year earlier. The three
+  most notable are shown. They describe the data and are not advice.
 - **Key stats**: market cap, shares outstanding, 52-week high and low, average volume (3
   months), P/E and P/S (trailing twelve months), dividend yield and beta (2 years of weekly
   returns against SPY). Hover a label for its definition and formula. Statement figures
@@ -33,7 +40,34 @@ the graph arrives in a later release.
 Funds (ETFs) skip company facts. A delisted security shows a banner with its delisting
 date; its prices and filings stop there.
 
+## Chart
+
+A full chart with one crosshair across its panes.
+
+- **Intervals**: 1m, 5m, 15m, 1h, 1D, 1W and 1M (keys <kbd>1</kbd>-<kbd>7</kbd>). Intraday
+  intervals need a provider with minute bars (Alpaca, Tiingo or Polygon free keys); demo
+  mode simulates them.
+- **Chart types**: candles (up candles hollow, down filled), bars, line, area and
+  Heikin-Ashi.
+- **Indicators**, up to six: on the price, SMA, EMA, Bollinger bands, VWAP and a volume
+  profile; in their own panes, RSI, MACD, ATR and OBV. Click the settings icon on an
+  indicator to change its periods; hover its name for the formula. Cerno computes them from
+  the stored bars and loads enough earlier history that the first visible value is already
+  correct. VWAP restarts each session on intraday bars and starts at the first bar on daily
+  ones.
+- **Compare**: type up to five symbols to overlay them. The price axis switches to percent
+  change from the first visible bar. Indicators drawn on the price are hidden while
+  comparing; those in their own panes stay.
+- **Live**: during the session the last bar follows the live quote (intraday bars follow the
+  minute stream). Indicator values for the forming bar catch up on the next refresh.
+- **Keyboard**: <kbd>←</kbd> <kbd>→</kbd> scroll, <kbd>+</kbd> <kbd>−</kbd> zoom. Scroll and
+  pinch work too.
+- **View as table** lists every bar with its indicator values.
+
+The chart setup is part of the page address, so a link opens the same view. Cerno also
+remembers your last setup for the next ticker you open.
+
 ## Tabs and shortcuts
 
-Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview is ready today; the
-other tabs say which release brings them.
+Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview and Chart are ready
+today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.
