@@ -126,6 +126,67 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/filings/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Filings
+     * @description SEC filings, newest first, with their type-filter group (EQ-80).
+     */
+    get: operations["getFilings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/filings/{symbol}/{accession}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Filing Document
+     * @description One filing's text split into its Items for the reader (EQ-81). `data` is null when no
+     *     configured provider serves documents (`meta.missing_capabilities`).
+     */
+    get: operations["getFilingDocument"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/filings/{symbol}/{accession}/risk-diff": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Risk Diff
+     * @description Item 1A changes against the prior 10-K, sentence by sentence (EQ-82).
+     */
+    get: operations["getRiskFactorDiff"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/fundamentals/{symbol}": {
     parameters: {
       query?: never;
@@ -886,6 +947,34 @@ export interface components {
       /** Wacc */
       wacc: number;
     };
+    /** DiffSentenceOut */
+    DiffSentenceOut: {
+      /**
+       * Prior
+       * @description Prior wording of an edited sentence.
+       */
+      prior?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "same" | "added" | "edited";
+      /** Text */
+      text: string;
+    };
+    /** DocumentOut */
+    DocumentOut: {
+      /** @description The prior 10-K the risk-factor diff compares with (10-K only). */
+      diff_against: components["schemas"]["FilingOut"] | null;
+      filing: components["schemas"]["FilingOut"];
+      /**
+       * Risk Section
+       * @description Id of the Risk Factors section, if found.
+       */
+      risk_section: string | null;
+      /** Sections */
+      sections: components["schemas"]["SectionOut"][];
+    };
     /** Envelope[BarSeries] */
     Envelope_BarSeries_: {
       data: components["schemas"]["BarSeries"];
@@ -894,6 +983,11 @@ export interface components {
     /** Envelope[FeedStatusOut] */
     Envelope_FeedStatusOut_: {
       data: components["schemas"]["FeedStatusOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[FilingsOut] */
+    Envelope_FilingsOut_: {
+      data: components["schemas"]["FilingsOut"];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[FundamentalsTable] */
@@ -921,6 +1015,11 @@ export interface components {
       data: components["schemas"]["Onboarding"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[RiskDiffOut] */
+    Envelope_RiskDiffOut_: {
+      data: components["schemas"]["RiskDiffOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[SecurityOut] */
     Envelope_SecurityOut_: {
       data: components["schemas"]["SecurityOut"];
@@ -929,6 +1028,11 @@ export interface components {
     /** Envelope[SnapshotOut] */
     Envelope_SnapshotOut_: {
       data: components["schemas"]["SnapshotOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[Union[DocumentOut, NoneType]] */
+    Envelope_Union_DocumentOut__NoneType__: {
+      data: components["schemas"]["DocumentOut"] | null;
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[ValuationOut] */
@@ -1041,6 +1145,53 @@ export interface components {
       /** Streamed */
       streamed: number;
     };
+    /** FilingOut */
+    FilingOut: {
+      /** Accession */
+      accession: string;
+      /** Description */
+      description: string | null;
+      /**
+       * Filed At
+       * Format: date-time
+       * @description Accepted by the SEC.
+       */
+      filed_at: string;
+      /** Form */
+      form: string;
+      /** @description Type-filter group (EQ-80). */
+      group: components["schemas"]["FormGroup"];
+      /** Period Of Report */
+      period_of_report: string | null;
+      /**
+       * Url
+       * @description The primary document on sec.gov.
+       */
+      url: string;
+    };
+    /** FilingsOut */
+    FilingsOut: {
+      /**
+       * Filings
+       * @description Newest first.
+       */
+      filings: components["schemas"]["FilingOut"][];
+      /** Symbol */
+      symbol: string;
+    };
+    /**
+     * FormGroup
+     * @enum {string}
+     */
+    FormGroup:
+      | "annual"
+      | "quarterly"
+      | "current"
+      | "proxy"
+      | "insider"
+      | "ownership"
+      | "registration"
+      | "other";
     /** FundamentalCell */
     FundamentalCell: {
       /** Accession */
@@ -1638,6 +1789,26 @@ export interface components {
        */
       window: string;
     };
+    /** RiskDiffOut */
+    RiskDiffOut: {
+      /** Added */
+      added: number;
+      /** Edited */
+      edited: number;
+      filing: components["schemas"]["FilingOut"];
+      /** Paragraphs */
+      paragraphs: components["schemas"]["DiffSentenceOut"][][];
+      prior: components["schemas"]["FilingOut"];
+      /**
+       * Removed
+       * @description Sentences only in the prior report.
+       */
+      removed: string[];
+      /** Removed Count */
+      removed_count: number;
+      /** Unchanged */
+      unchanged: number;
+    };
     /** RouteCandidate */
     RouteCandidate: {
       /**
@@ -1728,6 +1899,18 @@ export interface components {
        * @description "common", "etf", "adr", …
        */
       type?: string | null;
+    };
+    /** SectionOut */
+    SectionOut: {
+      /**
+       * Id
+       * @description "1A", "II-1A", "2.02"; "cover" or "document".
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Text */
+      text: string;
     };
     /** SecurityOut */
     SecurityOut: {
@@ -2104,6 +2287,104 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getFilings: {
+    parameters: {
+      query?: {
+        /** @description Only filings accepted by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_FilingsOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getFilingDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+        accession: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_Union_DocumentOut__NoneType__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getRiskFactorDiff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+        accession: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_RiskDiffOut_"];
         };
       };
       /** @description Validation Error */

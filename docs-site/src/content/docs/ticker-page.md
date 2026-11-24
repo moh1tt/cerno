@@ -112,7 +112,31 @@ perpetuity follows. Free cash flow is revenue times your margin.
 The model reruns in your browser as you drag; Cerno's tests check it against the server's
 Python implementation. Research only, not advice.
 
+## Filings
+
+Every SEC filing for the company, newest first. Filter by type: annual and quarterly reports,
+8-Ks, proxies, insider forms, 13D/G stakes and registrations. Dates are when the SEC accepted
+the filing, in New York time.
+
+Pick a filing to read it beside the list (on a phone it opens full screen; **All filings**
+goes back). 10-Ks and 10-Qs are split into their Items: open at **Risk factors**, jump to
+**MD&A**, or choose any Item from the **Section** menu. **Open on sec.gov** shows the original.
+
+For a 10-K, **Changes vs prior 10-K** compares its risk factors with the previous year's,
+sentence by sentence:
+
+- **+ added**: new this year.
+- **~ edited**: reworded (hover or focus to see last year's wording); a changed year or figure
+  counts as an edit, not a new risk.
+- **− removed**: listed below the text.
+
+**Changes only** folds paragraphs where nothing changed. Some companies put their risk factors
+in an exhibit rather than Item 1A; the comparison then says it couldn't find them.
+
+Reading filings needs [SEC EDGAR](/cerno/providers/sec-edgar/) (free; it only asks for a contact
+email). Demo data includes the list of filings but not their text.
+
 ## Tabs and shortcuts
 
-Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart, Financials and
-Valuation are ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.
+Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart, Financials,
+Valuation and Filings are ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.

@@ -212,7 +212,64 @@ const VALUATION = {
   },
 };
 
-function renderAt(path: string, security: Security | null) {
+const TEN_K = {
+  accession: "0000320193-25-000079",
+  form: "10-K",
+  group: "annual",
+  filed_at: "2025-10-31T10:01:00Z",
+  period_of_report: "2025-09-27",
+  url: "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+  description: "10-K",
+};
+const PRIOR_10K = {
+  ...TEN_K,
+  accession: "0000320193-24-000123",
+  filed_at: "2024-11-01T10:01:00Z",
+  period_of_report: "2024-09-28",
+};
+const EIGHT_K = {
+  ...TEN_K,
+  accession: "0000320193-25-000071",
+  form: "8-K",
+  group: "current",
+  filed_at: "2025-10-30T20:30:00Z",
+  period_of_report: null,
+  description: "Results of operations",
+};
+const DOCUMENT = {
+  filing: TEN_K,
+  sections: [
+    { id: "cover", label: "Cover", text: "Apple Inc.\nFORM 10-K" },
+    { id: "1", label: "Item 1 · Business", text: "Item 1. Business\nThe Company designs phones." },
+    {
+      id: "1A",
+      label: "Item 1A · Risk Factors",
+      text: "Item 1A. Risk Factors\nSupply Chain Risks\nWe rely on suppliers in Asia.",
+    },
+    { id: "7", label: "Item 7 · Management's Discussion and Analysis", text: "Revenue grew." },
+  ],
+  risk_section: "1A",
+  diff_against: PRIOR_10K,
+};
+const RISK_DIFF = {
+  filing: TEN_K,
+  prior: PRIOR_10K,
+  paragraphs: [
+    [{ text: "Supply Chain Risks", status: "same", prior: null }],
+    [
+      { text: "We rely on suppliers in Asia.", status: "same", prior: null },
+      { text: "Tariffs rose in fiscal 2025.", status: "edited", prior: "Tariffs rose in 2024." },
+      { text: "AI rules could limit new products.", status: "added", prior: null },
+    ],
+  ],
+  removed: ["Export controls could restrict our sales."],
+  added: 1,
+  edited: 1,
+  removed_count: 1,
+  unchanged: 2,
+};
+
+function renderAt(path: string, security: Security | null, documents = true) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {
@@ -221,6 +278,26 @@ function renderAt(path: string, security: Security | null) {
         new Response(JSON.stringify(body), {
           status,
           headers: { "Content-Type": "application/json" },
+        });
+      if (url.pathname.endsWith("/risk-diff"))
+        return json({ data: RISK_DIFF, meta: { delayed: false, missing_capabilities: [] } });
+      if (/^\/api\/v1\/filings\/[^/]+\/[^/]+$/.test(url.pathname))
+        return json({
+          data: documents ? DOCUMENT : null,
+          meta: {
+            delayed: false,
+            missing_capabilities: documents ? [] : ["filings.document"],
+          },
+        });
+      if (url.pathname.startsWith("/api/v1/filings/"))
+        return json({
+          data: { symbol: "AAPL", filings: [TEN_K, EIGHT_K, PRIOR_10K] },
+          meta: {
+            delayed: false,
+            provider: "sec_edgar",
+            fetched_at: "2025-11-01T12:00:00Z",
+            missing_capabilities: documents ? [] : ["filings.document"],
+          },
         });
       if (url.pathname.startsWith("/api/v1/valuation/"))
         return json({
@@ -359,6 +436,48 @@ describe("Ticker page", () => {
     expect(screen.getByText("Consensus (needs an estimates provider)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(await within(result).findAllByText("$99.63")).toHaveLength(2);
+  });
+
+  it("lists filings by type and reads a 10-K's sections and risk-factor changes", async () => {
+    const router = renderAt("/t/AAPL?tab=filings", AAPL);
+    const list = await screen.findByRole("region", { name: "AAPL SEC filings" });
+    expect(within(list).getAllByRole("button")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("radio", { name: /8-K/ }));
+    await waitFor(() => expect(within(list).getAllByRole("button")).toHaveLength(1));
+    expect(router.state.location.search).toEqual({ tab: "filings", fg: "current" });
+    fireEvent.click(screen.getByRole("radio", { name: /Annual/ }));
+    fireEvent.click(await within(list).findByRole("button", { name: /Oct 31, 2025/ }));
+
+    expect(await screen.findByText("We rely on suppliers in Asia.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Section" })).toHaveValue("1A");
+    expect(screen.getByRole("link", { name: /Open on sec.gov/ })).toHaveAttribute(
+      "href",
+      TEN_K.url,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "MD&A" }));
+    expect(await screen.findByText("Revenue grew.")).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ acc: TEN_K.accession, sec: "7" });
+    expect(screen.queryByRole("button", { name: "Changes vs prior 10-K" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Risk factors" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Changes vs prior 10-K" }));
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent("+1 added, ~1 edited, −1 removed sentences; 2 unchanged");
+    expect(screen.getByText("Added:", { exact: false })).toHaveClass("sr-only");
+    expect(screen.getByText(/previously: Tariffs rose in 2024/)).toBeInTheDocument();
+    const removed = screen.getByRole("region", { name: "Removed sentences" });
+    expect(removed).toHaveTextContent("Export controls could restrict our sales.");
+    expect(screen.getByText("⋯ 1 unchanged paragraph")).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ sec: "1A", diff: true });
+  });
+
+  it("keeps the filing list but gates the reader without a document provider", async () => {
+    renderAt(`/t/AAPL?tab=filings&acc=${TEN_K.accession}`, AAPL, false);
+    expect(await screen.findByRole("region", { name: "Data source needed" })).toHaveTextContent(
+      "SEC EDGAR",
+    );
+    expect(screen.getByRole("link", { name: /Open on sec.gov/ })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "AAPL SEC filings" })).toBeInTheDocument();
   });
 
   it("shows Snapshot insights with tone icons and opens their evidence on the chart", async () => {

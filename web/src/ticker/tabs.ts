@@ -11,7 +11,7 @@ export const TABS = [
   { id: "news", label: "News & Sentiment", arrives: "Phase 2" },
   { id: "graph", label: "Graph", arrives: "Phase 2" },
   { id: "ownership", label: "Ownership", arrives: "P1-07c" },
-  { id: "filings", label: "Filings", arrives: "P1-07c" },
+  { id: "filings", label: "Filings" },
   { id: "peers", label: "Peers", arrives: "P1-07c" },
 ] as const;
 
