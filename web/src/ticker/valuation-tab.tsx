@@ -337,8 +337,8 @@ function Sensitivity({ x, current }: { x: DcfInputs; current: number | null }) {
         </thead>
         <tbody>
           {grid.map((row, i) => (
-            <tr key={waccs[i]} className="border-t border-subtle">
-              <th scope="row" className="px-2 py-1 text-left font-normal text-tertiary">
+            <tr key={waccs[i]} className="h-row border-t border-subtle">
+              <th scope="row" className="px-2 py-0 text-left font-normal text-tertiary">
                 {pct(waccs[i], 2)}
               </th>
               {row.map((v, j) => {
@@ -348,7 +348,7 @@ function Sensitivity({ x, current }: { x: DcfInputs; current: number | null }) {
                   <td
                     key={growths[j]}
                     className={cn(
-                      "px-2 py-1 text-right",
+                      "px-2 py-0 text-right",
                       center && "rounded-chip outline outline-1 outline-accent",
                       up == null ? "text-tertiary" : up >= 0 ? "text-up" : "text-down",
                     )}
@@ -550,7 +550,7 @@ function Dcf({
               </p>
             </div>
             <div>
-              <p className="text-micro text-tertiary">Price</p>
+              <p className="text-micro text-tertiary">Last close</p>
               <p className="text-section text-secondary tnum">{price(currentPrice)}</p>
             </div>
             {upside != null && (
@@ -593,7 +593,7 @@ function Dcf({
           </Tooltip>
           {implied != null ? (
             <p className="text-body text-secondary">
-              At {price(currentPrice)}, the market prices in{" "}
+              At the last close of {price(currentPrice)}, the market prices in{" "}
               <strong className="font-semibold text-primary tnum">{pct(implied)}</strong> a year
               free cash flow growth for ten years, at a {pct(a.wacc, 2)} discount rate and{" "}
               {pct(a.terminal, 2)} terminal growth.
