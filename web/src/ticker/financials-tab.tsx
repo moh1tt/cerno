@@ -295,13 +295,13 @@ function Table({
                     }
                   }}
                   className={cn(
-                    "group cursor-pointer border-b border-subtle outline-none hover:bg-hover focus-visible:bg-hover",
+                    "group h-row cursor-pointer border-b border-subtle outline-none hover:bg-hover focus-visible:bg-hover",
                     open && "bg-hover",
                   )}
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 min-w-36 bg-surface px-3 py-1.5 text-left font-normal text-primary sm:min-w-56 group-hover:bg-hover group-focus-visible:bg-hover"
+                    className="sticky left-0 z-10 min-w-36 bg-surface px-3 py-0 text-left font-normal text-primary sm:min-w-56 group-hover:bg-hover group-focus-visible:bg-hover"
                   >
                     <span className="flex items-center gap-1.5">
                       {open ? (
@@ -320,7 +320,7 @@ function Table({
                       )}
                     </span>
                   </th>
-                  <td className="px-2 py-1.5">
+                  <td className="px-2 py-0">
                     {series.length > 1 ? (
                       <Sparkline
                         values={series}
@@ -330,7 +330,7 @@ function Table({
                       />
                     ) : null}
                   </td>
-                  <td className="px-2 py-1.5 text-right">
+                  <td className="px-2 py-0 text-right">
                     {row.yoy[0] != null ? (
                       <DeltaBadge value={row.yoy[0] * 100} digits={1} />
                     ) : (
@@ -341,7 +341,7 @@ function Table({
                     <td
                       key={ends[i]}
                       className={cn(
-                        "whitespace-nowrap px-3 py-1.5 text-right text-primary",
+                        "whitespace-nowrap px-3 py-0 text-right text-primary",
                         cell?.derived && view.period !== "ttm" && "italic text-secondary",
                       )}
                     >
