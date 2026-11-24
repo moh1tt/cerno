@@ -12,6 +12,7 @@ import {
   isTf,
   useChartPrefs,
 } from "../ticker/chart-settings";
+import { FIN_PERIODS, FIN_STATEMENTS, type FinancialsView } from "../ticker/financials-view";
 import { TABS, type TabId } from "../ticker/tabs";
 import { TickerPage } from "../ticker/ticker-page";
 
@@ -24,12 +25,29 @@ interface TickerSearch {
   ind?: string;
   cmp?: string | undefined;
   win?: number | undefined;
+  /** Financials tab (EQ-20..23): statement, period, as first reported, common size, open row. */
+  st?: FinancialsView["statement"];
+  per?: FinancialsView["period"];
+  orig?: boolean | undefined;
+  cs?: boolean | undefined;
+  row?: string | undefined;
 }
 
 export const Route = createFileRoute("/t/$symbol")({
   validateSearch: (search: Record<string, unknown>): TickerSearch => {
     const tab = TABS.find((t) => t.id === search.tab && t.id !== "overview");
     const out: TickerSearch = tab ? { tab: tab.id } : {};
+    if (tab?.id === "financials") {
+      const st = FIN_STATEMENTS.find((x) => x === search.st);
+      const per = FIN_PERIODS.find((x) => x === search.per);
+      if (st) out.st = st;
+      if (per) out.per = per;
+      if (search.orig === true || search.orig === "true") out.orig = true;
+      if (search.cs === true || search.cs === "true") out.cs = true;
+      if (typeof search.row === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(search.row))
+        out.row = search.row;
+      return out;
+    }
     if (tab?.id !== "chart") return out;
     if (isTf(search.tf)) out.tf = search.tf;
     if (isChartType(search.type)) out.type = search.type;
@@ -92,6 +110,40 @@ function TickerRoute() {
     },
     [navigate, setPrefs],
   );
+  const financials = useMemo<FinancialsView>(
+    () => ({
+      statement: search.st ?? "income",
+      period: search.per ?? "annual",
+      basis: search.orig ? "original" : "latest",
+      common: search.cs ?? false,
+      row: search.row,
+    }),
+    [search.st, search.per, search.orig, search.cs, search.row],
+  );
+  const onFinancials = useCallback(
+    (patch: Partial<FinancialsView>) =>
+      void navigate({
+        search: (prev: TickerSearch): TickerSearch => {
+          const next: FinancialsView = {
+            statement: prev.st ?? "income",
+            period: prev.per ?? "annual",
+            basis: prev.orig ? "original" : "latest",
+            common: prev.cs ?? false,
+            row: prev.tab === "financials" ? prev.row : undefined,
+            ...patch,
+          };
+          const out: TickerSearch = { tab: "financials" };
+          if (next.statement !== "income") out.st = next.statement;
+          if (next.period !== "annual") out.per = next.period;
+          if (next.basis === "original") out.orig = true;
+          if (next.common) out.cs = true;
+          if (next.row) out.row = next.row;
+          return out;
+        },
+        replace: true,
+      }),
+    [navigate],
+  );
   return (
     <TickerPage
       key={symbol.toUpperCase()}
@@ -100,6 +152,8 @@ function TickerRoute() {
       onTab={onTab}
       chart={chart}
       onChart={onChart}
+      financials={financials}
+      onFinancials={onFinancials}
     />
   );
 }

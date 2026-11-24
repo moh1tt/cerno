@@ -32,6 +32,8 @@ import { useQuote } from "../lib/live/quotes";
 import { useRecents } from "../shell/recents";
 import type { ChartView } from "./chart-settings";
 import { ChartTab } from "./chart-tab";
+import { FinancialsTab } from "./financials-tab";
+import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
 import { formatStat } from "./format";
 import { PriceChart } from "./price-chart";
 import { SnapshotCard } from "./snapshot-card";
@@ -276,6 +278,8 @@ export function TickerPage({
   onTab,
   chart,
   onChart,
+  financials,
+  onFinancials,
 }: {
   symbol: string;
   tab: TabId;
@@ -283,6 +287,9 @@ export function TickerPage({
   chart: ChartView;
   /** Change the chart setup (and open the Chart tab); `persist` false for evidence links. */
   onChart: (patch: Partial<ChartView>, persist?: boolean) => void;
+  financials: FinancialsView;
+  /** Change the Financials view (and open the tab). */
+  onFinancials: (patch: Partial<FinancialsView>) => void;
 }) {
   const query = useSecurity(symbol);
   const security = query.data?.data;
@@ -318,20 +325,30 @@ export function TickerPage({
   }, [onTab]);
 
   if (query.isPending) return <TickerSkeleton />;
+  // The page keeps its heading in every state (a11y; e2e smoke runs without a backend).
+  const fallbackHeading = (
+    <h1 className="font-mono text-section font-semibold text-primary">{symbol.toUpperCase()}</h1>
+  );
   if (query.error instanceof UnknownSymbolError)
     return (
-      <EmptyState
-        title={`No security called ${symbol.toUpperCase()}`}
-        description="No provider lists this symbol. Search with ⌘K by ticker or company name."
-      />
+      <div className="flex flex-col gap-4">
+        {fallbackHeading}
+        <EmptyState
+          title={`No security called ${symbol.toUpperCase()}`}
+          description="No provider lists this symbol. Search with ⌘K by ticker or company name."
+        />
+      </div>
     );
   if (query.isError || !security)
     return (
-      <ErrorState
-        title="This security didn't load"
-        detail="The request failed. Settings → Data health shows provider status."
-        onRetry={() => void query.refetch()}
-      />
+      <div className="flex flex-col gap-4">
+        {fallbackHeading}
+        <ErrorState
+          title="This security didn't load"
+          detail="The request failed. Settings → Data health shows provider status."
+          onRetry={() => void query.refetch()}
+        />
+      </div>
     );
 
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
@@ -348,6 +365,8 @@ export function TickerPage({
         },
         false,
       );
+    } else if (e.tab === "financials") {
+      onFinancials((e.metric && EVIDENCE_VIEW[e.metric]) || {});
     } else if (e.tab === "overview") {
       document.getElementById("key-stats-card")?.focus();
     } else if (TABS.some((t) => t.id === e.tab)) {
@@ -400,6 +419,13 @@ export function TickerPage({
         </div>
       ) : current.id === "chart" ? (
         <ChartTab symbol={security.symbol} view={chart} onView={onChart} />
+      ) : current.id === "financials" ? (
+        <FinancialsTab
+          symbol={security.symbol}
+          isFund={security.type === "etf"}
+          view={financials}
+          onView={onFinancials}
+        />
       ) : (
         <Later tab={current} />
       )}

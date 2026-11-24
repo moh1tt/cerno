@@ -135,9 +135,30 @@ export interface paths {
     };
     /**
      * Get Fundamentals
-     * @description One statement for a company as it was known on `as_of` (default: now).
+     * @description One statement for a company as it was known on `as_of` (default: now), with YoY
+     *     change and common-size ratios per cell.
      */
     get: operations["getFundamentals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/fundamentals/{symbol}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Fundamentals
+     * @description The same statement as a CSV or XLSX download (EQ-24).
+     */
+    get: operations["exportFundamentals"];
     put?: never;
     post?: never;
     delete?: never;
@@ -601,6 +622,11 @@ export interface components {
       symbol: string;
       tf: components["schemas"]["Timeframe"];
     };
+    /**
+     * Basis
+     * @enum {string}
+     */
+    Basis: "latest" | "original";
     /** BootstrapItem */
     BootstrapItem: {
       /**
@@ -958,6 +984,11 @@ export interface components {
     };
     /** FundamentalRow */
     FundamentalRow: {
+      /**
+       * Common Size
+       * @description Share of revenue (income, cash flow) or of total assets (balance sheet), metric `common_size`.
+       */
+      common_size: (number | null)[];
       /** Item */
       item: string;
       /** Label */
@@ -971,6 +1002,11 @@ export interface components {
        * @description One per period, newest first.
        */
       values: (components["schemas"]["FundamentalCell"] | null)[];
+      /**
+       * Yoy
+       * @description Change vs the period ending a year earlier (metric `yoy_change`).
+       */
+      yoy: (number | null)[];
     };
     /** FundamentalsTable */
     FundamentalsTable: {
@@ -979,6 +1015,7 @@ export interface components {
        * Format: date-time
        */
       as_of: string;
+      basis: components["schemas"]["Basis"];
       /** Issuer Id */
       issuer_id: string;
       period: components["schemas"]["View"];
@@ -1726,7 +1763,7 @@ export interface components {
      * View
      * @enum {string}
      */
-    View: "annual" | "quarterly";
+    View: "annual" | "quarterly" | "ttm";
   };
   responses: never;
   parameters: never;
@@ -1932,6 +1969,8 @@ export interface operations {
         /** @description Only filings public by the end of this day (ET). */
         as_of?: string | null;
         limit?: number;
+        /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
+        basis?: components["schemas"]["Basis"];
       };
       header?: never;
       path: {
@@ -1948,6 +1987,48 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_FundamentalsTable_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  exportFundamentals: {
+    parameters: {
+      query?: {
+        statement?: components["schemas"]["Statement"];
+        period?: components["schemas"]["View"];
+        /** @description Only filings public by the end of this day (ET). */
+        as_of?: string | null;
+        limit?: number;
+        /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
+        basis?: components["schemas"]["Basis"];
+        format?: "csv" | "xlsx";
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+          "text/csv": unknown;
         };
       };
       /** @description Validation Error */

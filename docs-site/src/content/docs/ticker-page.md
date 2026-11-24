@@ -67,7 +67,24 @@ A full chart with one crosshair across its panes.
 The chart setup is part of the page address, so a link opens the same view. Cerno also
 remembers your last setup for the next ticker you open.
 
+## Financials
+
+The income statement, balance sheet and cash flow come from the company's SEC filings
+(SEC EDGAR is free; add a contact email in setup). Choose **Annual**, **Quarterly** or
+**TTM** (the four quarters ending at each date; balance sheets show the quarter-end values).
+Ten periods show, newest on the left.
+
+- Each line has a ten-period **trend** sparkline and its change against a year earlier.
+- **Click a line** for a bar chart; for dollar lines it adds the line's share of revenue
+  (or of total assets on the balance sheet) as a margin line.
+- **Common size** shows every dollar line as a share of revenue or of total assets.
+- Values in *italic* are derived, for example Q4 as the fiscal year minus three quarters.
+  An <sup>R</sup> marks a value a later filing restated. Hover a value for its filing.
+- **As first reported** shows each period as the company first filed it, before
+  restatements. By default you see the latest filed figures.
+- **CSV** and **XLSX** download the table as shown (values in dollars, not common size).
+
 ## Tabs and shortcuts
 
-Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview and Chart are ready
-today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.
+Press <kbd>[</kbd> and <kbd>]</kbd> to move between tabs. Overview, Chart and Financials are
+ready today; the other tabs say which release brings them. Press <kbd>?</kbd> for every shortcut.

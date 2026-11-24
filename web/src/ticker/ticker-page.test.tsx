@@ -100,6 +100,52 @@ const SNAPSHOT: Snapshot = {
   ],
 };
 
+const cell = (value: number, restated = false) => ({
+  value,
+  filed_at: "2025-11-01T03:59:59Z",
+  first_filed_at: restated ? "2024-11-01T03:59:59Z" : "2025-11-01T03:59:59Z",
+  accession: "0000320193-25-000079",
+  form: "10-K",
+  source: "us-gaap:Revenues",
+  provider: "sec_edgar",
+  restated,
+  derived: false,
+});
+
+const FUNDAMENTALS = {
+  symbol: "AAPL",
+  issuer_id: "iss_1",
+  statement: "income",
+  period: "annual",
+  basis: "latest",
+  as_of: "2026-11-24T00:00:00Z",
+  periods: [
+    { end: "2025-09-27", start: "2024-09-29" },
+    { end: "2024-09-28", start: "2023-10-01" },
+  ],
+  rows: [
+    {
+      item: "revenue",
+      label: "Revenue",
+      unit: "USD",
+      note: null,
+      values: [cell(416e9), cell(391e9, true)],
+      yoy: [0.064, null],
+      common_size: [1, 1],
+    },
+    {
+      item: "gross_profit",
+      label: "Gross profit",
+      unit: "USD",
+      note: null,
+      values: [cell(195e9), cell(180.7e9)],
+      yoy: [0.079, null],
+      common_size: [0.469, 0.462],
+    },
+  ],
+  shares_outstanding: [],
+};
+
 function renderAt(path: string, security: Security | null) {
   vi.stubGlobal(
     "fetch",
@@ -109,6 +155,11 @@ function renderAt(path: string, security: Security | null) {
         new Response(JSON.stringify(body), {
           status,
           headers: { "Content-Type": "application/json" },
+        });
+      if (url.pathname.startsWith("/api/v1/fundamentals/"))
+        return json({
+          data: FUNDAMENTALS,
+          meta: { delayed: false, missing_capabilities: [], provider: "sec_edgar" },
         });
       if (url.pathname.endsWith("/snapshot"))
         return json({ data: SNAPSHOT, meta: { delayed: false, missing_capabilities: [] } });
@@ -174,7 +225,9 @@ describe("Ticker page", () => {
   it("switches tabs by click and with ] / [", async () => {
     const router = renderAt("/t/AAPL", AAPL);
     fireEvent.click(await screen.findByRole("tab", { name: "Financials" }));
-    expect(await screen.findByText(/Financials arrives in/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("region", { name: "AAPL financial statements" }),
+    ).toBeInTheDocument();
     expect(router.state.location.search).toEqual({ tab: "financials" });
     fireEvent.keyDown(window, { key: "]" });
     expect(await screen.findByText(/Valuation arrives in/)).toBeInTheDocument();
@@ -183,6 +236,29 @@ describe("Ticker page", () => {
     fireEvent.keyDown(window, { key: "[" }); // valuation → financials → chart → overview
     expect(await screen.findByRole("region", { name: "AAPL price chart" })).toBeInTheDocument();
     expect(router.state.location.search).toEqual({});
+  });
+
+  it("shows financial statements with YoY, common size, row chart and export", async () => {
+    const router = renderAt("/t/AAPL?tab=financials", AAPL);
+    const section = await screen.findByRole("region", { name: "AAPL financial statements" });
+    expect(await within(section).findByText("$416B")).toBeInTheDocument();
+    expect(within(section).getByText("FY 2025")).toBeInTheDocument();
+    expect(within(section).getByLabelText("restated")).toBeInTheDocument();
+    const csv = within(section).getByRole("link", { name: "CSV" });
+    expect(csv.getAttribute("href")).toContain("/api/v1/fundamentals/AAPL/export?");
+    expect(csv.getAttribute("href")).toContain("format=csv");
+
+    fireEvent.click(within(section).getByRole("button", { name: "Common size" }));
+    expect(await within(section).findByText("46.9%")).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ tab: "financials", cs: true });
+
+    fireEvent.click(within(section).getByText("Gross profit"));
+    expect(
+      await within(section).findByRole("img", { name: /Gross profit by year/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ row: "gross_profit" });
+    fireEvent.click(within(section).getByRole("radio", { name: "Quarterly" }));
+    expect(router.state.location.search).toMatchObject({ per: "quarterly", row: "gross_profit" });
   });
 
   it("shows Snapshot insights with tone icons and opens their evidence on the chart", async () => {
