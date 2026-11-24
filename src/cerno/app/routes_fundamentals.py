@@ -18,6 +18,7 @@ from cerno.jobs.fundamentals import Company, fetch_one, report_due
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
+from cerno.securities.resolve import resolve
 from cerno.storage import Storage
 from cerno.storage.duck import DuckDB
 
@@ -109,7 +110,8 @@ async def get_fundamentals(
     """One statement for a company as it was known on `as_of` (default: now)."""
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
-    found = await asyncio.to_thread(_issuer, storage.duck, symbol)
+    resolved = await resolve(layer, storage.duck, symbol, datetime.now(UTC))
+    found = await asyncio.to_thread(_issuer, storage.duck, resolved.ticker) if resolved else None
     if found is None:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     issuer_id, ticker, fetched_at, provider = found

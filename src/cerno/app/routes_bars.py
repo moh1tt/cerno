@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -24,6 +24,7 @@ from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import Adjustment, IntradayBarsRequest
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
+from cerno.securities.resolve import resolve
 from cerno.storage import Storage
 from cerno.storage.duck import DuckDB
 
@@ -43,6 +44,12 @@ class BarPoint(BaseModel):
     )
 
 
+class BarEvent(BaseModel):
+    t: date = Field(description="Ex-date.")
+    kind: Literal["split", "dividend"]
+    value: float = Field(description="Split: new shares per old share; dividend: cash per share.")
+
+
 class BarSeries(BaseModel):
     symbol: str
     security_id: str
@@ -56,16 +63,28 @@ class BarSeries(BaseModel):
     adjusted_by_actions: bool = Field(
         description="Splits/dividends are known (else split/total equal raw)."
     )
+    events: list[BarEvent] = Field(
+        default_factory=list, description="Splits and dividends in the range (chart markers)."
+    )
 
 
-def _listing(duck: DuckDB, symbol: str) -> tuple[Listing, str | None] | None:
+def _events(duck: DuckDB, security_id: str, start: date, end: date) -> list[BarEvent]:
     with duck.cursor() as cur:
-        row = cur.execute(
-            "SELECT id, ticker, issuer_id FROM security WHERE ticker = ? "
-            "ORDER BY active DESC LIMIT 1",
-            [symbol.strip().upper()],
-        ).fetchone()
-    return (Listing(str(row[0]), str(row[1])), row[2]) if row else None
+        rows = cur.execute(
+            "SELECT ex_date, kind, CASE WHEN kind = 'split' THEN ratio ELSE amount END "
+            "FROM corporate_action WHERE security_id = ? AND ex_date BETWEEN ? AND ? "
+            "AND kind IN ('split', 'dividend') ORDER BY ex_date",
+            [security_id, start, end],
+        ).fetchall()
+    return [BarEvent(t=r[0], kind=r[1], value=float(r[2])) for r in rows if r[2] is not None]
+
+
+async def _resolve(
+    layer: ProviderLayer, duck: DuckDB, symbol: str
+) -> tuple[Listing, str | None] | None:
+    """The stored listing, or one a provider knows (added now: first open of a ticker)."""
+    found = await resolve(layer, duck, symbol, datetime.now(UTC))
+    return (Listing(found.security_id, found.ticker), found.issuer_id) if found else None
 
 
 @router.get("/bars/{symbol}", response_model=Envelope[BarSeries], operation_id="getBars")
@@ -82,7 +101,7 @@ async def get_bars(
     """Price history; the missing recent range is fetched first (one call)."""
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
-    found = await asyncio.to_thread(_listing, storage.duck, symbol)
+    found = await _resolve(layer, storage.duck, symbol)
     if found is None:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     listing, issuer_id = found
@@ -114,6 +133,7 @@ async def get_bars(
             ],
             history_from=current.first, history_complete=current.complete,
             adjusted_by_actions=current.actions_at is not None,
+            events=await asyncio.to_thread(_events, storage.duck, listing.security_id, start, end),
         ),
         meta=Meta(
             provider=current.provider, fetched_at=current.fetched_at,
@@ -176,7 +196,7 @@ async def get_intraday(
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     settings: Settings = request.app.state.settings
-    found = await asyncio.to_thread(_listing, storage.duck, symbol)
+    found = await _resolve(layer, storage.duck, symbol)
     if found is None:
         raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
     listing, _ = found

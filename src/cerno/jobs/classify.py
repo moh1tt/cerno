@@ -12,9 +12,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from cerno.jobs.universe import stage_rows
+from cerno.plugin_sdk.schemas import Profile
 from cerno.reference.lists import SP500
 from cerno.reference.taxonomy import Taxonomy
 from cerno.storage.duck import DuckDB
@@ -46,6 +47,17 @@ class Profiled:
     sic: str | None
     country: str | None
     provider: str
+    description: str | None = None
+    website: str | None = None
+    employees: int | None = None
+    ipo_date: date | None = None
+
+    @classmethod
+    def of(cls, issuer_id: str, profile: Profile, provider: str) -> Profiled:
+        return cls(
+            issuer_id, profile.sic, profile.country, provider, profile.description,
+            profile.website, profile.employees, profile.ipo_date,
+        )  # fmt: skip
 
 
 def reclassify(
@@ -161,6 +173,10 @@ def write_profiles(
                     c.sector_id if c else None,
                     c.industry_id if c else None,
                     c.by.value if c else None,
+                    p.description,
+                    p.website,
+                    p.employees,
+                    p.ipo_date,
                 )
             )
         cur.execute("BEGIN TRANSACTION")
@@ -169,13 +185,18 @@ def write_profiles(
                 cur,
                 "stage_profile",
                 "id VARCHAR, sic VARCHAR, country VARCHAR, provider VARCHAR, sector VARCHAR, "
-                "industry VARCHAR, classified_by VARCHAR",
+                "industry VARCHAR, classified_by VARCHAR, description VARCHAR, website VARCHAR, "
+                "employees BIGINT, ipo_date DATE",
                 rows,
             )
             cur.execute(
                 "UPDATE issuer SET sic = st.sic, country = coalesce(st.country, issuer.country), "
                 "profile_provider = st.provider, profiled_at = ?, sector = st.sector, "
-                "industry = st.industry, classified_by = st.classified_by "
+                "industry = st.industry, classified_by = st.classified_by, "
+                "description = coalesce(st.description, issuer.description), "
+                "website = coalesce(st.website, issuer.website), "
+                "employees = coalesce(st.employees, issuer.employees), "
+                "ipo_date = coalesce(st.ipo_date, issuer.ipo_date) "
                 "FROM stage_profile st WHERE issuer.id = st.id",
                 [now],
             )

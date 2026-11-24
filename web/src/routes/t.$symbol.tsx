@@ -1,20 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createFileRoute } from "@tanstack/react-router";
+import { useCallback } from "react";
 
-import { Placeholder } from "../pages/placeholder";
+import { TABS, type TabId } from "../ticker/tabs";
+import { TickerPage } from "../ticker/ticker-page";
+
+interface TickerSearch {
+  tab?: TabId;
+}
 
 export const Route = createFileRoute("/t/$symbol")({
-  component: TickerPage,
+  validateSearch: (search: Record<string, unknown>): TickerSearch => {
+    const tab = TABS.find((t) => t.id === search.tab && t.id !== "overview");
+    return tab ? { tab: tab.id } : {};
+  },
+  component: TickerRoute,
 });
 
-function TickerPage() {
+function TickerRoute() {
   const { symbol } = Route.useParams();
-  return (
-    <Placeholder
-      title={<span className="font-mono">{symbol.toUpperCase()}</span>}
-      description="Equity workspace: price and chart, fundamentals, valuation, peers, filings, ownership and news."
-      arrives="Phase 1 · P1-06"
-      layout="ticker"
-    />
+  const { tab = "overview" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const onTab = useCallback(
+    (next: TabId) =>
+      void navigate({ search: next === "overview" ? {} : { tab: next }, replace: true }),
+    [navigate],
   );
+  return <TickerPage key={symbol.toUpperCase()} symbol={symbol} tab={tab} onTab={onTab} />;
 }

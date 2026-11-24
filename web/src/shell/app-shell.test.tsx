@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { routeTree } from "../routeTree.gen";
@@ -51,9 +51,14 @@ function renderApp(path = "/", mode: "demo" | "live" = "demo") {
           ? { data: feed, meta: {} }
           : url.includes("/securities/search")
             ? { data: /q=nv/i.test(url) ? [NVDA] : [], meta: { provider: "local" } }
-            : url.includes("/quotes?") || url.includes("/bars/")
-              ? { data: [], meta: {} }
-              : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
+            : url.includes("/securities/NVDA")
+              ? {
+                  data: { ...NVDA, key_stats: { as_of: null, price: null, stats: [] } },
+                  meta: { missing_capabilities: [] },
+                }
+              : url.includes("/quotes?") || url.includes("/bars/")
+                ? { data: [], meta: {} }
+                : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
       return new Response(JSON.stringify(body), {
         headers: { "Content-Type": "application/json" },
       });
@@ -140,13 +145,13 @@ describe("app shell", () => {
     await userEvent.type(input, "nvidia");
     await userEvent.click(await screen.findByText("NVIDIA CORP"));
     await waitFor(() => expect(router.state.location.pathname).toBe("/t/NVDA"));
-    expect(await screen.findByRole("heading", { name: "NVDA" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^NVDA/ })).toBeInTheDocument();
 
     // Reopened: NVDA is a recent, and an unknown ticker can still be opened directly.
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const again = await screen.findByPlaceholderText("Search tickers, screens, commands…");
     expect(await screen.findByText("Recent")).toBeInTheDocument();
-    expect(screen.getByText("NVIDIA CORP")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("NVIDIA CORP")).toBeInTheDocument();
     await userEvent.type(again, "zzzz");
     await userEvent.click(await screen.findByText("Open ZZZZ"));
     await waitFor(() => expect(router.state.location.pathname).toBe("/t/ZZZZ"));

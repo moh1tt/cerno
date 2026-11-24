@@ -137,6 +137,13 @@ def test_adjusted_reads_apply_actions_after_each_bar(storage: Storage) -> None:
 
     raw, split, total = (closes(a) for a in Adjustment)
     assert raw[date(2024, 2, 29)] == (103.0, 1003)
+    from cerno.app.routes_bars import _events
+
+    events = _events(storage.duck, SEC, days[0], days[-1])
+    assert [(e.t, e.kind, e.value) for e in events] == [
+        (date(2024, 3, 1), "dividend", 1.03),
+        (date(2024, 3, 6), "split", 2.0),
+    ]
     assert split[date(2024, 2, 29)] == (51.5, 2006)  # before the split: halved, doubled
     assert split[date(2024, 3, 6)] == raw[date(2024, 3, 6)]  # ex-date and after: unchanged
     # Dividend 1.03 against Feb 29's close of 103: factor 0.99, then the split's 0.5.

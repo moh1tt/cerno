@@ -106,6 +106,9 @@ def tracked(duck: DuckDB, watched: Sequence[str]) -> list[Listing]:
     return [Listing(str(r[0]), str(r[1])) for r in rows]
 
 
+_fetching: dict[str, asyncio.Lock] = {}
+
+
 async def fetch_recent(
     layer: ProviderLayer,
     duck: DuckDB,
@@ -117,7 +120,23 @@ async def fetch_recent(
     """Bring a security up to the last close (at most `FAST_PATH` back). Returns (provider,
     rows) or None when already current. Raises `AllProvidersFailedError`,
     `MissingCapabilityError` or (background) `NoHeadroomError`; `NotFoundError` from every
-    provider means no bars exist, which is remembered until the next close."""
+    provider means no bars exist, which is remembered until the next close.
+
+    Callers for the same security queue (a page asks for its chart and its stats at once),
+    so the second one finds the bars current instead of fetching them again."""
+    lock = _fetching.setdefault(listing.security_id, asyncio.Lock())
+    async with lock:
+        return await _fetch_recent(layer, duck, listing, now, background=background)
+
+
+async def _fetch_recent(
+    layer: ProviderLayer,
+    duck: DuckDB,
+    listing: Listing,
+    now: datetime,
+    *,
+    background: bool,
+) -> tuple[str, int] | None:
     current = await asyncio.to_thread(state, duck, listing.security_id)
     if current.provider == DEMO and real_source(layer):
         # Simulated prices from before a real provider was added: start over with real ones.

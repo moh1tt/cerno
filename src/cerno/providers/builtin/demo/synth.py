@@ -53,6 +53,8 @@ class PriceSpec:
     sector: str
     target_close: float
     avg_volume: float
+    jumps: bool = True
+    """Earnings-style jumps; off for index ETFs, which diversify them away."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,7 +102,7 @@ def simulate_daily(specs: Sequence[PriceSpec], n_days: int, seed: int) -> dict[s
                 + model.sector_vol * sector_shocks[spec.sector][t]
                 + model.idio_vol * rng.gauss(0, 1)
             )
-            if rng.random() < JUMPS_PER_YEAR * DT:
+            if spec.jumps and rng.random() < JUMPS_PER_YEAR * DT:
                 r += rng.gauss(0, JUMP_VOL)
             log_p += r
             closes.append(math.exp(log_p))

@@ -4,7 +4,12 @@
  * intraday ones from `/bars/{symbol}/intraday`; intraday series also follow `b1m:SYMBOL`, so
  * the newest bar moves with each tick (CLAUDE.md rule 9: no component opens a socket).
  */
-import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { api, type Schemas } from "../api/client";
@@ -25,8 +30,12 @@ export interface ChartBar {
   v: number;
 }
 
+export type BarEvent = Schemas["BarEvent"];
+
 export interface BarsResult {
   bars: ChartBar[];
+  /** Splits and dividends in the range (daily series only). */
+  events: BarEvent[];
   meta: Schemas["Meta"];
   /** Intraday from demo's replay (not stored); daily: history reaches the provider's start. */
   complete: boolean;
@@ -76,10 +85,15 @@ export function mergeLiveMinute(bars: ChartBar[], minute: LiveMinute, tf: Intrad
   return [...bars, { t: start, o: minute.o, h: minute.h, l: minute.l, c: minute.c, v: minute.v }];
 }
 
-async function fetchBars(symbol: string, tf: Tf, adjust: Adjust): Promise<BarsResult> {
+async function fetchBars(
+  symbol: string,
+  tf: Tf,
+  adjust: Adjust,
+  from?: string,
+): Promise<BarsResult> {
   if (isIntraday(tf)) {
     const { data, error } = await api.GET("/api/v1/bars/{symbol}/intraday", {
-      params: { path: { symbol }, query: { tf, adjust } },
+      params: { path: { symbol }, query: { tf, adjust, ...(from ? { from } : {}) } },
     });
     if (error || !data) throw new Error("intraday bars request failed");
     return {
@@ -93,10 +107,11 @@ async function fetchBars(symbol: string, tf: Tf, adjust: Adjust): Promise<BarsRe
       })),
       meta: data.meta ?? { delayed: false },
       complete: !data.data.stored,
+      events: [],
     };
   }
   const { data, error } = await api.GET("/api/v1/bars/{symbol}", {
-    params: { path: { symbol }, query: { tf, adjust } },
+    params: { path: { symbol }, query: { tf, adjust, ...(from ? { from } : {}) } },
   });
   if (error || !data) throw new Error("bars request failed");
   return {
@@ -110,11 +125,12 @@ async function fetchBars(symbol: string, tf: Tf, adjust: Adjust): Promise<BarsRe
     })),
     meta: data.meta ?? { delayed: false },
     complete: data.data.history_complete,
+    events: data.data.events ?? [],
   };
 }
 
-function barsKey(symbol: string | undefined, tf: Tf, adjust: Adjust) {
-  return ["bars", symbol, tf, adjust] as const;
+function barsKey(symbol: string | undefined, tf: Tf, adjust: Adjust, from?: string) {
+  return ["bars", symbol, tf, adjust, from ?? null] as const;
 }
 
 function applyMinute(
@@ -144,24 +160,30 @@ export function prefetchBars(
 }
 
 /** Bars for a chart; intraday series update live. */
-export function useBars(symbol: string | undefined, tf: Tf, adjust: Adjust = "split") {
+export function useBars(
+  symbol: string | undefined,
+  tf: Tf,
+  adjust: Adjust = "split",
+  /** Start (ISO date, or date-time for intraday); default: the server's span for `tf`. */
+  from?: string,
+) {
   const sym = symbol?.trim().toUpperCase() || undefined;
   const client = useQueryClient();
-  const key = barsKey(sym, tf, adjust);
   const query = useQuery({
-    queryKey: key,
+    queryKey: barsKey(sym, tf, adjust, from),
     enabled: Boolean(sym),
-    queryFn: () => fetchBars(sym ?? "", tf, adjust),
+    queryFn: () => fetchBars(sym ?? "", tf, adjust, from),
     staleTime: isIntraday(tf) ? 60_000 : 15 * 60_000,
     refetchInterval: isIntraday(tf) ? 60_000 : false,
+    placeholderData: keepPreviousData, // switching ranges keeps the old series until the new
   });
 
   useEffect(() => {
     if (!sym || !isIntraday(tf)) return;
     return live.subscribe(`b1m:${sym}`, (data) => {
-      if (isLiveMinute(data)) applyMinute(client, barsKey(sym, tf, adjust), data, tf);
+      if (isLiveMinute(data)) applyMinute(client, barsKey(sym, tf, adjust, from), data, tf);
     });
-  }, [sym, tf, adjust, client]);
+  }, [sym, tf, adjust, from, client]);
 
   return query;
 }
