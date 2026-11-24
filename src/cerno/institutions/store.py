@@ -143,8 +143,9 @@ WHERE f13_cusip.security_id IS NULL AND (
     (f13_cusip.figi IS NOT NULL AND s.figi = f13_cusip.figi)
     OR (f13_cusip.reported_figi IS NOT NULL
         AND (s.figi = f13_cusip.reported_figi OR s.share_class_figi = f13_cusip.reported_figi))
-    OR (f13_cusip.figi IS NULL AND f13_cusip.symbol IS NOT NULL
-        AND s.ticker = f13_cusip.symbol AND s.active)
+    -- By ticker when the FIGIs can't disagree (either side not looked up yet).
+    OR (f13_cusip.symbol IS NOT NULL AND s.ticker = f13_cusip.symbol AND s.active
+        AND (f13_cusip.figi IS NULL OR s.figi IS NULL))
 )
 """
 
@@ -187,12 +188,44 @@ def finish(
                 if r[0] not in set(keep) | {dataset.id}
             ]
             _drop(cur, stale)
+            _fix_thousands(cur)
             _counts(cur)
             cur.execute(_LINK)
             cur.execute("COMMIT")
         except Exception:
             cur.execute("ROLLBACK")
             raise
+
+
+THOUSANDS_BAND = (3000, 300)
+"""A position's price (value / shares) between 1/3000 and 1/300 of the median price other
+managers report for the CUSIP that quarter was reported in thousands of dollars."""
+MIN_PEERS = 5
+
+_FIX_THOUSANDS = f"""
+UPDATE f13_holding SET value_usd = f13_holding.value_usd * 1000
+FROM (
+    SELECT DISTINCT h.accession, h.cusip, m.price
+    FROM f13_holding h JOIN f13_filing f USING (accession)
+    JOIN (
+        SELECT h.cusip, f.period, median(h.value_usd / h.shares) AS price
+        FROM f13_holding h JOIN f13_filing f USING (accession)
+        GROUP BY h.cusip, f.period HAVING count(*) >= {MIN_PEERS}
+    ) m ON m.cusip = h.cusip AND m.period = f.period
+    WHERE m.price > 0
+      AND h.value_usd / h.shares
+          BETWEEN m.price / {THOUSANDS_BAND[0]} AND m.price / {THOUSANDS_BAND[1]}
+) x
+WHERE f13_holding.accession = x.accession AND f13_holding.cusip = x.cusip
+  AND f13_holding.value_usd / f13_holding.shares
+      BETWEEN x.price / {THOUSANDS_BAND[0]} AND x.price / {THOUSANDS_BAND[1]}
+"""  # noqa: S608 (constants only)
+
+
+def _fix_thousands(cur: duckdb.DuckDBPyConnection) -> None:
+    """Some managers still report VALUE in thousands after SEC's 2023 switch to dollars:
+    scale positions whose price is ~1000x below their peers'. Idempotent."""
+    cur.execute(_FIX_THOUSANDS)
 
 
 def pending(duck: DuckDB, now: datetime, limit: int) -> tuple[list[str], int]:
@@ -258,7 +291,8 @@ def record_matches(
 
 
 def link(duck: DuckDB) -> None:
-    """Re-link CUSIPs to securities (after the universe changes)."""
+    """Re-link CUSIPs to securities: securities join the universe after their CUSIPs were
+    looked up (universe syncs, symbols resolved on first visit)."""
     with duck.cursor() as cur:
         cur.execute(_LINK)
 
@@ -329,6 +363,17 @@ def positions(
         for cik, shares, value in rows
         if shares and shares > 0
     }
+
+
+def reporters(duck: DuckDB, period: date, cutoff: datetime) -> set[str]:
+    """Managers whose effective report for the quarter has any share positions (an empty
+    report doesn't tell whether a position is new or sold)."""
+    sql = (
+        f"{_EFFECTIVE} SELECT DISTINCT e.filer_cik "  # noqa: S608 (constants only)
+        "FROM effective e JOIN f13_holding h USING (accession)"
+    )
+    with duck.cursor() as cur:
+        return {r[0] for r in cur.execute(sql, [period, cutoff]).fetchall()}
 
 
 def securities(duck: DuckDB, issuer_id: str) -> list[str]:

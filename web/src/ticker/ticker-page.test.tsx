@@ -344,8 +344,16 @@ const INSTITUTIONS = {
       change_pct: null,
       status: "new",
     }),
+    holder({
+      filer_cik: "3",
+      filer_name: "Quiet Pension Fund",
+      shares: 100_000,
+      change: 0,
+      change_pct: null,
+      status: "unreported",
+    }),
   ],
-  holder_count: 2,
+  holder_count: 3,
   new_count: 1,
   sold_out_count: 3,
   trend: [
@@ -641,12 +649,13 @@ describe("Ticker page", () => {
     expect(within(inst).getAllByText("63.4%")).toHaveLength(2); // headline and trend table
     expect(within(inst).getByText("pts vs Q2 2026")).toBeInTheDocument();
     expect(within(inst).getByText("3 sold out")).toBeInTheDocument();
-    const table = within(inst).getByRole("table", { name: /Top 2 institutional holders/ });
+    const table = within(inst).getByRole("table", { name: /Top 3 institutional holders/ });
     const rows = within(table).getAllByRole("row");
     expect(rows[1]).toHaveTextContent("Synthetic Capital LLC");
     expect(rows[1]).toHaveTextContent("+250,000");
     expect(rows[1]).toHaveTextContent("+25.0%");
     expect(within(rows[2] as HTMLElement).getByText("New")).toBeInTheDocument();
+    expect(within(rows[3] as HTMLElement).getByText("No prior report")).toBeInTheDocument();
     expect(within(inst).getByRole("table", { name: "Ownership by quarter" })).toBeInTheDocument();
   });
 

@@ -354,11 +354,22 @@ function HolderRow({ h, compare }: { h: InstitutionalHolder; compare: boolean })
       <td className="pr-3 text-right whitespace-nowrap tnum">{formatNumber(h.shares, 0)}</td>
       <td className="pr-3 text-right whitespace-nowrap tnum">{usd(h.value_usd)}</td>
       <td className="pr-3 text-right whitespace-nowrap tnum">
-        {compare ? <DeltaBadge value={h.change} digits={0} kind="absolute" /> : "—"}
+        {compare && h.status !== "unreported" ? (
+          <DeltaBadge value={h.change} digits={0} kind="absolute" />
+        ) : (
+          "—"
+        )}
       </td>
       <td className="text-right whitespace-nowrap tnum">
         {!compare ? (
           "—"
+        ) : h.status === "unreported" ? (
+          <span
+            className="text-secondary"
+            title="This manager's previous 13F report listed no share positions, so the change is unknown."
+          >
+            No prior report
+          </span>
         ) : h.status === "new" ? (
           <span className="rounded-chip bg-tint-up px-1.5 text-micro text-primary">New</span>
         ) : (

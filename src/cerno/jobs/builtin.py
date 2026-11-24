@@ -736,6 +736,7 @@ def sync_13f(layer: ProviderLayer, storage: Storage) -> JobDefinition:
             await handle.fail(_failure(layer, error))
             return ""
         keep = [d.id for d in listed]
+        await asyncio.to_thread(f13.link, storage.duck)  # securities added since the last run
         have = {d.id for d in await asyncio.to_thread(f13.loaded, storage.duck)}
         parts: list[str] = []
         handle.info.unit = "positions"
@@ -797,7 +798,7 @@ async def _map_cusips(layer: ProviderLayer, storage: Storage, handle: JobHandle)
         return ""
     handle.info.unit = "CUSIPs"
     await handle.progress(0, len(todo), f"Matching {len(todo):,} CUSIPs to tickers")
-    linked = done = 0
+    linked = found = done = 0
     stopped = ""
     for start in range(0, len(todo), F13_MAP_BATCH):
         chunk = todo[start : start + F13_MAP_BATCH]
@@ -820,12 +821,17 @@ async def _map_cusips(layer: ProviderLayer, storage: Storage, handle: JobHandle)
                 else _failure(layer, error)
             )
             break
+        found += len({m.cusip for m in matches if m.security_type in f13.MAP_TYPES})
         linked += await asyncio.to_thread(
             f13.record_matches, storage.duck, chunk, matches, provider, datetime.now(UTC)
         )
         done += len(chunk)
         await handle.progress(done, len(todo))
-    parts = [f"{linked:,} of {done:,} CUSIPs matched to listed companies"] if done else []
+    parts = (
+        [f"{found:,} of {done:,} CUSIPs matched to US tickers ({linked:,} in your universe)"]
+        if done
+        else []
+    )
     if due - done > 0:
         parts.append(f"{due - done:,} left for later runs")
     if stopped:

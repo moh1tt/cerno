@@ -162,7 +162,9 @@ class HolderOut(BaseModel):
     shares: float
     value_usd: float = Field(description="Market value the manager reported at quarter end.")
     change: float = Field(description="Metric `inst_holder_change`.")
-    change_pct: float | None = Field(description="Change ÷ previous shares; None when new.")
+    change_pct: float | None = Field(
+        description="Change ÷ previous shares; None when new or unreported."
+    )
     status: qi.Status
 
 
@@ -228,6 +230,9 @@ async def get_institutions(
     def compute() -> tuple[InstitutionsOut, datetime | None]:
         loaded = f13.loaded(duck)
         securities = f13.securities(duck, found.issuer_id)
+        if loaded and not securities:  # the security may have joined after its CUSIP lookup
+            f13.link(duck)
+            securities = f13.securities(duck, found.issuer_id)
         quarters = f13.periods(duck, cutoff) if securities else []
         shares = shares_history(duck, found.issuer_id, cutoff) if quarters else []
         by_period = {p: f13.positions(duck, securities, p, cutoff) for p in quarters}
@@ -242,7 +247,9 @@ async def get_institutions(
             )
             for p in reversed(quarters)
         ]
-        holders = qi.top_holders(latest, previous)
+        before = f13.reporters(duck, quarters[1], cutoff) if previous is not None else None
+        now_ = f13.reporters(duck, quarters[0], cutoff) if previous is not None else None
+        holders = qi.top_holders(latest, previous, reported_before=before)
         out = InstitutionsOut(
             symbol=found.ticker,
             as_of=cutoff,
@@ -250,8 +257,8 @@ async def get_institutions(
             previous_period=quarters[1] if len(quarters) > 1 else None,
             holders=[_holder(h) for h in holders],
             holder_count=len(latest),
-            new_count=sum(1 for c in latest if previous is not None and c not in previous),
-            sold_out_count=qi.sold_out(latest, previous) if previous is not None else 0,
+            new_count=qi.new_positions(latest, previous, before) if previous is not None else 0,
+            sold_out_count=qi.sold_out(latest, previous, now_) if previous is not None else 0,
             trend=trend,
             matched=bool(securities),
             pending_cusips=f13.mapping_stats(duck)[1] if loaded else 0,

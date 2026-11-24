@@ -1390,7 +1390,7 @@ export interface components {
       change: number;
       /**
        * Change Pct
-       * @description Change ÷ previous shares; None when new.
+       * @description Change ÷ previous shares; None when new or unreported.
        */
       change_pct: number | null;
       /** Filer Cik */
@@ -1403,7 +1403,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: "new" | "added" | "reduced" | "unchanged";
+      status: "new" | "added" | "reduced" | "unchanged" | "unreported";
       /**
        * Value Usd
        * @description Market value the manager reported at quarter end.

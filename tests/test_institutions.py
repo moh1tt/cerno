@@ -210,6 +210,43 @@ def test_top_holders_rank_and_classify_changes() -> None:
     assert qi.sold_out(latest, previous) == 1
 
 
+def test_an_empty_previous_report_is_not_a_new_position() -> None:
+    latest = {"1": pos("1", 500), "2": pos("2", 300), "3": pos("3", 100)}
+    previous = {"1": pos("1", 400), "8": pos("8", 50), "9": pos("9", 60)}
+    # "2" reported other stocks last quarter; "3" filed an empty report. "9" filed an empty
+    # report this quarter, so it didn't necessarily sell.
+    top = qi.top_holders(latest, previous, reported_before={"1", "2", "8", "9"})
+    assert [(h.filer_cik, h.status, h.change_pct) for h in top] == [
+        ("1", "added", pytest.approx(0.25)),
+        ("2", "new", None),
+        ("3", "unreported", None),
+    ]
+    assert top[2].change == 0.0
+    assert qi.new_positions(latest, previous, {"1", "2", "8", "9"}) == 1
+    assert qi.sold_out(latest, previous, reported_now={"1", "2", "3", "8"}) == 1
+
+
+def test_values_reported_in_thousands_are_scaled(storage: Storage) -> None:
+    filings = [filing(str(i), str(10 + i), Q2, date(2026, 8, 1)) for i in range(6)]
+    holdings = [holding(str(i), 100) for i in range(5)]  # $200 a share
+    holdings.append(Form13FHolding(accession="5", cusip="S00000AA1", issuer_name="X",
+                                   shares=100, value_usd=20))  # $0.20: in thousands  # fmt: skip
+    load(storage, JUN_AUG, filings, holdings)
+    with storage.duck.cursor() as cur:
+        values = cur.execute("SELECT accession, value_usd FROM f13_holding ORDER BY 1").fetchall()
+    assert values == [(str(i), 20_000.0) for i in range(6)]
+    f13.finish(storage.duck, JUN_AUG, "sec_edgar", LATER, keep=[JUN_AUG.id])  # idempotent
+    with storage.duck.cursor() as cur:
+        assert cur.execute("SELECT max(value_usd) FROM f13_holding").fetchone() == (20_000.0,)
+
+
+def test_reporters_are_managers_with_share_positions(storage: Storage) -> None:
+    load(storage, JUN_AUG, [filing("1", "10", Q2, date(2026, 8, 1)),
+                            filing("2", "20", Q2, date(2026, 8, 1))],
+         [holding("1", 5)])  # fmt: skip
+    assert f13.reporters(storage.duck, Q2, LATER) == {"10"}
+
+
 def test_without_a_previous_quarter_nothing_counts_as_new() -> None:
     (h,) = qi.top_holders({"1": pos("1", 10)}, None)
     assert (h.status, h.change, h.change_pct) == ("unchanged", 0.0, None)
@@ -302,6 +339,28 @@ def test_old_data_sets_are_dropped_and_links_survive(storage: Storage) -> None:
         for table in ("f13_filing", "f13_holding"):
             found = cur.execute(f"SELECT count(*) FROM {table} WHERE accession = '8'").fetchone()
             assert found == (0,)
+
+
+def test_securities_added_later_are_linked(storage: Storage) -> None:
+    load(storage, JUN_AUG, [filing("1", "10", Q2, date(2026, 8, 1))], [holding("1", 5)])
+    # Looked up before the security exists: mapped (with a FIGI) but not linked.
+    f13.record_matches(storage.duck, ["S00000AA1"], [CusipMatch(cusip="S00000AA1",
+                       symbol="NEWCO", figi="BBG000NEWCO", security_type="common")],
+                       "openfigi", LATER)  # fmt: skip
+    with storage.duck.cursor() as cur:  # joins the universe later, FIGI not looked up yet
+        cur.execute("INSERT INTO security (id, issuer_id, ticker, active) "
+                    "VALUES ('sec_n', 'iss_n', 'NEWCO', true)")  # fmt: skip
+    assert f13.securities(storage.duck, "iss_n") == []
+    f13.link(storage.duck)
+    assert f13.securities(storage.duck, "iss_n") == ["sec_n"]
+
+
+def test_a_reused_ticker_with_another_figi_is_not_linked(storage: Storage) -> None:
+    load(storage, JUN_AUG, [filing("1", "10", Q2, date(2026, 8, 1))], [holding("1", 5)])
+    f13.record_matches(storage.duck, ["S00000AA1"], [CusipMatch(cusip="S00000AA1",
+                       symbol="AAPL", figi="BBG000OTHER", security_type="common")],
+                       "openfigi", LATER)  # fmt: skip
+    assert f13.securities(storage.duck, "iss_a") == []  # sec_a's FIGI is BBG000SYNAAP
 
 
 def test_cusips_link_by_reported_figi_or_lookup_and_unknowns_wait(storage: Storage) -> None:
@@ -434,7 +493,9 @@ BATCHES = [
 def test_job_loads_new_data_sets_and_maps_cusips(storage: Storage) -> None:
     router = FakeRouter(BATCHES)
     message, _ = run_job(storage, router, ALL)
-    assert message == ("Jun-Aug 2026: 2 positions · 1 of 2 CUSIPs matched to listed companies")
+    assert message == (
+        "Jun-Aug 2026: 2 positions · 1 of 2 CUSIPs matched to US tickers (1 in your universe)"
+    )
     assert sorted(router.cusip_calls[0]) == ["S00000BB2", "S00000ZZ9"]
     assert f13.securities(storage.duck, "iss_b") == ["sec_b"]
     again, _ = run_job(storage, FakeRouter([]), ALL)
@@ -486,12 +547,20 @@ def test_api_reports_top_holders_changes_and_trend(client: TestClient) -> None:
             [issuer_id, date(2026, 7, 20), datetime(2026, 7, 31, tzinfo=UTC),
              issuer_id, date(2026, 4, 20), datetime(2026, 4, 30, tzinfo=UTC)],
         )  # fmt: skip
+    # "30" held other stocks in Q1 (so AAPL is new); "20" other stocks in Q2 (so it sold);
+    # "40" filed an empty Q1 report (so its change is unknown).
     load(storage, MAR_MAY, [filing("q1a", "10", Q1, date(2026, 5, 1)),
-                            filing("q1b", "20", Q1, date(2026, 5, 2))],
-         [holding("q1a", 100), holding("q1b", 50)])  # fmt: skip
+                            filing("q1b", "20", Q1, date(2026, 5, 2)),
+                            filing("q1c", "30", Q1, date(2026, 5, 2)),
+                            filing("q1d", "40", Q1, date(2026, 5, 2))],
+         [holding("q1a", 100), holding("q1b", 50),
+          holding("q1c", 7, cusip="S00000BB2")])  # fmt: skip
     load(storage, JUN_AUG, [filing("q2a", "10", Q2, date(2026, 8, 1)),
-                            filing("q2c", "30", Q2, date(2026, 8, 3))],
-         [holding("q2a", 160), holding("q2c", 40)], keep=[MAR_MAY.id, JUN_AUG.id])  # fmt: skip
+                            filing("q2b", "20", Q2, date(2026, 8, 3)),
+                            filing("q2c", "30", Q2, date(2026, 8, 3)),
+                            filing("q2d", "40", Q2, date(2026, 8, 3))],
+         [holding("q2a", 160), holding("q2b", 7, cusip="S00000BB2"), holding("q2c", 40),
+          holding("q2d", 20)], keep=[MAR_MAY.id, JUN_AUG.id])  # fmt: skip
     f13.record_matches(
         storage.duck,
         ["S00000AA1"],
@@ -508,11 +577,12 @@ def test_api_reports_top_holders_changes_and_trend(client: TestClient) -> None:
     assert [(h["filer_cik"], h["status"], h["change"]) for h in data["holders"]] == [
         ("10", "added", 60.0),
         ("30", "new", 40.0),
+        ("40", "unreported", 0.0),
     ]
-    assert (data["holder_count"], data["new_count"], data["sold_out_count"]) == (2, 1, 1)
+    assert (data["holder_count"], data["new_count"], data["sold_out_count"]) == (3, 1, 1)
     assert data["trend"] == [
         {"period": "2026-03-31", "holders": 2, "shares": 150.0, "ownership": 0.15},
-        {"period": "2026-06-30", "holders": 2, "shares": 200.0, "ownership": 0.2},
+        {"period": "2026-06-30", "holders": 3, "shares": 220.0, "ownership": 0.22},
     ]
     assert data["matched"] is True and len(data["datasets"]) == 2
 

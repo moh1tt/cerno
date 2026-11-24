@@ -1647,7 +1647,7 @@
                 "type": "null"
               }
             ],
-            "description": "Change \u00f7 previous shares; None when new.",
+            "description": "Change \u00f7 previous shares; None when new or unreported.",
             "title": "Change Pct"
           },
           "filer_cik": {
@@ -1663,7 +1663,7 @@
             "type": "number"
           },
           "status": {
-            "enum": ["new", "added", "reduced", "unchanged"],
+            "enum": ["new", "added", "reduced", "unchanged", "unreported"],
             "title": "Status",
             "type": "string"
           },

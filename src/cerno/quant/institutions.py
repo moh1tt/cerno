@@ -9,7 +9,7 @@ reports is `cerno.institutions.store`; the arithmetic is here.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -31,7 +31,9 @@ CHANGE = register(Metric(
     "cerno.quant.institutions.change",
 ))  # fmt: skip
 
-Status = Literal["new", "added", "reduced", "unchanged"]
+Status = Literal["new", "added", "reduced", "unchanged", "unreported"]
+"""`unreported`: the manager filed no share positions at all the quarter before (e.g. an
+empty report), so whether the position is new is unknown."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,10 +82,13 @@ def top_holders(
     latest: Mapping[str, Position],
     previous: Mapping[str, Position] | None,
     n: int = TOP,
+    reported_before: Collection[str] | None = None,
 ) -> list[Holder]:
     """The `n` largest positions this quarter (by shares, then name), with their change
     against the previous quarter. Without a previous quarter, changes are unknown and every
-    holder counts as unchanged rather than new."""
+    holder counts as unchanged rather than new. `reported_before` (managers with any share
+    positions the quarter before; default: those in `previous`) separates new positions from
+    managers whose previous report is missing."""
     ranked = sorted(latest.values(), key=lambda p: (-p.shares, p.filer_name, p.filer_cik))[:n]
     out = []
     for p in ranked:
@@ -93,6 +98,10 @@ def top_holders(
             continue
         before = previous.get(p.filer_cik)
         prev_shares = before.shares if before else None
+        if before is None and reported_before is not None and p.filer_cik not in reported_before:
+            out.append(Holder(p.filer_cik, p.filer_name, p.shares, p.value_usd, 0.0, None,
+                              "unreported"))  # fmt: skip
+            continue
         out.append(
             Holder(
                 filer_cik=p.filer_cik,
@@ -107,6 +116,27 @@ def top_holders(
     return out
 
 
-def sold_out(latest: Mapping[str, Position], previous: Mapping[str, Position]) -> int:
-    """Managers that reported a position last quarter and none this quarter."""
-    return sum(1 for cik in previous if cik not in latest)
+def new_positions(
+    latest: Mapping[str, Position],
+    previous: Mapping[str, Position],
+    reported_before: Collection[str] | None = None,
+) -> int:
+    """Managers with a position this quarter and none last quarter, among those that
+    reported share positions last quarter (default: everyone)."""
+    return sum(
+        1
+        for cik in latest
+        if cik not in previous and (reported_before is None or cik in reported_before)
+    )
+
+
+def sold_out(
+    latest: Mapping[str, Position],
+    previous: Mapping[str, Position],
+    reported_now: Collection[str] | None = None,
+) -> int:
+    """Managers that reported a position last quarter and none this quarter, among those
+    that reported share positions this quarter (default: everyone)."""
+    return sum(
+        1 for cik in previous if cik not in latest and (reported_now is None or cik in reported_now)
+    )
