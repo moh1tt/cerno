@@ -681,6 +681,74 @@
         "title": "DcfOut",
         "type": "object"
       },
+      "DiffSentenceOut": {
+        "properties": {
+          "prior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prior wording of an edited sentence.",
+            "title": "Prior"
+          },
+          "status": {
+            "enum": ["same", "added", "edited"],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["text", "status"],
+        "title": "DiffSentenceOut",
+        "type": "object"
+      },
+      "DocumentOut": {
+        "properties": {
+          "diff_against": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The prior 10-K the risk-factor diff compares with (10-K only)."
+          },
+          "filing": {
+            "$ref": "#/components/schemas/FilingOut"
+          },
+          "risk_section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Id of the Risk Factors section, if found.",
+            "title": "Risk Section"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": ["filing", "sections", "risk_section", "diff_against"],
+        "title": "DocumentOut",
+        "type": "object"
+      },
       "Envelope_BarSeries_": {
         "properties": {
           "data": {
@@ -705,6 +773,19 @@
         },
         "required": ["data"],
         "title": "Envelope[FeedStatusOut]",
+        "type": "object"
+      },
+      "Envelope_FilingsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FilingsOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[FilingsOut]",
         "type": "object"
       },
       "Envelope_FundamentalsTable_": {
@@ -772,6 +853,19 @@
         "title": "Envelope[Onboarding]",
         "type": "object"
       },
+      "Envelope_RiskDiffOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RiskDiffOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[RiskDiffOut]",
+        "type": "object"
+      },
       "Envelope_SecurityOut_": {
         "properties": {
           "data": {
@@ -796,6 +890,26 @@
         },
         "required": ["data"],
         "title": "Envelope[SnapshotOut]",
+        "type": "object"
+      },
+      "Envelope_Union_DocumentOut__NoneType__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[Union[DocumentOut, NoneType]]",
         "type": "object"
       },
       "Envelope_ValuationOut_": {
@@ -1095,6 +1209,100 @@
         ],
         "title": "FeedStatusOut",
         "type": "object"
+      },
+      "FilingOut": {
+        "properties": {
+          "accession": {
+            "title": "Accession",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "filed_at": {
+            "description": "Accepted by the SEC.",
+            "format": "date-time",
+            "title": "Filed At",
+            "type": "string"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/FormGroup",
+            "description": "Type-filter group (EQ-80)."
+          },
+          "period_of_report": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Of Report"
+          },
+          "url": {
+            "description": "The primary document on sec.gov.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accession",
+          "form",
+          "group",
+          "filed_at",
+          "period_of_report",
+          "url",
+          "description"
+        ],
+        "title": "FilingOut",
+        "type": "object"
+      },
+      "FilingsOut": {
+        "properties": {
+          "filings": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/FilingOut"
+            },
+            "title": "Filings",
+            "type": "array"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": ["symbol", "filings"],
+        "title": "FilingsOut",
+        "type": "object"
+      },
+      "FormGroup": {
+        "enum": [
+          "annual",
+          "quarterly",
+          "current",
+          "proxy",
+          "insider",
+          "ownership",
+          "registration",
+          "other"
+        ],
+        "title": "FormGroup",
+        "type": "string"
       },
       "FundamentalCell": {
         "properties": {
@@ -2449,6 +2657,62 @@
         "title": "RateLimitInfo",
         "type": "object"
       },
+      "RiskDiffOut": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "edited": {
+            "title": "Edited",
+            "type": "integer"
+          },
+          "filing": {
+            "$ref": "#/components/schemas/FilingOut"
+          },
+          "paragraphs": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/DiffSentenceOut"
+              },
+              "type": "array"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "prior": {
+            "$ref": "#/components/schemas/FilingOut"
+          },
+          "removed": {
+            "description": "Sentences only in the prior report.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Removed",
+            "type": "array"
+          },
+          "removed_count": {
+            "title": "Removed Count",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filing",
+          "prior",
+          "paragraphs",
+          "removed",
+          "added",
+          "edited",
+          "removed_count",
+          "unchanged"
+        ],
+        "title": "RiskDiffOut",
+        "type": "object"
+      },
       "RouteCandidate": {
         "properties": {
           "configured": {
@@ -2667,6 +2931,26 @@
         },
         "required": ["symbol", "name", "match"],
         "title": "SearchHitOut",
+        "type": "object"
+      },
+      "SectionOut": {
+        "properties": {
+          "id": {
+            "description": "\"1A\", \"II-1A\", \"2.02\"; \"cover\" or \"document\".",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["id", "label", "text"],
+        "title": "SectionOut",
         "type": "object"
       },
       "SecurityOut": {
@@ -3555,6 +3839,166 @@
         },
         "summary": "Sync Dataset",
         "tags": ["datasets"]
+      }
+    },
+    "/api/v1/filings/{symbol}": {
+      "get": {
+        "description": "SEC filings, newest first, with their type-filter group (EQ-80).",
+        "operationId": "getFilings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only filings accepted by the end of this day (ET).",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only filings accepted by the end of this day (ET).",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FilingsOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Filings",
+        "tags": ["filings"]
+      }
+    },
+    "/api/v1/filings/{symbol}/{accession}": {
+      "get": {
+        "description": "One filing's text split into its Items for the reader (EQ-81). `data` is null when no\nconfigured provider serves documents (`meta.missing_capabilities`).",
+        "operationId": "getFilingDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "accession",
+            "required": true,
+            "schema": {
+              "title": "Accession",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_DocumentOut__NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Filing Document",
+        "tags": ["filings"]
+      }
+    },
+    "/api/v1/filings/{symbol}/{accession}/risk-diff": {
+      "get": {
+        "description": "Item 1A changes against the prior 10-K, sentence by sentence (EQ-82).",
+        "operationId": "getRiskFactorDiff",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "accession",
+            "required": true,
+            "schema": {
+              "title": "Accession",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_RiskDiffOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Risk Diff",
+        "tags": ["filings"]
       }
     },
     "/api/v1/fundamentals/{symbol}": {

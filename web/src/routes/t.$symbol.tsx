@@ -12,6 +12,13 @@ import {
   isTf,
   useChartPrefs,
 } from "../ticker/chart-settings";
+import {
+  ACCESSION,
+  FILING_GROUPS,
+  type FilingsFilter,
+  type FilingsView,
+  SECTION_ID,
+} from "../ticker/filings-view";
 import { FIN_PERIODS, FIN_STATEMENTS, type FinancialsView } from "../ticker/financials-view";
 import { TABS, type TabId } from "../ticker/tabs";
 import { TickerPage } from "../ticker/ticker-page";
@@ -31,6 +38,11 @@ interface TickerSearch {
   orig?: boolean | undefined;
   cs?: boolean | undefined;
   row?: string | undefined;
+  /** Filings tab (EQ-80..82): type filter, open filing, section, risk-factor changes. */
+  fg?: FilingsFilter;
+  acc?: string | undefined;
+  sec?: string | undefined;
+  diff?: boolean | undefined;
 }
 
 export const Route = createFileRoute("/t/$symbol")({
@@ -46,6 +58,16 @@ export const Route = createFileRoute("/t/$symbol")({
       if (search.cs === true || search.cs === "true") out.cs = true;
       if (typeof search.row === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(search.row))
         out.row = search.row;
+      return out;
+    }
+    if (tab?.id === "filings") {
+      const fg = FILING_GROUPS.find((g) => g.id === search.fg && g.id !== "all");
+      if (fg) out.fg = fg.id;
+      if (typeof search.acc === "string" && ACCESSION.test(search.acc)) {
+        out.acc = search.acc;
+        if (typeof search.sec === "string" && SECTION_ID.test(search.sec)) out.sec = search.sec;
+        if (search.diff === true || search.diff === "true") out.diff = true;
+      }
       return out;
     }
     if (tab?.id !== "chart") return out;
@@ -144,6 +166,35 @@ function TickerRoute() {
       }),
     [navigate],
   );
+  const filings = useMemo<FilingsView>(
+    () => ({ group: search.fg ?? "all", acc: search.acc, sec: search.sec, diff: !!search.diff }),
+    [search.fg, search.acc, search.sec, search.diff],
+  );
+  const onFilings = useCallback(
+    (patch: Partial<FilingsView>) =>
+      void navigate({
+        search: (prev: TickerSearch): TickerSearch => {
+          const next: FilingsView = {
+            group: prev.fg ?? "all",
+            acc: prev.acc,
+            sec: prev.sec,
+            diff: !!prev.diff,
+            ...patch,
+          };
+          const out: TickerSearch = { tab: "filings" };
+          if (next.group !== "all") out.fg = next.group;
+          if (next.acc) {
+            out.acc = next.acc;
+            if (next.sec) out.sec = next.sec;
+            if (next.diff) out.diff = true;
+          }
+          return out;
+        },
+        // A new filing is a history step (Back returns to the list); other changes replace.
+        replace: !("acc" in patch) || patch.acc === undefined,
+      }),
+    [navigate],
+  );
   return (
     <TickerPage
       key={symbol.toUpperCase()}
@@ -154,6 +205,8 @@ function TickerRoute() {
       onChart={onChart}
       financials={financials}
       onFinancials={onFinancials}
+      filings={filings}
+      onFilings={onFilings}
     />
   );
 }

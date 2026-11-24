@@ -32,6 +32,8 @@ import { useQuote } from "../lib/live/quotes";
 import { useRecents } from "../shell/recents";
 import type { ChartView } from "./chart-settings";
 import { ChartTab } from "./chart-tab";
+import { FilingsTab } from "./filings-tab";
+import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
 import { ValuationTab } from "./valuation-tab";
@@ -281,6 +283,8 @@ export function TickerPage({
   onChart,
   financials,
   onFinancials,
+  filings,
+  onFilings,
 }: {
   symbol: string;
   tab: TabId;
@@ -291,6 +295,9 @@ export function TickerPage({
   financials: FinancialsView;
   /** Change the Financials view (and open the tab). */
   onFinancials: (patch: Partial<FinancialsView>) => void;
+  filings: FilingsView;
+  /** Change the Filings view (and open the tab). */
+  onFilings: (patch: Partial<FilingsView>) => void;
 }) {
   const query = useSecurity(symbol);
   const security = query.data?.data;
@@ -429,6 +436,13 @@ export function TickerPage({
         />
       ) : current.id === "valuation" ? (
         <ValuationTab symbol={security.symbol} isFund={security.type === "etf"} />
+      ) : current.id === "filings" ? (
+        <FilingsTab
+          symbol={security.symbol}
+          isFund={security.type === "etf"}
+          view={filings}
+          onView={onFilings}
+        />
       ) : (
         <Later tab={current} />
       )}
