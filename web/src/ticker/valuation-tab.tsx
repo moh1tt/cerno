@@ -337,8 +337,8 @@ function Sensitivity({ x, current }: { x: DcfInputs; current: number | null }) {
         </thead>
         <tbody>
           {grid.map((row, i) => (
-            <tr key={waccs[i]} className="border-t border-subtle">
-              <th scope="row" className="px-2 py-1 text-left font-normal text-tertiary">
+            <tr key={waccs[i]} className="h-row border-t border-subtle">
+              <th scope="row" className="px-2 py-0 text-left font-normal text-tertiary">
                 {pct(waccs[i], 2)}
               </th>
               {row.map((v, j) => {
@@ -348,7 +348,7 @@ function Sensitivity({ x, current }: { x: DcfInputs; current: number | null }) {
                   <td
                     key={growths[j]}
                     className={cn(
-                      "px-2 py-1 text-right",
+                      "px-2 py-0 text-right",
                       center && "rounded-chip outline outline-1 outline-accent",
                       up == null ? "text-tertiary" : up >= 0 ? "text-up" : "text-down",
                     )}
