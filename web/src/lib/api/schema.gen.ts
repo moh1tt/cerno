@@ -13,7 +13,8 @@ export interface paths {
     };
     /**
      * Get Bars
-     * @description Price history; the missing recent range is fetched first (one call).
+     * @description Price history, with indicators when asked; the missing recent range is fetched first
+     *     (one call).
      */
     get: operations["getBars"];
     put?: never;
@@ -33,7 +34,8 @@ export interface paths {
     };
     /**
      * Get Intraday
-     * @description Intraday bars: the minutes since the last stored one are fetched first (one call).
+     * @description Intraday bars, with indicators when asked: the minutes since the last stored one are
+     *     fetched first (one call).
      */
     get: operations["getIntradayBars"];
     put?: never;
@@ -477,6 +479,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/securities/{symbol}/snapshot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Snapshot
+     * @description Cerno Snapshot (EQ-2): up to three insights from deterministic templates over prices
+     *     and filings, each linked to its evidence.
+     */
+    get: operations["getSecuritySnapshot"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -562,6 +585,11 @@ export interface components {
        * @description Oldest stored session.
        */
       history_from: string | null;
+      /**
+       * Indicators
+       * @description Requested indicators, aligned with `bars`.
+       */
+      indicators?: components["schemas"]["IndicatorOut"][];
       /** Security Id */
       security_id: string;
       /**
@@ -640,6 +668,11 @@ export interface components {
        */
       providers: string[];
     };
+    /**
+     * Category
+     * @enum {string}
+     */
+    Category: "trend" | "performance" | "activity" | "fundamentals";
     /** CheckInfo */
     CheckInfo: {
       /**
@@ -762,6 +795,11 @@ export interface components {
       data: components["schemas"]["SecurityOut"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[SnapshotOut] */
+    Envelope_SnapshotOut_: {
+      data: components["schemas"]["SnapshotOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[list[BootstrapItem]] */
     Envelope_list_BootstrapItem__: {
       /** Data */
@@ -815,6 +853,34 @@ export interface components {
       /** Data */
       data: components["schemas"]["SearchHitOut"][];
       meta?: components["schemas"]["Meta"];
+    };
+    /** EvidenceOut */
+    EvidenceOut: {
+      /**
+       * Compare
+       * @description Symbols to overlay on the chart.
+       */
+      compare: string[];
+      /**
+       * Indicators
+       * @description Chart indicators to switch on (`ind` specs).
+       */
+      indicators: string[];
+      /**
+       * Metric
+       * @description Metric registry id the claim rests on.
+       */
+      metric: string | null;
+      /**
+       * Range
+       * @description Chart range, e.g. `1Y`.
+       */
+      range: string | null;
+      /**
+       * Tab
+       * @description Ticker-page tab that shows the evidence.
+       */
+      tab: string;
     };
     /** FeedStatusOut */
     FeedStatusOut: {
@@ -952,6 +1018,54 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** IndicatorOut */
+    IndicatorOut: {
+      /**
+       * Id
+       * @description Canonical spec, defaults filled in (`bb` -> `bb:20:2`).
+       */
+      id: string;
+      kind: components["schemas"]["Kind"];
+      /**
+       * Lines
+       * @description Line name -> one value per bar in `bars` (null during warm-up).
+       */
+      lines: {
+        [key: string]: (number | null)[];
+      };
+      /** Params */
+      params: number[];
+      /**
+       * Profile
+       * @description Volume profile bins, lowest price first (`vp` only).
+       */
+      profile?: components["schemas"]["ProfileBinOut"][] | null;
+    };
+    /** InsightOut */
+    InsightOut: {
+      category: components["schemas"]["Category"];
+      evidence: components["schemas"]["EvidenceOut"];
+      /**
+       * Id
+       * @description Template id.
+       */
+      id: string;
+      /**
+       * Score
+       * @description Salience in [0, 1]; the most salient come first.
+       */
+      score: number;
+      /** Text */
+      text: string;
+      tone: components["schemas"]["Tone"];
+      /**
+       * Values
+       * @description The numbers the sentence quotes, unrounded.
+       */
+      values: {
+        [key: string]: number;
+      };
+    };
     /** IntradayPoint */
     IntradayPoint: {
       /** C */
@@ -986,6 +1100,11 @@ export interface components {
       end: string;
       /** Extended */
       extended: boolean;
+      /**
+       * Indicators
+       * @description Requested indicators, aligned with `bars`.
+       */
+      indicators?: components["schemas"]["IndicatorOut"][];
       /** Security Id */
       security_id: string;
       /**
@@ -1081,6 +1200,11 @@ export interface components {
       /** Stats */
       stats: components["schemas"]["StatOut"][];
     };
+    /**
+     * Kind
+     * @enum {string}
+     */
+    Kind: "sma" | "ema" | "bb" | "vwap" | "rsi" | "macd" | "atr" | "obv" | "vp" | "ha";
     /** LastError */
     LastError: {
       /**
@@ -1212,6 +1336,20 @@ export interface components {
        * @description Provider ids in order; empty resets to default.
        */
       providers: string[];
+    };
+    /** ProfileBinOut */
+    ProfileBinOut: {
+      /** High */
+      high: number;
+      /** Low */
+      low: number;
+      /**
+       * Up Volume
+       * @description Volume from bars that closed at or above their open.
+       */
+      up_volume: number;
+      /** Volume */
+      volume: number;
     };
     /** ProviderInfo */
     ProviderInfo: {
@@ -1479,6 +1617,21 @@ export interface components {
       /** Shares */
       shares: number;
     };
+    /** SnapshotOut */
+    SnapshotOut: {
+      /**
+       * As Of
+       * @description Last close the insights use.
+       */
+      as_of: string | null;
+      /**
+       * Insights
+       * @description Up to three, most salient first.
+       */
+      insights: components["schemas"]["InsightOut"][];
+      /** Symbol */
+      symbol: string;
+    };
     /** StarterListInfo */
     StarterListInfo: {
       /** Description */
@@ -1547,6 +1700,11 @@ export interface components {
      */
     Timeframe: "1d" | "1w" | "1M";
     /**
+     * Tone
+     * @enum {string}
+     */
+    Tone: "positive" | "negative" | "neutral";
+    /**
      * Unit
      * @enum {string}
      */
@@ -1587,6 +1745,8 @@ export interface operations {
         from?: string | null;
         /** @description Default: the last close. */
         to?: string | null;
+        /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
+        ind?: string[];
       };
       header?: never;
       path: {
@@ -1627,6 +1787,8 @@ export interface operations {
         from?: string | null;
         /** @description Default: now. */
         to?: string | null;
+        /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
+        ind?: string[];
       };
       header?: never;
       path: {
@@ -2282,6 +2444,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_SecurityOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getSecuritySnapshot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_SnapshotOut_"];
         };
       };
       /** @description Validation Error */

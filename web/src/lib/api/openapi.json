@@ -123,6 +123,14 @@
             "description": "Oldest stored session.",
             "title": "History From"
           },
+          "indicators": {
+            "description": "Requested indicators, aligned with `bars`.",
+            "items": {
+              "$ref": "#/components/schemas/IndicatorOut"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
           "security_id": {
             "title": "Security Id",
             "type": "string"
@@ -270,6 +278,11 @@
         "required": ["capability", "providers", "candidates", "custom"],
         "title": "CapabilityRoute",
         "type": "object"
+      },
+      "Category": {
+        "enum": ["trend", "performance", "activity", "fundamentals"],
+        "title": "Category",
+        "type": "string"
       },
       "CheckInfo": {
         "properties": {
@@ -561,6 +574,19 @@
         "title": "Envelope[SecurityOut]",
         "type": "object"
       },
+      "Envelope_SnapshotOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[SnapshotOut]",
+        "type": "object"
+      },
       "Envelope_list_BootstrapItem__": {
         "properties": {
           "data": {
@@ -712,6 +738,58 @@
         },
         "required": ["data"],
         "title": "Envelope[list[SearchHitOut]]",
+        "type": "object"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "compare": {
+            "description": "Symbols to overlay on the chart.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Compare",
+            "type": "array"
+          },
+          "indicators": {
+            "description": "Chart indicators to switch on (`ind` specs).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "metric": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Metric registry id the claim rests on.",
+            "title": "Metric"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chart range, e.g. `1Y`.",
+            "title": "Range"
+          },
+          "tab": {
+            "description": "Ticker-page tab that shows the evidence.",
+            "title": "Tab",
+            "type": "string"
+          }
+        },
+        "required": ["tab", "indicators", "compare", "range", "metric"],
+        "title": "EvidenceOut",
         "type": "object"
       },
       "FeedStatusOut": {
@@ -1037,6 +1115,99 @@
         "title": "Health",
         "type": "object"
       },
+      "IndicatorOut": {
+        "properties": {
+          "id": {
+            "description": "Canonical spec, defaults filled in (`bb` -> `bb:20:2`).",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "lines": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "description": "Line name -> one value per bar in `bars` (null during warm-up).",
+            "title": "Lines",
+            "type": "object"
+          },
+          "params": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "array"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProfileBinOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Volume profile bins, lowest price first (`vp` only).",
+            "title": "Profile"
+          }
+        },
+        "required": ["id", "kind", "params", "lines"],
+        "title": "IndicatorOut",
+        "type": "object"
+      },
+      "InsightOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceOut"
+          },
+          "id": {
+            "description": "Template id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "score": {
+            "description": "Salience in [0, 1]; the most salient come first.",
+            "title": "Score",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The numbers the sentence quotes, unrounded.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": ["id", "category", "tone", "text", "score", "evidence", "values"],
+        "title": "InsightOut",
+        "type": "object"
+      },
       "IntradayPoint": {
         "properties": {
           "c": {
@@ -1091,6 +1262,14 @@
           "extended": {
             "title": "Extended",
             "type": "boolean"
+          },
+          "indicators": {
+            "description": "Requested indicators, aligned with `bars`.",
+            "items": {
+              "$ref": "#/components/schemas/IndicatorOut"
+            },
+            "title": "Indicators",
+            "type": "array"
           },
           "security_id": {
             "title": "Security Id",
@@ -1304,6 +1483,11 @@
         "required": ["as_of", "stats"],
         "title": "KeyStatsOut",
         "type": "object"
+      },
+      "Kind": {
+        "enum": ["sma", "ema", "bb", "vwap", "rsi", "macd", "atr", "obv", "vp", "ha"],
+        "title": "Kind",
+        "type": "string"
       },
       "LastError": {
         "properties": {
@@ -1595,6 +1779,30 @@
         },
         "required": ["providers"],
         "title": "PriorityUpdate",
+        "type": "object"
+      },
+      "ProfileBinOut": {
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "up_volume": {
+            "description": "Volume from bars that closed at or above their open.",
+            "title": "Up Volume",
+            "type": "number"
+          },
+          "volume": {
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "required": ["low", "high", "volume", "up_volume"],
+        "title": "ProfileBinOut",
         "type": "object"
       },
       "ProviderInfo": {
@@ -2346,6 +2554,38 @@
         "title": "SharesPoint",
         "type": "object"
       },
+      "SnapshotOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last close the insights use.",
+            "title": "As Of"
+          },
+          "insights": {
+            "description": "Up to three, most salient first.",
+            "items": {
+              "$ref": "#/components/schemas/InsightOut"
+            },
+            "title": "Insights",
+            "type": "array"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": ["symbol", "as_of", "insights"],
+        "title": "SnapshotOut",
+        "type": "object"
+      },
       "StarterListInfo": {
         "properties": {
           "description": {
@@ -2477,6 +2717,11 @@
         "title": "Timeframe",
         "type": "string"
       },
+      "Tone": {
+        "enum": ["positive", "negative", "neutral"],
+        "title": "Tone",
+        "type": "string"
+      },
       "Unit": {
         "enum": ["usd", "price", "ratio", "fraction", "shares", "number"],
         "title": "Unit",
@@ -2534,7 +2779,7 @@
   "paths": {
     "/api/v1/bars/{symbol}": {
       "get": {
-        "description": "Price history; the missing recent range is fetched first (one call).",
+        "description": "Price history, with indicators when asked; the missing recent range is fetched first\n(one call).",
         "operationId": "getBars",
         "parameters": [
           {
@@ -2601,6 +2846,21 @@
               "description": "Default: the last close.",
               "title": "To"
             }
+          },
+          {
+            "description": "Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up.",
+            "in": "query",
+            "name": "ind",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Ind",
+              "type": "array"
+            }
           }
         ],
         "responses": {
@@ -2631,7 +2891,7 @@
     },
     "/api/v1/bars/{symbol}/intraday": {
       "get": {
-        "description": "Intraday bars: the minutes since the last stored one are fetched first (one call).",
+        "description": "Intraday bars, with indicators when asked: the minutes since the last stored one are\nfetched first (one call).",
         "operationId": "getIntradayBars",
         "parameters": [
           {
@@ -2709,6 +2969,21 @@
               ],
               "description": "Default: now.",
               "title": "To"
+            }
+          },
+          {
+            "description": "Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up.",
+            "in": "query",
+            "name": "ind",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Ind",
+              "type": "array"
             }
           }
         ],
@@ -3570,6 +3845,47 @@
           }
         },
         "summary": "Get Security",
+        "tags": ["securities"]
+      }
+    },
+    "/api/v1/securities/{symbol}/snapshot": {
+      "get": {
+        "description": "Cerno Snapshot (EQ-2): up to three insights from deterministic templates over prices\nand filings, each linked to its evidence.",
+        "operationId": "getSecuritySnapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SnapshotOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Snapshot",
         "tags": ["securities"]
       }
     }

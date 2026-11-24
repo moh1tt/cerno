@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import math
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
@@ -13,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from cerno.app.schemas import Envelope, Meta
+from cerno.bars import indicators as ind
 from cerno.bars.intraday import IntradayTf, read_intraday
 from cerno.bars.intraday import state as minute_state
 from cerno.bars.store import Timeframe, last_close, read_daily, state
@@ -20,6 +23,7 @@ from cerno.core.settings import Settings
 from cerno.jobs.bars import Listing, fetch_recent
 from cerno.jobs.intraday import fetch_recent as fetch_minutes
 from cerno.jobs.intraday import stored_source
+from cerno.market.calendar import NEW_YORK
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.plugin_sdk.schemas import Adjustment, IntradayBarsRequest
 from cerno.providers import ProviderLayer
@@ -44,6 +48,77 @@ class BarPoint(BaseModel):
     )
 
 
+class ProfileBinOut(BaseModel):
+    low: float
+    high: float
+    volume: float
+    up_volume: float = Field(description="Volume from bars that closed at or above their open.")
+
+
+class IndicatorOut(BaseModel):
+    id: str = Field(description="Canonical spec, defaults filled in (`bb` -> `bb:20:2`).")
+    kind: ind.Kind
+    params: list[float]
+    lines: dict[str, list[float | None]] = Field(
+        description="Line name -> one value per bar in `bars` (null during warm-up)."
+    )
+    profile: list[ProfileBinOut] | None = Field(
+        default=None, description="Volume profile bins, lowest price first (`vp` only)."
+    )
+
+
+IndicatorQuery = Annotated[
+    list[str],
+    Query(
+        alias="ind",
+        description="Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, "
+        "macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; "
+        f"at most {ind.MAX_SPECS}. Values are computed with enough earlier bars to warm up.",
+    ),
+]
+
+
+def _specs(texts: Sequence[str]) -> list[ind.Spec]:
+    try:
+        return ind.parse_all(texts)
+    except ind.SpecError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+def _evaluate(specs: Sequence[ind.Spec], series: ind.Series) -> list[IndicatorOut]:
+    out: list[IndicatorOut] = []
+    for spec in specs:
+        r = ind.evaluate(spec, series)
+        profile = (
+            [ProfileBinOut(low=b.low, high=b.high, volume=b.volume, up_volume=b.up_volume)
+             for b in r.profile]
+            if r.profile is not None
+            else None
+        )  # fmt: skip
+        out.append(
+            IndicatorOut(
+                id=spec.id, kind=spec.kind, params=list(spec.params), lines=r.lines,
+                profile=profile,
+            )
+        )  # fmt: skip
+    return out
+
+
+def _warmup(specs: Sequence[ind.Spec]) -> int:
+    return max((s.warmup for s in specs), default=0)
+
+
+def _daily_lead(tf: Timeframe, bars: int) -> timedelta:
+    """Calendar span holding at least `bars` earlier bars of `tf` (holidays included)."""
+    if bars == 0:
+        return timedelta(0)
+    if tf is Timeframe.WEEK:
+        return timedelta(weeks=bars + 1)
+    if tf is Timeframe.MONTH:
+        return timedelta(days=31 * (bars + 1))
+    return timedelta(days=math.ceil(bars * 7 / 5) + 10)
+
+
 class BarEvent(BaseModel):
     t: date = Field(description="Ex-date.")
     kind: Literal["split", "dividend"]
@@ -65,6 +140,9 @@ class BarSeries(BaseModel):
     )
     events: list[BarEvent] = Field(
         default_factory=list, description="Splits and dividends in the range (chart markers)."
+    )
+    indicators: list[IndicatorOut] = Field(
+        default_factory=list, description="Requested indicators, aligned with `bars`."
     )
 
 
@@ -97,8 +175,11 @@ async def get_bars(
         date | None, Query(alias="from", description="Default: one year before `to`.")
     ] = None,
     end: Annotated[date | None, Query(alias="to", description="Default: the last close.")] = None,
+    indicator: IndicatorQuery = [],  # noqa: B006 - FastAPI copies query defaults
 ) -> Envelope[BarSeries]:
-    """Price history; the missing recent range is fetched first (one call)."""
+    """Price history, with indicators when asked; the missing recent range is fetched first
+    (one call)."""
+    specs = _specs(indicator)
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     found = await _resolve(layer, storage.duck, symbol)
@@ -113,9 +194,16 @@ async def get_bars(
     start = start or end - DEFAULT_SPAN
     if start > end:
         raise HTTPException(422, "`from` is after `to`")
-    rows = await asyncio.to_thread(
-        read_daily, storage.duck, listing.security_id, issuer_id, start, end, adjust, tf
+    lead = _daily_lead(tf, _warmup(specs))
+    loaded = await asyncio.to_thread(
+        read_daily, storage.duck, listing.security_id, issuer_id, start - lead, end, adjust, tf
     )
+    first = next((i for i, r in enumerate(loaded) if r.day >= start), len(loaded))
+    rows = loaded[first:]
+    series = ind.Series(
+        [r.open for r in loaded], [r.high for r in loaded], [r.low for r in loaded],
+        [r.close for r in loaded], [r.volume for r in loaded], first,
+    )  # fmt: skip
     current = await asyncio.to_thread(state, storage.duck, listing.security_id)
     needs = [Capability.BARS_DAILY]
     if adjust is not Adjustment.RAW and current.provider != "demo":  # demo has no actions
@@ -134,6 +222,7 @@ async def get_bars(
             history_from=current.first, history_complete=current.complete,
             adjusted_by_actions=current.actions_at is not None,
             events=await asyncio.to_thread(_events, storage.duck, listing.security_id, start, end),
+            indicators=_evaluate(specs, series),
         ),
         meta=Meta(
             provider=current.provider, fetched_at=current.fetched_at,
@@ -172,6 +261,9 @@ class IntradaySeries(BaseModel):
         description="From the stored window; false for demo's simulated replay (not stored)."
     )
     window_from: datetime | None = Field(description="Oldest time the window covers.")
+    indicators: list[IndicatorOut] = Field(
+        default_factory=list, description="Requested indicators, aligned with `bars`."
+    )
 
 
 @router.get(
@@ -191,8 +283,11 @@ async def get_intraday(
         datetime | None, Query(alias="from", description="Default: depends on `tf`.")
     ] = None,
     end: Annotated[datetime | None, Query(alias="to", description="Default: now.")] = None,
+    indicator: IndicatorQuery = [],  # noqa: B006 - FastAPI copies query defaults
 ) -> Envelope[IntradaySeries]:
-    """Intraday bars: the minutes since the last stored one are fetched first (one call)."""
+    """Intraday bars, with indicators when asked: the minutes since the last stored one are
+    fetched first (one call)."""
+    specs = _specs(indicator)
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     settings: Settings = request.app.state.settings
@@ -206,19 +301,32 @@ async def get_intraday(
     if start >= end:
         raise HTTPException(422, "`from` is not before `to`")
     missing = layer.router.missing([Capability.BARS_INTRADAY])
+    # Earlier sessions to warm indicators up: a regular session has 390 minutes.
+    warm = _warmup(specs)
+    lead = timedelta(days=math.ceil(warm * tf.minutes / 390) + 4) if warm else timedelta(0)
 
     def envelope(
-        points: list[IntradayPoint],
+        loaded: list[IntradayPoint],
         provider: str | None,
         fetched: datetime | None,
         stored: bool,
         window_from: datetime | None,
     ) -> Envelope[IntradaySeries]:
+        first = next((i for i, p in enumerate(loaded) if p.t >= start), len(loaded))
+        series = ind.Series(
+            [p.o for p in loaded],
+            [p.h for p in loaded],
+            [p.l for p in loaded],
+            [p.c for p in loaded],
+            [p.v for p in loaded],
+            first,
+            [p.t.astimezone(NEW_YORK).date() for p in loaded],
+        )
         return Envelope(
             data=IntradaySeries(
                 symbol=listing.ticker, security_id=listing.security_id, tf=tf, adjust=adjust,
-                extended=extended, start=start, end=end, bars=points, stored=stored,
-                window_from=window_from,
+                extended=extended, start=start, end=end, bars=loaded[first:], stored=stored,
+                window_from=window_from, indicators=_evaluate(specs, series),
             ),
             meta=Meta(provider=provider, fetched_at=fetched, missing_capabilities=missing),
         )  # fmt: skip
@@ -230,7 +338,7 @@ async def get_intraday(
         try:
             routed = await layer.router.call(
                 Capability.BARS_INTRADAY,
-                IntradayBarsRequest(symbol=listing.ticker, start=start, end=end,
+                IntradayBarsRequest(symbol=listing.ticker, start=start - lead, end=end,
                                     interval_minutes=tf.minutes),
             )  # fmt: skip
         except (MissingCapabilityError, AllProvidersFailedError):
@@ -242,7 +350,7 @@ async def get_intraday(
     with contextlib.suppress(MissingCapabilityError, AllProvidersFailedError):
         await fetch_minutes(layer, storage.duck, listing, now, settings.cerno_intraday_days)
     rows = await asyncio.to_thread(
-        read_intraday, storage.duck, listing.security_id, start, end, tf, adjust,
+        read_intraday, storage.duck, listing.security_id, start - lead, end, tf, adjust,
         extended=extended,
     )  # fmt: skip
     current = await asyncio.to_thread(minute_state, storage.duck, listing.security_id)
