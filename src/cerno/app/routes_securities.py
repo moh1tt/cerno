@@ -16,11 +16,13 @@ from cerno.jobs.bars import Listing, fetch_recent
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.providers import ProviderLayer
 from cerno.providers.router import AllProvidersFailedError, MissingCapabilityError
+from cerno.quant.insights import Category, Tone
 from cerno.quant.registry import METRICS, Unit
 from cerno.reference.taxonomy import taxonomy
 from cerno.search.index import Hit, Match
 from cerno.search.service import SearchService
 from cerno.securities.resolve import Found, ensure_fundamentals, ensure_profile, resolve
+from cerno.securities.snapshot import snapshot
 from cerno.securities.stats import BENCHMARK, key_stats
 from cerno.storage import Storage
 from cerno.storage.duck import DuckDB
@@ -211,6 +213,75 @@ async def get_security(request: Request, symbol: str) -> Envelope[SecurityOut]:
             ),
         ),
     )
+
+
+class EvidenceOut(BaseModel):
+    tab: str = Field(description="Ticker-page tab that shows the evidence.")
+    indicators: list[str] = Field(description="Chart indicators to switch on (`ind` specs).")
+    compare: list[str] = Field(description="Symbols to overlay on the chart.")
+    range: str | None = Field(description="Chart range, e.g. `1Y`.")
+    metric: str | None = Field(description="Metric registry id the claim rests on.")
+
+
+class InsightOut(BaseModel):
+    id: str = Field(description="Template id.")
+    category: Category
+    tone: Tone
+    text: str
+    score: float = Field(description="Salience in [0, 1]; the most salient come first.")
+    evidence: EvidenceOut
+    values: dict[str, float] = Field(description="The numbers the sentence quotes, unrounded.")
+
+
+class SnapshotOut(BaseModel):
+    symbol: str
+    as_of: date | None = Field(description="Last close the insights use.")
+    insights: list[InsightOut] = Field(description="Up to three, most salient first.")
+
+
+@router.get(
+    "/securities/{symbol}/snapshot",
+    response_model=Envelope[SnapshotOut],
+    operation_id="getSecuritySnapshot",
+)
+async def get_snapshot(request: Request, symbol: str) -> Envelope[SnapshotOut]:
+    """Cerno Snapshot (EQ-2): up to three insights from deterministic templates over prices
+    and filings, each linked to its evidence."""
+    storage: Storage = request.app.state.storage
+    layer: ProviderLayer = request.app.state.providers
+    now = datetime.now(UTC)
+    found = await resolve(layer, storage.duck, symbol, now)
+    if found is None:
+        raise HTTPException(404, f"Unknown symbol {symbol.upper()}")
+    await asyncio.gather(
+        _priced(layer, storage.duck, found, now),
+        _benchmark(layer, storage.duck, found, now),
+        ensure_fundamentals(layer, storage.duck, found, now),
+    )
+    snap = await asyncio.to_thread(snapshot, storage.duck, found, now)
+    return Envelope(
+        data=SnapshotOut(
+            symbol=found.ticker,
+            as_of=snap.as_of,
+            insights=[
+                InsightOut(
+                    id=i.id, category=i.category, tone=i.tone, text=i.text, score=i.score,
+                    evidence=EvidenceOut(
+                        tab=i.evidence.tab, indicators=list(i.evidence.indicators),
+                        compare=list(i.evidence.compare), range=i.evidence.range,
+                        metric=i.evidence.metric,
+                    ),
+                    values=i.values,
+                )
+                for i in snap.insights
+            ],
+        ),
+        meta=Meta(
+            missing_capabilities=layer.router.missing(
+                [Capability.BARS_DAILY, Capability.FUNDAMENTALS_FACTS_ASREPORTED]
+            ),
+        ),
+    )  # fmt: skip
 
 
 class MetricOut(BaseModel):

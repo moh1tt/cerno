@@ -51,14 +51,16 @@ function renderApp(path = "/", mode: "demo" | "live" = "demo") {
           ? { data: feed, meta: {} }
           : url.includes("/securities/search")
             ? { data: /q=nv/i.test(url) ? [NVDA] : [], meta: { provider: "local" } }
-            : url.includes("/securities/NVDA")
-              ? {
-                  data: { ...NVDA, key_stats: { as_of: null, price: null, stats: [] } },
-                  meta: { missing_capabilities: [] },
-                }
-              : url.includes("/quotes?") || url.includes("/bars/")
-                ? { data: [], meta: {} }
-                : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
+            : url.includes("/snapshot")
+              ? { data: { symbol: "NVDA", as_of: null, insights: [] }, meta: {} }
+              : url.includes("/securities/NVDA")
+                ? {
+                    data: { ...NVDA, key_stats: { as_of: null, price: null, stats: [] } },
+                    meta: { missing_capabilities: [] },
+                  }
+                : url.includes("/quotes?") || url.includes("/bars/")
+                  ? { data: [], meta: {} }
+                  : { data: [{ capability: "bars.daily", providers: ["demo"] }], meta: {} };
       return new Response(JSON.stringify(body), {
         headers: { "Content-Type": "application/json" },
       });

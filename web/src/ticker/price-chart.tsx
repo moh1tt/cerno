@@ -37,7 +37,7 @@ const DEFAULT_RANGE = RANGES[5] ?? { id: "1Y", tf: "1d", from: () => undefined }
 
 const time = (ms: number) => (ms / 1000) as UTCTimestamp;
 
-function formatter(intraday: boolean) {
+export function formatter(intraday: boolean) {
   const fmt = new Intl.DateTimeFormat("en-US", {
     timeZone: intraday ? NEW_YORK : "UTC",
     ...(intraday
@@ -49,7 +49,7 @@ function formatter(intraday: boolean) {
 
 /** Axis labels sized to the tick: the year at year boundaries, the month at month
  * boundaries, then day or time. Full dates collide at the left edge. */
-function tickFormatter(intraday: boolean) {
+export function tickFormatter(intraday: boolean) {
   const zone = intraday ? NEW_YORK : "UTC";
   const year = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric" });
   const month = new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "short" });
@@ -74,7 +74,7 @@ function tickFormatter(intraday: boolean) {
   };
 }
 
-function canDraw(): boolean {
+export function canDraw(): boolean {
   try {
     return document.createElement("canvas").getContext("2d") != null;
   } catch {
