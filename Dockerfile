@@ -6,7 +6,7 @@
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 
 # ── 1. Web: pnpm build of the SPA ────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS web
+FROM node:25-bookworm-slim AS web
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
 RUN corepack enable
 WORKDIR /src
