@@ -12,7 +12,7 @@ export const TABS = [
   { id: "graph", label: "Graph", arrives: "Phase 2" },
   { id: "ownership", label: "Ownership" },
   { id: "filings", label: "Filings" },
-  { id: "peers", label: "Peers", arrives: "P1-07c" },
+  { id: "peers", label: "Peers" },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];

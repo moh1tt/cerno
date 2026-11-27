@@ -19,6 +19,7 @@ from cerno.app import (
     routes_jobs,
     routes_onboarding,
     routes_ownership,
+    routes_peers,
     routes_providers,
     routes_quotes,
     routes_securities,
@@ -101,6 +102,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_valuation.router)
     app.include_router(routes_filings.router)
     app.include_router(routes_ownership.router)
+    app.include_router(routes_peers.router)
     app.include_router(routes_bars.router)
     app.include_router(routes_quotes.router)
     app.include_router(routes_securities.router)

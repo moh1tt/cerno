@@ -36,6 +36,7 @@ import { FilingsTab } from "./filings-tab";
 import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
 import { OwnershipTab } from "./ownership-tab";
+import { PeersTab } from "./peers-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
 import { ValuationTab } from "./valuation-tab";
 import { formatStat } from "./format";
@@ -446,6 +447,8 @@ export function TickerPage({
           view={filings}
           onView={onFilings}
         />
+      ) : current.id === "peers" ? (
+        <PeersTab symbol={security.symbol} isFund={security.type === "etf"} />
       ) : (
         <Later tab={current} />
       )}
