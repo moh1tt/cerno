@@ -2,11 +2,7 @@
   "components": {
     "schemas": {
       "Adjustment": {
-        "enum": [
-          "raw",
-          "split",
-          "total"
-        ],
+        "enum": ["raw", "split", "total"],
         "title": "Adjustment",
         "type": "string"
       },
@@ -63,23 +59,14 @@
             "title": "Value"
           }
         },
-        "required": [
-          "date",
-          "value",
-          "mean",
-          "upper",
-          "lower"
-        ],
+        "required": ["date", "value", "mean", "upper", "lower"],
         "title": "BandPointOut",
         "type": "object"
       },
       "BarEvent": {
         "properties": {
           "kind": {
-            "enum": [
-              "split",
-              "dividend"
-            ],
+            "enum": ["split", "dividend"],
             "title": "Kind",
             "type": "string"
           },
@@ -95,11 +82,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "t",
-          "kind",
-          "value"
-        ],
+        "required": ["t", "kind", "value"],
         "title": "BarEvent",
         "type": "object"
       },
@@ -144,14 +127,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "t",
-          "o",
-          "h",
-          "l",
-          "c",
-          "v"
-        ],
+        "required": ["t", "o", "h", "l", "c", "v"],
         "title": "BarPoint",
         "type": "object"
       },
@@ -245,10 +221,7 @@
         "type": "object"
       },
       "Basis": {
-        "enum": [
-          "latest",
-          "original"
-        ],
+        "enum": ["latest", "original"],
         "title": "Basis",
         "type": "string"
       },
@@ -279,11 +252,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "dataset",
-          "label",
-          "available"
-        ],
+        "required": ["dataset", "label", "available"],
         "title": "BootstrapItem",
         "type": "object"
       },
@@ -307,12 +276,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "window",
-          "limit",
-          "used",
-          "resets_at"
-        ],
+        "required": ["window", "limit", "used", "resets_at"],
         "title": "BudgetWindow",
         "type": "object"
       },
@@ -341,12 +305,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "capability",
-          "quality",
-          "latency",
-          "restricted"
-        ],
+        "required": ["capability", "quality", "latency", "restricted"],
         "title": "CapabilityInfo",
         "type": "object"
       },
@@ -378,22 +337,12 @@
             "type": "array"
           }
         },
-        "required": [
-          "capability",
-          "providers",
-          "candidates",
-          "custom"
-        ],
+        "required": ["capability", "providers", "candidates", "custom"],
         "title": "CapabilityRoute",
         "type": "object"
       },
       "Category": {
-        "enum": [
-          "trend",
-          "performance",
-          "activity",
-          "fundamentals"
-        ],
+        "enum": ["trend", "performance", "activity", "fundamentals"],
         "title": "Category",
         "type": "string"
       },
@@ -413,11 +362,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "label",
-          "failed"
-        ],
+        "required": ["id", "label", "failed"],
         "title": "CheckInfo",
         "type": "object"
       },
@@ -441,11 +386,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "start",
-          "end",
-          "insiders"
-        ],
+        "required": ["start", "end", "insiders"],
         "title": "ClusterOut",
         "type": "object"
       },
@@ -468,11 +409,7 @@
             "type": "boolean"
           },
           "source": {
-            "enum": [
-              "env",
-              "saved",
-              "none"
-            ],
+            "enum": ["env", "saved", "none"],
             "title": "Source",
             "type": "string"
           },
@@ -489,13 +426,7 @@
             "title": "Value"
           }
         },
-        "required": [
-          "name",
-          "env_var",
-          "secret",
-          "required",
-          "source"
-        ],
+        "required": ["name", "env_var", "secret", "required", "source"],
         "title": "ConfigField",
         "type": "object"
       },
@@ -678,10 +609,7 @@
             "title": "Growth 5Y"
           },
           "growth_source": {
-            "enum": [
-              "history",
-              "default"
-            ],
+            "enum": ["history", "default"],
             "title": "Growth Source",
             "type": "string"
           },
@@ -726,10 +654,7 @@
             "type": "number"
           },
           "risk_free_source": {
-            "enum": [
-              "fred",
-              "default"
-            ],
+            "enum": ["fred", "default"],
             "title": "Risk Free Source",
             "type": "string"
           },
@@ -795,11 +720,7 @@
             "title": "Prior"
           },
           "status": {
-            "enum": [
-              "same",
-              "added",
-              "edited"
-            ],
+            "enum": ["same", "added", "edited"],
             "title": "Status",
             "type": "string"
           },
@@ -808,10 +729,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "text",
-          "status"
-        ],
+        "required": ["text", "status"],
         "title": "DiffSentenceOut",
         "type": "object"
       },
@@ -851,12 +769,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "filing",
-          "sections",
-          "risk_section",
-          "diff_against"
-        ],
+        "required": ["filing", "sections", "risk_section", "diff_against"],
         "title": "DocumentOut",
         "type": "object"
       },
@@ -880,11 +793,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "events",
-          "start",
-          "end"
-        ],
+        "required": ["events", "start", "end"],
         "title": "EarningsCalendarOut",
         "type": "object"
       },
@@ -927,22 +836,12 @@
             "type": "string"
           },
           "time": {
-            "enum": [
-              "bmo",
-              "amc",
-              "dmh",
-              "unknown"
-            ],
+            "enum": ["bmo", "amc", "dmh", "unknown"],
             "title": "Time",
             "type": "string"
           }
         },
-        "required": [
-          "symbol",
-          "report_date",
-          "time",
-          "estimated"
-        ],
+        "required": ["symbol", "report_date", "time", "estimated"],
         "title": "EarningsEventOut",
         "type": "object"
       },
@@ -955,9 +854,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[BarSeries]",
         "type": "object"
       },
@@ -970,10 +867,21 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[EarningsCalendarOut]",
+        "type": "object"
+      },
+      "Envelope_FactorPageOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FactorPageOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": ["data"],
+        "title": "Envelope[FactorPageOut]",
         "type": "object"
       },
       "Envelope_FeedStatusOut_": {
@@ -985,9 +893,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[FeedStatusOut]",
         "type": "object"
       },
@@ -1000,9 +906,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[FilingsOut]",
         "type": "object"
       },
@@ -1015,9 +919,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[FundamentalsTable]",
         "type": "object"
       },
@@ -1030,9 +932,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[Health]",
         "type": "object"
       },
@@ -1045,9 +945,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[InsidersOut]",
         "type": "object"
       },
@@ -1060,9 +958,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[InstitutionsOut]",
         "type": "object"
       },
@@ -1075,9 +971,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[IntradaySeries]",
         "type": "object"
       },
@@ -1090,9 +984,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[MarketStatusOut]",
         "type": "object"
       },
@@ -1105,9 +997,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[NewsFeedOut]",
         "type": "object"
       },
@@ -1120,9 +1010,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[Onboarding]",
         "type": "object"
       },
@@ -1135,9 +1023,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[PeersOut]",
         "type": "object"
       },
@@ -1150,9 +1036,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[RiskDiffOut]",
         "type": "object"
       },
@@ -1165,9 +1049,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[SecurityOut]",
         "type": "object"
       },
@@ -1180,9 +1062,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[SnapshotOut]",
         "type": "object"
       },
@@ -1202,9 +1082,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[Union[DocumentOut, NoneType]]",
         "type": "object"
       },
@@ -1217,9 +1095,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[ValuationOut]",
         "type": "object"
       },
@@ -1236,9 +1112,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[BootstrapItem]]",
         "type": "object"
       },
@@ -1255,9 +1129,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[CapabilityRoute]]",
         "type": "object"
       },
@@ -1274,9 +1146,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[DatasetHealth]]",
         "type": "object"
       },
@@ -1293,9 +1163,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[JobInfo]]",
         "type": "object"
       },
@@ -1312,9 +1180,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[MetricOut]]",
         "type": "object"
       },
@@ -1331,9 +1197,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[ProviderInfo]]",
         "type": "object"
       },
@@ -1350,9 +1214,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[QuoteOut]]",
         "type": "object"
       },
@@ -1369,9 +1231,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[ScheduleInfo]]",
         "type": "object"
       },
@@ -1388,9 +1248,7 @@
             "$ref": "#/components/schemas/Meta"
           }
         },
-        "required": [
-          "data"
-        ],
+        "required": ["data"],
         "title": "Envelope[list[SearchHitOut]]",
         "type": "object"
       },
@@ -1442,14 +1300,94 @@
             "type": "string"
           }
         },
-        "required": [
-          "tab",
-          "indicators",
-          "compare",
-          "range",
-          "metric"
-        ],
+        "required": ["tab", "indicators", "compare", "range", "metric"],
         "title": "EvidenceOut",
+        "type": "object"
+      },
+      "FactorOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct_universe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Universe"
+          },
+          "sub_metrics": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SubMetricOut"
+            },
+            "title": "Sub Metrics",
+            "type": "array"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z"
+          }
+        },
+        "required": ["id", "label", "description"],
+        "title": "FactorOut",
+        "type": "object"
+      },
+      "FactorPageOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "cerno_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cerno Score"
+          },
+          "factors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FactorOut"
+            },
+            "title": "Factors",
+            "type": "array"
+          }
+        },
+        "title": "FactorPageOut",
         "type": "object"
       },
       "FeedStatusOut": {
@@ -1608,10 +1546,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "symbol",
-          "filings"
-        ],
+        "required": ["symbol", "filings"],
         "title": "FilingsOut",
         "type": "object"
       },
@@ -1722,9 +1657,7 @@
             "title": "Start"
           }
         },
-        "required": [
-          "end"
-        ],
+        "required": ["end"],
         "title": "FundamentalPeriod",
         "type": "object"
       },
@@ -1799,14 +1732,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "item",
-          "label",
-          "unit",
-          "values",
-          "yoy",
-          "common_size"
-        ],
+        "required": ["item", "label", "unit", "values", "yoy", "common_size"],
         "title": "FundamentalRow",
         "type": "object"
       },
@@ -1911,13 +1837,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "status",
-          "version",
-          "mode",
-          "storage",
-          "configured_providers"
-        ],
+        "required": ["status", "version", "mode", "storage", "configured_providers"],
         "title": "Health",
         "type": "object"
       },
@@ -1953,13 +1873,7 @@
             "type": "number"
           },
           "status": {
-            "enum": [
-              "new",
-              "added",
-              "reduced",
-              "unchanged",
-              "unreported"
-            ],
+            "enum": ["new", "added", "reduced", "unchanged", "unreported"],
             "title": "Status",
             "type": "string"
           },
@@ -2032,12 +1946,7 @@
             "title": "Profile"
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "params",
-          "lines"
-        ],
+        "required": ["id", "kind", "params", "lines"],
         "title": "IndicatorOut",
         "type": "object"
       },
@@ -2108,11 +2017,7 @@
           },
           "side": {
             "description": "buy (P), sell (S) or other (not counted as a signal).",
-            "enum": [
-              "buy",
-              "sell",
-              "other"
-            ],
+            "enum": ["buy", "sell", "other"],
             "title": "Side",
             "type": "string"
           },
@@ -2262,15 +2167,7 @@
             "type": "object"
           }
         },
-        "required": [
-          "id",
-          "category",
-          "tone",
-          "text",
-          "score",
-          "evidence",
-          "values"
-        ],
+        "required": ["id", "category", "tone", "text", "score", "evidence", "values"],
         "title": "InsightOut",
         "type": "object"
       },
@@ -2405,14 +2302,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "t",
-          "o",
-          "h",
-          "l",
-          "c",
-          "v"
-        ],
+        "required": ["t", "o", "h", "l", "c", "v"],
         "title": "IntradayPoint",
         "type": "object"
       },
@@ -2497,12 +2387,7 @@
         "type": "object"
       },
       "IntradayTf": {
-        "enum": [
-          "1m",
-          "5m",
-          "15m",
-          "1h"
-        ],
+        "enum": ["1m", "5m", "15m", "1h"],
         "title": "IntradayTf",
         "type": "string"
       },
@@ -2617,24 +2502,12 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "label",
-          "state",
-          "created_at"
-        ],
+        "required": ["id", "kind", "label", "state", "created_at"],
         "title": "JobInfo",
         "type": "object"
       },
       "JobState": {
-        "enum": [
-          "queued",
-          "running",
-          "succeeded",
-          "failed",
-          "skipped"
-        ],
+        "enum": ["queued", "running", "succeeded", "failed", "skipped"],
         "title": "JobState",
         "type": "string"
       },
@@ -2672,26 +2545,12 @@
             "type": "array"
           }
         },
-        "required": [
-          "as_of",
-          "stats"
-        ],
+        "required": ["as_of", "stats"],
         "title": "KeyStatsOut",
         "type": "object"
       },
       "Kind": {
-        "enum": [
-          "sma",
-          "ema",
-          "bb",
-          "vwap",
-          "rsi",
-          "macd",
-          "atr",
-          "obv",
-          "vp",
-          "ha"
-        ],
+        "enum": ["sma", "ema", "bb", "vwap", "rsi", "macd", "atr", "obv", "vp", "ha"],
         "title": "Kind",
         "type": "string"
       },
@@ -2712,21 +2571,12 @@
             "type": "string"
           }
         },
-        "required": [
-          "message",
-          "outcome",
-          "at"
-        ],
+        "required": ["message", "outcome", "at"],
         "title": "LastError",
         "type": "object"
       },
       "MarketState": {
-        "enum": [
-          "pre",
-          "open",
-          "post",
-          "closed"
-        ],
+        "enum": ["pre", "open", "post", "closed"],
         "title": "MarketState",
         "type": "string"
       },
@@ -2859,15 +2709,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "id",
-          "version",
-          "label",
-          "unit",
-          "formula",
-          "description",
-          "code"
-        ],
+        "required": ["id", "version", "label", "unit", "formula", "description", "code"],
         "title": "MetricOut",
         "type": "object"
       },
@@ -2891,12 +2733,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "month",
-          "bought",
-          "sold",
-          "net"
-        ],
+        "required": ["month", "bought", "sold", "net"],
         "title": "MonthOut",
         "type": "object"
       },
@@ -2950,13 +2787,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "id",
-          "points",
-          "current",
-          "percentile_5y",
-          "percentile_10y"
-        ],
+        "required": ["id", "points", "current", "percentile_5y", "percentile_10y"],
         "title": "MultipleOut",
         "type": "object"
       },
@@ -2974,10 +2805,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "items",
-          "total"
-        ],
+        "required": ["items", "total"],
         "title": "NewsFeedOut",
         "type": "object"
       },
@@ -3057,12 +2885,7 @@
             "type": "string"
           },
           "type": {
-            "enum": [
-              "news",
-              "rss",
-              "social",
-              "8k"
-            ],
+            "enum": ["news", "rss", "social", "8k"],
             "title": "Type",
             "type": "string"
           },
@@ -3096,12 +2919,7 @@
           "preset": {
             "anyOf": [
               {
-                "enum": [
-                  "zero",
-                  "starter",
-                  "max",
-                  "paid"
-                ],
+                "enum": ["zero", "starter", "max", "paid"],
                 "type": "string"
               },
               {
@@ -3119,11 +2937,7 @@
             "type": "array"
           },
           "status": {
-            "enum": [
-              "new",
-              "demo",
-              "done"
-            ],
+            "enum": ["new", "demo", "done"],
             "title": "Status",
             "type": "string"
           },
@@ -3148,12 +2962,7 @@
             "title": "Updated At"
           }
         },
-        "required": [
-          "status",
-          "starter_lists",
-          "tickers",
-          "available_lists"
-        ],
+        "required": ["status", "starter_lists", "tickers", "available_lists"],
         "title": "Onboarding",
         "type": "object"
       },
@@ -3162,12 +2971,7 @@
           "preset": {
             "anyOf": [
               {
-                "enum": [
-                  "zero",
-                  "starter",
-                  "max",
-                  "paid"
-                ],
+                "enum": ["zero", "starter", "max", "paid"],
                 "type": "string"
               },
               {
@@ -3193,11 +2997,7 @@
           "status": {
             "anyOf": [
               {
-                "enum": [
-                  "new",
-                  "demo",
-                  "done"
-                ],
+                "enum": ["new", "demo", "done"],
                 "type": "string"
               },
               {
@@ -3399,13 +3199,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "symbol",
-          "name",
-          "is_subject",
-          "is_extra",
-          "pct"
-        ],
+        "required": ["symbol", "name", "is_subject", "is_extra", "pct"],
         "title": "PeerOut",
         "type": "object"
       },
@@ -3450,11 +3244,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "symbol",
-          "peers",
-          "auto_count"
-        ],
+        "required": ["symbol", "peers", "auto_count"],
         "title": "PeersOut",
         "type": "object"
       },
@@ -3469,9 +3259,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "providers"
-        ],
+        "required": ["providers"],
         "title": "PriorityUpdate",
         "type": "object"
       },
@@ -3495,12 +3283,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "low",
-          "high",
-          "volume",
-          "up_volume"
-        ],
+        "required": ["low", "high", "volume", "up_volume"],
         "title": "ProfileBinOut",
         "type": "object"
       },
@@ -3557,12 +3340,7 @@
           },
           "health": {
             "description": "off: not set up or disabled \u00b7 rate_limited: a budget window is spent \u00b7 degraded: recent failures or circuit open \u00b7 healthy: otherwise.",
-            "enum": [
-              "healthy",
-              "degraded",
-              "rate_limited",
-              "off"
-            ],
+            "enum": ["healthy", "degraded", "rate_limited", "off"],
             "title": "Health",
             "type": "string"
           },
@@ -3668,21 +3446,12 @@
             "type": "integer"
           }
         },
-        "required": [
-          "provider",
-          "rows"
-        ],
+        "required": ["provider", "rows"],
         "title": "ProviderRows",
         "type": "object"
       },
       "ProviderState": {
-        "enum": [
-          "ready",
-          "missing_config",
-          "invalid_config",
-          "disabled",
-          "unreadable"
-        ],
+        "enum": ["ready", "missing_config", "invalid_config", "disabled", "unreadable"],
         "title": "ProviderState",
         "type": "string"
       },
@@ -3714,22 +3483,12 @@
             "type": "number"
           }
         },
-        "required": [
-          "period",
-          "holders",
-          "shares",
-          "ownership"
-        ],
+        "required": ["period", "holders", "shares", "ownership"],
         "title": "QuarterOut",
         "type": "object"
       },
       "QuoteMode": {
-        "enum": [
-          "live",
-          "delayed",
-          "polling",
-          "demo"
-        ],
+        "enum": ["live", "delayed", "polling", "demo"],
         "title": "QuoteMode",
         "type": "string"
       },
@@ -3872,14 +3631,7 @@
             "title": "Volume"
           }
         },
-        "required": [
-          "symbol",
-          "last",
-          "ts",
-          "provider",
-          "mode",
-          "badge"
-        ],
+        "required": ["symbol", "last", "ts", "provider", "mode", "badge"],
         "title": "QuoteOut",
         "type": "object"
       },
@@ -3895,10 +3647,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "calls",
-          "window"
-        ],
+        "required": ["calls", "window"],
         "title": "RateLimitInfo",
         "type": "object"
       },
@@ -3970,10 +3719,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "configured"
-        ],
+        "required": ["id", "configured"],
         "title": "RouteCandidate",
         "type": "object"
       },
@@ -4004,11 +3750,7 @@
             "$ref": "#/components/schemas/JobState"
           }
         },
-        "required": [
-          "state",
-          "message",
-          "started_at"
-        ],
+        "required": ["state", "message", "started_at"],
         "title": "RunInfo",
         "type": "object"
       },
@@ -4095,13 +3837,7 @@
             "title": "Note"
           }
         },
-        "required": [
-          "kind",
-          "label",
-          "cron",
-          "default_cron",
-          "enabled"
-        ],
+        "required": ["kind", "label", "cron", "default_cron", "enabled"],
         "title": "ScheduleInfo",
         "type": "object"
       },
@@ -4162,11 +3898,7 @@
           },
           "match": {
             "description": "What matched: the ticker, an alias (brand or former ticker), or the name.",
-            "enum": [
-              "ticker",
-              "alias",
-              "name"
-            ],
+            "enum": ["ticker", "alias", "name"],
             "title": "Match",
             "type": "string"
           },
@@ -4203,11 +3935,7 @@
             "title": "Type"
           }
         },
-        "required": [
-          "symbol",
-          "name",
-          "match"
-        ],
+        "required": ["symbol", "name", "match"],
         "title": "SearchHitOut",
         "type": "object"
       },
@@ -4227,11 +3955,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "label",
-          "text"
-        ],
+        "required": ["id", "label", "text"],
         "title": "SectionOut",
         "type": "object"
       },
@@ -4412,11 +4136,7 @@
             "title": "Website"
           }
         },
-        "required": [
-          "symbol",
-          "name",
-          "key_stats"
-        ],
+        "required": ["symbol", "name", "key_stats"],
         "title": "SecurityOut",
         "type": "object"
       },
@@ -4432,10 +4152,7 @@
             "type": "number"
           }
         },
-        "required": [
-          "as_of",
-          "shares"
-        ],
+        "required": ["as_of", "shares"],
         "title": "SharesPoint",
         "type": "object"
       },
@@ -4467,11 +4184,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "symbol",
-          "as_of",
-          "insights"
-        ],
+        "required": ["symbol", "as_of", "insights"],
         "title": "SnapshotOut",
         "type": "object"
       },
@@ -4497,12 +4210,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "tickers"
-        ],
+        "required": ["id", "name", "description", "tickers"],
         "title": "StarterListInfo",
         "type": "object"
       },
@@ -4526,19 +4234,12 @@
             "title": "Value"
           }
         },
-        "required": [
-          "id",
-          "value"
-        ],
+        "required": ["id", "value"],
         "title": "StatOut",
         "type": "object"
       },
       "Statement": {
-        "enum": [
-          "income",
-          "balance",
-          "cash_flow"
-        ],
+        "enum": ["income", "balance", "cash_flow"],
         "title": "Statement",
         "type": "string"
       },
@@ -4553,11 +4254,67 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "sqlite",
-          "duckdb"
-        ],
+        "required": ["sqlite", "duckdb"],
         "title": "StorageStatus",
+        "type": "object"
+      },
+      "SubMetricOut": {
+        "properties": {
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct_universe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Universe"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z"
+          }
+        },
+        "required": ["id", "label"],
+        "title": "SubMetricOut",
         "type": "object"
       },
       "TestRequest": {
@@ -4612,41 +4369,22 @@
             "type": "string"
           }
         },
-        "required": [
-          "ok",
-          "message",
-          "tested_at"
-        ],
+        "required": ["ok", "message", "tested_at"],
         "title": "TestResult",
         "type": "object"
       },
       "Timeframe": {
-        "enum": [
-          "1d",
-          "1w",
-          "1M"
-        ],
+        "enum": ["1d", "1w", "1M"],
         "title": "Timeframe",
         "type": "string"
       },
       "Tone": {
-        "enum": [
-          "positive",
-          "negative",
-          "neutral"
-        ],
+        "enum": ["positive", "negative", "neutral"],
         "title": "Tone",
         "type": "string"
       },
       "Unit": {
-        "enum": [
-          "usd",
-          "price",
-          "ratio",
-          "fraction",
-          "shares",
-          "number"
-        ],
+        "enum": ["usd", "price", "ratio", "fraction", "shares", "number"],
         "title": "Unit",
         "type": "string"
       },
@@ -4682,11 +4420,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
+        "required": ["loc", "msg", "type"],
         "title": "ValidationError",
         "type": "object"
       },
@@ -4787,11 +4521,7 @@
         "type": "object"
       },
       "View": {
-        "enum": [
-          "annual",
-          "quarterly",
-          "ttm"
-        ],
+        "enum": ["annual", "quarterly", "ttm"],
         "title": "View",
         "type": "string"
       }
@@ -4913,9 +4643,7 @@
           }
         },
         "summary": "Get Bars",
-        "tags": [
-          "bars"
-        ]
+        "tags": ["bars"]
       }
     },
     "/api/v1/bars/{symbol}/intraday": {
@@ -5039,9 +4767,7 @@
           }
         },
         "summary": "Get Intraday",
-        "tags": [
-          "bars"
-        ]
+        "tags": ["bars"]
       }
     },
     "/api/v1/calendar/earnings": {
@@ -5115,9 +4841,7 @@
           }
         },
         "summary": "Get Earnings Calendar",
-        "tags": [
-          "calendar"
-        ]
+        "tags": ["calendar"]
       }
     },
     "/api/v1/capabilities": {
@@ -5137,9 +4861,7 @@
           }
         },
         "summary": "Capabilities",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       }
     },
     "/api/v1/capabilities/{capability}/priority": {
@@ -5194,9 +4916,7 @@
           }
         },
         "summary": "Set Priority",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       }
     },
     "/api/v1/datasets": {
@@ -5216,9 +4936,7 @@
           }
         },
         "summary": "List Datasets",
-        "tags": [
-          "datasets"
-        ]
+        "tags": ["datasets"]
       }
     },
     "/api/v1/datasets/{dataset_id}/sync": {
@@ -5259,9 +4977,48 @@
           }
         },
         "summary": "Sync Dataset",
-        "tags": [
-          "datasets"
-        ]
+        "tags": ["datasets"]
+      }
+    },
+    "/api/v1/factors/{symbol}": {
+      "get": {
+        "description": "Factor scores for a security (P2-03): composites + sub-metrics with cross-sectional\npercentiles.  Returns null scores when insufficient data exists.",
+        "operationId": "getFactors",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FactorPageOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Factors",
+        "tags": ["factors"]
       }
     },
     "/api/v1/filings/{symbol}": {
@@ -5321,9 +5078,7 @@
           }
         },
         "summary": "Get Filings",
-        "tags": [
-          "filings"
-        ]
+        "tags": ["filings"]
       }
     },
     "/api/v1/filings/{symbol}/{accession}": {
@@ -5373,9 +5128,7 @@
           }
         },
         "summary": "Get Filing Document",
-        "tags": [
-          "filings"
-        ]
+        "tags": ["filings"]
       }
     },
     "/api/v1/filings/{symbol}/{accession}/risk-diff": {
@@ -5425,9 +5178,7 @@
           }
         },
         "summary": "Get Risk Diff",
-        "tags": [
-          "filings"
-        ]
+        "tags": ["filings"]
       }
     },
     "/api/v1/fundamentals/{symbol}": {
@@ -5528,9 +5279,7 @@
           }
         },
         "summary": "Get Fundamentals",
-        "tags": [
-          "fundamentals"
-        ]
+        "tags": ["fundamentals"]
       }
     },
     "/api/v1/fundamentals/{symbol}/export": {
@@ -5613,10 +5362,7 @@
             "required": false,
             "schema": {
               "default": "csv",
-              "enum": [
-                "csv",
-                "xlsx"
-              ],
+              "enum": ["csv", "xlsx"],
               "title": "Format",
               "type": "string"
             }
@@ -5645,9 +5391,7 @@
           }
         },
         "summary": "Export Fundamentals",
-        "tags": [
-          "fundamentals"
-        ]
+        "tags": ["fundamentals"]
       }
     },
     "/api/v1/health": {
@@ -5667,9 +5411,7 @@
           }
         },
         "summary": "Health",
-        "tags": [
-          "system"
-        ]
+        "tags": ["system"]
       }
     },
     "/api/v1/jobs": {
@@ -5689,9 +5431,7 @@
           }
         },
         "summary": "List Jobs",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       }
     },
     "/api/v1/jobs/bootstrap": {
@@ -5711,9 +5451,7 @@
           }
         },
         "summary": "Get Bootstrap",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       },
       "post": {
         "description": "Start the first sync: bootstrap jobs that never ran, or whose last run failed.\n\nSkipped jobs (nothing to do, e.g. no provider) are left for the scheduler to rerun when\nproviders change, so reopening the wizard doesn't pile up identical skipped runs.",
@@ -5731,9 +5469,7 @@
           }
         },
         "summary": "Start Bootstrap",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       }
     },
     "/api/v1/jobs/schedules": {
@@ -5753,9 +5489,7 @@
           }
         },
         "summary": "List Schedules",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       }
     },
     "/api/v1/jobs/schedules/{kind}": {
@@ -5806,9 +5540,7 @@
           }
         },
         "summary": "Update Schedule",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       }
     },
     "/api/v1/jobs/schedules/{kind}/run": {
@@ -5849,9 +5581,7 @@
           }
         },
         "summary": "Run Now",
-        "tags": [
-          "jobs"
-        ]
+        "tags": ["jobs"]
       }
     },
     "/api/v1/market/status": {
@@ -5871,9 +5601,7 @@
           }
         },
         "summary": "Get Market Status",
-        "tags": [
-          "quotes"
-        ]
+        "tags": ["quotes"]
       }
     },
     "/api/v1/metrics": {
@@ -5893,9 +5621,7 @@
           }
         },
         "summary": "Get Metrics",
-        "tags": [
-          "securities"
-        ]
+        "tags": ["securities"]
       }
     },
     "/api/v1/news": {
@@ -5976,9 +5702,7 @@
           }
         },
         "summary": "Get News Feed",
-        "tags": [
-          "news"
-        ]
+        "tags": ["news"]
       }
     },
     "/api/v1/news/{symbol}": {
@@ -6050,9 +5774,7 @@
           }
         },
         "summary": "Get Ticker News",
-        "tags": [
-          "news"
-        ]
+        "tags": ["news"]
       }
     },
     "/api/v1/onboarding": {
@@ -6072,9 +5794,7 @@
           }
         },
         "summary": "Get Onboarding",
-        "tags": [
-          "onboarding"
-        ]
+        "tags": ["onboarding"]
       },
       "put": {
         "description": "Record the welcome-screen choice, preset and what to track (fields left out are kept).",
@@ -6112,9 +5832,7 @@
           }
         },
         "summary": "Update Onboarding",
-        "tags": [
-          "onboarding"
-        ]
+        "tags": ["onboarding"]
       }
     },
     "/api/v1/ownership/{symbol}/insiders": {
@@ -6174,9 +5892,7 @@
           }
         },
         "summary": "Get Insiders",
-        "tags": [
-          "ownership"
-        ]
+        "tags": ["ownership"]
       }
     },
     "/api/v1/ownership/{symbol}/institutions": {
@@ -6236,9 +5952,7 @@
           }
         },
         "summary": "Get Institutions",
-        "tags": [
-          "ownership"
-        ]
+        "tags": ["ownership"]
       }
     },
     "/api/v1/peers/{symbol}": {
@@ -6315,9 +6029,7 @@
           }
         },
         "summary": "Get Peers",
-        "tags": [
-          "peers"
-        ]
+        "tags": ["peers"]
       }
     },
     "/api/v1/providers": {
@@ -6337,9 +6049,7 @@
           }
         },
         "summary": "List Providers",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       }
     },
     "/api/v1/providers/{provider_id}/config": {
@@ -6380,9 +6090,7 @@
           }
         },
         "summary": "Clear Config",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       },
       "put": {
         "description": "Save keys/options (encrypted) and/or enable or disable a provider.",
@@ -6431,9 +6139,7 @@
           }
         },
         "summary": "Update Config",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       }
     },
     "/api/v1/providers/{provider_id}/test": {
@@ -6484,9 +6190,7 @@
           }
         },
         "summary": "Test Provider",
-        "tags": [
-          "providers"
-        ]
+        "tags": ["providers"]
       }
     },
     "/api/v1/quotes": {
@@ -6529,9 +6233,7 @@
           }
         },
         "summary": "Get Quotes",
-        "tags": [
-          "quotes"
-        ]
+        "tags": ["quotes"]
       }
     },
     "/api/v1/quotes/status": {
@@ -6550,9 +6252,7 @@
           }
         },
         "summary": "Get Feed",
-        "tags": [
-          "quotes"
-        ]
+        "tags": ["quotes"]
       }
     },
     "/api/v1/securities/search": {
@@ -6609,9 +6309,7 @@
           }
         },
         "summary": "Search Securities",
-        "tags": [
-          "securities"
-        ]
+        "tags": ["securities"]
       }
     },
     "/api/v1/securities/{symbol}": {
@@ -6652,9 +6350,7 @@
           }
         },
         "summary": "Get Security",
-        "tags": [
-          "securities"
-        ]
+        "tags": ["securities"]
       }
     },
     "/api/v1/securities/{symbol}/snapshot": {
@@ -6695,9 +6391,7 @@
           }
         },
         "summary": "Get Snapshot",
-        "tags": [
-          "securities"
-        ]
+        "tags": ["securities"]
       }
     },
     "/api/v1/valuation/{symbol}": {
@@ -6757,9 +6451,7 @@
           }
         },
         "summary": "Get Valuation",
-        "tags": [
-          "valuation"
-        ]
+        "tags": ["valuation"]
       }
     }
   }
