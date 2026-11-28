@@ -4,3488 +4,3593 @@
  */
 
 export interface paths {
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Health
-         * @description Liveness and basic configuration. Open even when a password is set.
-         */
-        get: operations["getHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/api/v1/bars/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Capabilities
-         * @description Active provider chain per capability; capabilities with none are listed as missing.
-         */
-        get: operations["getCapabilities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Bars
+     * @description Price history, with indicators when asked; the missing recent range is fetched first
+     *     (one call).
+     */
+    get: operations["getBars"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/bars/{symbol}/intraday": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Providers
-         * @description Installed providers with config state, capabilities, budgets and last test result.
-         */
-        get: operations["listProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Intraday
+     * @description Intraday bars, with indicators when asked: the minutes since the last stored one are
+     *     fetched first (one call).
+     */
+    get: operations["getIntradayBars"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/calendar/earnings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/providers/{provider_id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Provider
-         * @description Run the provider's healthcheck with the supplied values (not saved).
-         */
-        post: operations["testProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Earnings Calendar
+     * @description Earnings reports in a date window, optionally filtered to a symbol list (WL-3).
+     */
+    get: operations["getEarningsCalendar"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/capabilities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/providers/{provider_id}/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Config
-         * @description Save keys/options (encrypted) and/or enable or disable a provider.
-         */
-        put: operations["updateProviderConfig"];
-        post?: never;
-        /**
-         * Clear Config
-         * @description Forget keys saved in the app (environment values are untouched).
-         */
-        delete: operations["clearProviderConfig"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Capabilities
+     * @description Active provider chain per capability; capabilities with none are listed as missing.
+     */
+    get: operations["getCapabilities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/capabilities/{capability}/priority": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/capabilities/{capability}/priority": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Priority
-         * @description Set the provider order for one capability (MD-3); returns the resulting chain.
-         */
-        put: operations["setCapabilityPriority"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Set Priority
+     * @description Set the provider order for one capability (MD-3); returns the resulting chain.
+     */
+    put: operations["setCapabilityPriority"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/datasets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/onboarding": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Onboarding
-         * @description First-run state plus the starter lists the wizard offers.
-         */
-        get: operations["getOnboarding"];
-        /**
-         * Update Onboarding
-         * @description Record the welcome-screen choice, preset and what to track (fields left out are kept).
-         */
-        put: operations["updateOnboarding"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Datasets
+     * @description Every dataset with row count, freshness, providers and failed checks.
+     */
+    get: operations["listDatasets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/datasets/{dataset_id}/sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Jobs
-         * @description Running and queued jobs, then recently finished ones.
-         */
-        get: operations["listJobs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Sync Dataset
+     * @description Refresh one dataset now (returns the running job if one is already going).
+     */
+    post: operations["syncDataset"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/filings/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/jobs/bootstrap": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Bootstrap
-         * @description Datasets the first sync fills, with the latest job for each (nothing is started).
-         */
-        get: operations["getBootstrap"];
-        put?: never;
-        /**
-         * Start Bootstrap
-         * @description Start the first sync: bootstrap jobs that never ran, or whose last run failed.
-         *
-         *     Skipped jobs (nothing to do, e.g. no provider) are left for the scheduler to rerun when
-         *     providers change, so reopening the wizard doesn't pile up identical skipped runs.
-         */
-        post: operations["startBootstrap"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Filings
+     * @description SEC filings, newest first, with their type-filter group (EQ-80).
+     */
+    get: operations["getFilings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/filings/{symbol}/{accession}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/jobs/schedules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Schedules
-         * @description Every job with its schedule, next run and last run (history survives restarts).
-         */
-        get: operations["listJobSchedules"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Filing Document
+     * @description One filing's text split into its Items for the reader (EQ-81). `data` is null when no
+     *     configured provider serves documents (`meta.missing_capabilities`).
+     */
+    get: operations["getFilingDocument"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/filings/{symbol}/{accession}/risk-diff": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/jobs/schedules/{kind}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Schedule
-         * @description Change when a job runs, reset it to the default, or turn it off/on.
-         */
-        put: operations["updateJobSchedule"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Risk Diff
+     * @description Item 1A changes against the prior 10-K, sentence by sentence (EQ-82).
+     */
+    get: operations["getRiskFactorDiff"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/fundamentals/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/jobs/schedules/{kind}/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Run Now
-         * @description Run a job now (returns the running one if it's already going).
-         */
-        post: operations["runJobNow"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Fundamentals
+     * @description One statement for a company as it was known on `as_of` (default: now), with YoY
+     *     change and common-size ratios per cell.
+     */
+    get: operations["getFundamentals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/fundamentals/{symbol}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/datasets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Datasets
-         * @description Every dataset with row count, freshness, providers and failed checks.
-         */
-        get: operations["listDatasets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Export Fundamentals
+     * @description The same statement as a CSV or XLSX download (EQ-24).
+     */
+    get: operations["exportFundamentals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/datasets/{dataset_id}/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Sync Dataset
-         * @description Refresh one dataset now (returns the running job if one is already going).
-         */
-        post: operations["syncDataset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Health
+     * @description Liveness and basic configuration. Open even when a password is set.
+     */
+    get: operations["getHealth"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/fundamentals/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Fundamentals
-         * @description One statement for a company as it was known on `as_of` (default: now), with YoY
-         *     change and common-size ratios per cell.
-         */
-        get: operations["getFundamentals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Jobs
+     * @description Running and queued jobs, then recently finished ones.
+     */
+    get: operations["listJobs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/bootstrap": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/fundamentals/{symbol}/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Fundamentals
-         * @description The same statement as a CSV or XLSX download (EQ-24).
-         */
-        get: operations["exportFundamentals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Bootstrap
+     * @description Datasets the first sync fills, with the latest job for each (nothing is started).
+     */
+    get: operations["getBootstrap"];
+    put?: never;
+    /**
+     * Start Bootstrap
+     * @description Start the first sync: bootstrap jobs that never ran, or whose last run failed.
+     *
+     *     Skipped jobs (nothing to do, e.g. no provider) are left for the scheduler to rerun when
+     *     providers change, so reopening the wizard doesn't pile up identical skipped runs.
+     */
+    post: operations["startBootstrap"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/schedules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/valuation/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Valuation
-         * @description Multiples history (EQ-30) and DCF defaults (EQ-32, EQ-33), point in time.
-         */
-        get: operations["getValuation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Schedules
+     * @description Every job with its schedule, next run and last run (history survives restarts).
+     */
+    get: operations["listJobSchedules"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/schedules/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/filings/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Filings
-         * @description SEC filings, newest first, with their type-filter group (EQ-80).
-         */
-        get: operations["getFilings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Update Schedule
+     * @description Change when a job runs, reset it to the default, or turn it off/on.
+     */
+    put: operations["updateJobSchedule"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/jobs/schedules/{kind}/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/filings/{symbol}/{accession}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Filing Document
-         * @description One filing's text split into its Items for the reader (EQ-81). `data` is null when no
-         *     configured provider serves documents (`meta.missing_capabilities`).
-         */
-        get: operations["getFilingDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Run Now
+     * @description Run a job now (returns the running one if it's already going).
+     */
+    post: operations["runJobNow"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/market/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/filings/{symbol}/{accession}/risk-diff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Risk Diff
-         * @description Item 1A changes against the prior 10-K, sentence by sentence (EQ-82).
-         */
-        get: operations["getRiskFactorDiff"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Market Status
+     * @description NYSE session state from the built-in calendar (MD-24).
+     */
+    get: operations["getMarketStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/metrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/ownership/{symbol}/insiders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Insiders
-         * @description Insider transactions with monthly net open-market buying and cluster buys (EQ-71).
-         */
-        get: operations["getInsiders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Metrics
+     * @description Metric registry: what each number means and how it's computed (methodology §10).
+     */
+    get: operations["getMetrics"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/onboarding": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/ownership/{symbol}/institutions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Institutions
-         * @description Top institutional holders with quarter-over-quarter change and the ownership trend.
-         */
-        get: operations["getInstitutions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Onboarding
+     * @description First-run state plus the starter lists the wizard offers.
+     */
+    get: operations["getOnboarding"];
+    /**
+     * Update Onboarding
+     * @description Record the welcome-screen choice, preset and what to track (fields left out are kept).
+     */
+    put: operations["updateOnboarding"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ownership/{symbol}/insiders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/peers/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Peers
-         * @description Comparable table (EQ-91): auto peer set (same industry · similar size) plus user
-         *     additions, with percentile ranks for each metric.
-         */
-        get: operations["getPeers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Insiders
+     * @description Insider transactions with monthly net open-market buying and cluster buys (EQ-71).
+     */
+    get: operations["getInsiders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ownership/{symbol}/institutions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/bars/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Bars
-         * @description Price history, with indicators when asked; the missing recent range is fetched first
-         *     (one call).
-         */
-        get: operations["getBars"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Institutions
+     * @description Top institutional holders with quarter-over-quarter change and the ownership trend.
+     */
+    get: operations["getInstitutions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/peers/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/bars/{symbol}/intraday": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Intraday
-         * @description Intraday bars, with indicators when asked: the minutes since the last stored one are
-         *     fetched first (one call).
-         */
-        get: operations["getIntradayBars"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Peers
+     * @description Comparable table (EQ-91): auto peer set (same industry · similar size) plus user
+     *     additions, with percentile ranks for each metric.
+     */
+    get: operations["getPeers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/quotes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Quotes
-         * @description Last known quotes; symbols not seen yet are fetched now (one batched call).
-         */
-        get: operations["getQuotes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * List Providers
+     * @description Installed providers with config state, capabilities, budgets and last test result.
+     */
+    get: operations["listProviders"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/providers/{provider_id}/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/quotes/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Feed */
-        get: operations["getQuoteFeed"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Update Config
+     * @description Save keys/options (encrypted) and/or enable or disable a provider.
+     */
+    put: operations["updateProviderConfig"];
+    post?: never;
+    /**
+     * Clear Config
+     * @description Forget keys saved in the app (environment values are untouched).
+     */
+    delete: operations["clearProviderConfig"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/providers/{provider_id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/market/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Market Status
-         * @description NYSE session state from the built-in calendar (MD-24).
-         */
-        get: operations["getMarketStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Test Provider
+     * @description Run the provider's healthcheck with the supplied values (not saved).
+     */
+    post: operations["testProvider"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/securities/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Securities
-         * @description Tickers, company names, brand names and former tickers, best match first.
-         */
-        get: operations["searchSecurities"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Quotes
+     * @description Last known quotes; symbols not seen yet are fetched now (one batched call).
+     */
+    get: operations["getQuotes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotes/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/securities/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Security
-         * @description Identity, company profile and key stats. A ticker not stored yet is looked up and
-         *     added (one call), and a missing or stale profile is fetched (one call).
-         */
-        get: operations["getSecurity"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get Feed */
+    get: operations["getQuoteFeed"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/securities/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/securities/{symbol}/snapshot": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Snapshot
-         * @description Cerno Snapshot (EQ-2): up to three insights from deterministic templates over prices
-         *     and filings, each linked to its evidence.
-         */
-        get: operations["getSecuritySnapshot"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Search Securities
+     * @description Tickers, company names, brand names and former tickers, best match first.
+     */
+    get: operations["searchSecurities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/securities/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/metrics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Metrics
-         * @description Metric registry: what each number means and how it's computed (methodology §10).
-         */
-        get: operations["getMetrics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Security
+     * @description Identity, company profile and key stats. A ticker not stored yet is looked up and
+     *     added (one call), and a missing or stale profile is fetched (one call).
+     */
+    get: operations["getSecurity"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/securities/{symbol}/snapshot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /**
+     * Get Snapshot
+     * @description Cerno Snapshot (EQ-2): up to three insights from deterministic templates over prices
+     *     and filings, each linked to its evidence.
+     */
+    get: operations["getSecuritySnapshot"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/valuation/{symbol}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Valuation
+     * @description Multiples history (EQ-30) and DCF defaults (EQ-32, EQ-33), point in time.
+     */
+    get: operations["getValuation"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /**
-         * Adjustment
-         * @enum {string}
-         */
-        Adjustment: "raw" | "split" | "total";
-        /** BandPointOut */
-        BandPointOut: {
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Value */
-            value: number | null;
-            /**
-             * Mean
-             * @description Rolling 5-year mean (metric `multiple_band`).
-             */
-            mean: number | null;
-            /** Upper */
-            upper: number | null;
-            /** Lower */
-            lower: number | null;
-        };
-        /** BarEvent */
-        BarEvent: {
-            /**
-             * T
-             * Format: date
-             * @description Ex-date.
-             */
-            t: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "split" | "dividend";
-            /**
-             * Value
-             * @description Split: new shares per old share; dividend: cash per share.
-             */
-            value: number;
-        };
-        /** BarPoint */
-        BarPoint: {
-            /**
-             * T
-             * Format: date
-             * @description Session date (weekly/monthly: the period's first session).
-             */
-            t: string;
-            /** O */
-            o: number;
-            /** H */
-            h: number;
-            /** L */
-            l: number;
-            /** C */
-            c: number;
-            /** V */
-            v: number;
-            /**
-             * Market Cap
-             * @description Raw close x shares outstanding known that day (issuer total).
-             */
-            market_cap?: number | null;
-        };
-        /** BarSeries */
-        BarSeries: {
-            /** Symbol */
-            symbol: string;
-            /** Security Id */
-            security_id: string;
-            tf: components["schemas"]["Timeframe"];
-            adjust: components["schemas"]["Adjustment"];
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
-            /**
-             * Bars
-             * @description Oldest first.
-             */
-            bars: components["schemas"]["BarPoint"][];
-            /**
-             * History From
-             * @description Oldest stored session.
-             */
-            history_from: string | null;
-            /**
-             * History Complete
-             * @description Backfill reached the provider's first bar.
-             */
-            history_complete: boolean;
-            /**
-             * Adjusted By Actions
-             * @description Splits/dividends are known (else split/total equal raw).
-             */
-            adjusted_by_actions: boolean;
-            /**
-             * Events
-             * @description Splits and dividends in the range (chart markers).
-             */
-            events?: components["schemas"]["BarEvent"][];
-            /**
-             * Indicators
-             * @description Requested indicators, aligned with `bars`.
-             */
-            indicators?: components["schemas"]["IndicatorOut"][];
-        };
-        /**
-         * Basis
-         * @enum {string}
-         */
-        Basis: "latest" | "original";
-        /** BootstrapItem */
-        BootstrapItem: {
-            /** Dataset */
-            dataset: string;
-            /** Label */
-            label: string;
-            /** @description Latest job filling this dataset. */
-            job?: components["schemas"]["JobInfo"] | null;
-            /**
-             * Available
-             * @description A job exists for this dataset in this version.
-             */
-            available: boolean;
-        };
-        /** BudgetWindow */
-        BudgetWindow: {
-            /** Window */
-            window: string;
-            /** Limit */
-            limit: number;
-            /** Used */
-            used: number;
-            /**
-             * Resets At
-             * Format: date-time
-             */
-            resets_at: string;
-        };
-        /** CapabilityInfo */
-        CapabilityInfo: {
-            /** Capability */
-            capability: string;
-            /** Quality */
-            quality: number;
-            /** Latency */
-            latency: string;
-            /**
-             * Notes
-             * @default
-             */
-            notes: string;
-            /**
-             * Restricted
-             * @description Skipped for now: the provider's plan lacks it.
-             */
-            restricted: boolean;
-        };
-        /** CapabilityRoute */
-        CapabilityRoute: {
-            /** Capability */
-            capability: string;
-            /**
-             * Providers
-             * @description Configured providers, in the order they're tried.
-             */
-            providers: string[];
-            /**
-             * Candidates
-             * @description Every installed provider of this capability, in routing order.
-             */
-            candidates: components["schemas"]["RouteCandidate"][];
-            /**
-             * Custom
-             * @description True when the user set this order in Settings.
-             */
-            custom: boolean;
-        };
-        /**
-         * Category
-         * @enum {string}
-         */
-        Category: "trend" | "performance" | "activity" | "fundamentals";
-        /** CheckInfo */
-        CheckInfo: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /**
-             * Failed
-             * @description Rows failing the check (0 = passing).
-             */
-            failed: number;
-        };
-        /** ClusterOut */
-        ClusterOut: {
-            /**
-             * Start
-             * Format: date
-             */
-            start: string;
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
-            /** Insiders */
-            insiders: string[];
-        };
-        /** ConfigField */
-        ConfigField: {
-            /** Name */
-            name: string;
-            /** Env Var */
-            env_var: string;
-            /** Secret */
-            secret: boolean;
-            /** Required */
-            required: boolean;
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "env" | "saved" | "none";
-            /**
-             * Value
-             * @description Current value of non-secret fields.
-             */
-            value?: string | null;
-        };
-        /** ConfigUpdate */
-        ConfigUpdate: {
-            /**
-             * Values
-             * @description Field name → new value; null or empty removes it.
-             */
-            values?: {
-                [key: string]: string | null;
-            };
-            /** Enabled */
-            enabled?: boolean | null;
-        };
-        /** DatasetHealth */
-        DatasetHealth: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-            /** Description */
-            description: string;
-            /** Rows */
-            rows: number;
-            /**
-             * Latest
-             * @description Newest value by the dataset's time column.
-             */
-            latest: string | null;
-            /**
-             * Max Age Hours
-             * @description Older than this counts as stale.
-             */
-            max_age_hours: number | null;
-            /** Providers */
-            providers: components["schemas"]["ProviderRows"][];
-            /** Checks */
-            checks: components["schemas"]["CheckInfo"][];
-            /**
-             * Status
-             * @description "ok", "stale", "failing", "empty", or "demo" (served from the bundled demo dataset, nothing stored yet).
-             */
-            status: string;
-            /**
-             * Sync Available
-             * @description A job can refresh this dataset now.
-             */
-            sync_available: boolean;
-            /** @description Latest job filling this dataset. */
-            job?: components["schemas"]["JobInfo"] | null;
-        };
-        /** DcfOut */
-        DcfOut: {
-            /**
-             * Revenue
-             * @description TTM revenue, the model's base year.
-             */
-            revenue: number | null;
-            /**
-             * Fcff
-             * @description TTM free cash flow to the firm (`fcff_ttm`).
-             */
-            fcff: number | null;
-            /**
-             * Margin
-             * @description FCFF / revenue (TTM).
-             */
-            margin: number | null;
-            /**
-             * Growth
-             * @description Default revenue growth for years 1-5.
-             */
-            growth: number;
-            /**
-             * Growth Source
-             * @enum {string}
-             */
-            growth_source: "history" | "default";
-            /**
-             * Growth 5Y
-             * @description Historical revenue CAGR (about 5 years).
-             */
-            growth_5y: number | null;
-            /** Debt */
-            debt: number;
-            /**
-             * Cash
-             * @description Cash, equivalents and short-term investments.
-             */
-            cash: number;
-            /** Shares */
-            shares: number | null;
-            /** Beta */
-            beta: number;
-            /** Risk Free */
-            risk_free: number;
-            /**
-             * Risk Free Source
-             * @enum {string}
-             */
-            risk_free_source: "fred" | "default";
-            /** Erp */
-            erp: number;
-            /** Cost Of Debt */
-            cost_of_debt: number;
-            /** Tax Rate */
-            tax_rate: number;
-            /** Wacc */
-            wacc: number;
-            /** Terminal Growth */
-            terminal_growth: number;
-            /**
-             * Implied Growth
-             * @description Reverse DCF (`reverse_dcf_growth`) at the default WACC.
-             */
-            implied_growth: number | null;
-        };
-        /** DiffSentenceOut */
-        DiffSentenceOut: {
-            /** Text */
-            text: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "same" | "added" | "edited";
-            /**
-             * Prior
-             * @description Prior wording of an edited sentence.
-             */
-            prior?: string | null;
-        };
-        /** DocumentOut */
-        DocumentOut: {
-            filing: components["schemas"]["FilingOut"];
-            /** Sections */
-            sections: components["schemas"]["SectionOut"][];
-            /**
-             * Risk Section
-             * @description Id of the Risk Factors section, if found.
-             */
-            risk_section: string | null;
-            /** @description The prior 10-K the risk-factor diff compares with (10-K only). */
-            diff_against: components["schemas"]["FilingOut"] | null;
-        };
-        /** Envelope[BarSeries] */
-        Envelope_BarSeries_: {
-            data: components["schemas"]["BarSeries"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[FeedStatusOut] */
-        Envelope_FeedStatusOut_: {
-            data: components["schemas"]["FeedStatusOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[FilingsOut] */
-        Envelope_FilingsOut_: {
-            data: components["schemas"]["FilingsOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[FundamentalsTable] */
-        Envelope_FundamentalsTable_: {
-            data: components["schemas"]["FundamentalsTable"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[Health] */
-        Envelope_Health_: {
-            data: components["schemas"]["Health"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[InsidersOut] */
-        Envelope_InsidersOut_: {
-            data: components["schemas"]["InsidersOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[InstitutionsOut] */
-        Envelope_InstitutionsOut_: {
-            data: components["schemas"]["InstitutionsOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[IntradaySeries] */
-        Envelope_IntradaySeries_: {
-            data: components["schemas"]["IntradaySeries"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[MarketStatusOut] */
-        Envelope_MarketStatusOut_: {
-            data: components["schemas"]["MarketStatusOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[Onboarding] */
-        Envelope_Onboarding_: {
-            data: components["schemas"]["Onboarding"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[PeersOut] */
-        Envelope_PeersOut_: {
-            data: components["schemas"]["PeersOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[RiskDiffOut] */
-        Envelope_RiskDiffOut_: {
-            data: components["schemas"]["RiskDiffOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[SecurityOut] */
-        Envelope_SecurityOut_: {
-            data: components["schemas"]["SecurityOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[SnapshotOut] */
-        Envelope_SnapshotOut_: {
-            data: components["schemas"]["SnapshotOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[Union[DocumentOut, NoneType]] */
-        Envelope_Union_DocumentOut__NoneType__: {
-            data: components["schemas"]["DocumentOut"] | null;
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[ValuationOut] */
-        Envelope_ValuationOut_: {
-            data: components["schemas"]["ValuationOut"];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[BootstrapItem]] */
-        Envelope_list_BootstrapItem__: {
-            /** Data */
-            data: components["schemas"]["BootstrapItem"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[CapabilityRoute]] */
-        Envelope_list_CapabilityRoute__: {
-            /** Data */
-            data: components["schemas"]["CapabilityRoute"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[DatasetHealth]] */
-        Envelope_list_DatasetHealth__: {
-            /** Data */
-            data: components["schemas"]["DatasetHealth"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[JobInfo]] */
-        Envelope_list_JobInfo__: {
-            /** Data */
-            data: components["schemas"]["JobInfo"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[MetricOut]] */
-        Envelope_list_MetricOut__: {
-            /** Data */
-            data: components["schemas"]["MetricOut"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[ProviderInfo]] */
-        Envelope_list_ProviderInfo__: {
-            /** Data */
-            data: components["schemas"]["ProviderInfo"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[QuoteOut]] */
-        Envelope_list_QuoteOut__: {
-            /** Data */
-            data: components["schemas"]["QuoteOut"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[ScheduleInfo]] */
-        Envelope_list_ScheduleInfo__: {
-            /** Data */
-            data: components["schemas"]["ScheduleInfo"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** Envelope[list[SearchHitOut]] */
-        Envelope_list_SearchHitOut__: {
-            /** Data */
-            data: components["schemas"]["SearchHitOut"][];
-            meta?: components["schemas"]["Meta"];
-        };
-        /** EvidenceOut */
-        EvidenceOut: {
-            /**
-             * Tab
-             * @description Ticker-page tab that shows the evidence.
-             */
-            tab: string;
-            /**
-             * Indicators
-             * @description Chart indicators to switch on (`ind` specs).
-             */
-            indicators: string[];
-            /**
-             * Compare
-             * @description Symbols to overlay on the chart.
-             */
-            compare: string[];
-            /**
-             * Range
-             * @description Chart range, e.g. `1Y`.
-             */
-            range: string | null;
-            /**
-             * Metric
-             * @description Metric registry id the claim rests on.
-             */
-            metric: string | null;
-        };
-        /** FeedStatusOut */
-        FeedStatusOut: {
-            /** @description None: no quotes are being followed. */
-            mode: components["schemas"]["QuoteMode"] | null;
-            /**
-             * Provider
-             * @description Streaming provider.
-             */
-            provider: string | null;
-            /** Streamed */
-            streamed: number;
-            /** Polled */
-            polled: number;
-            /** Poll Provider */
-            poll_provider: string | null;
-            /** Poll Seconds */
-            poll_seconds: number | null;
-            /**
-             * Error
-             * @description Last stream error, if the stream is down.
-             */
-            error: string | null;
-        };
-        /** FilingOut */
-        FilingOut: {
-            /** Accession */
-            accession: string;
-            /** Form */
-            form: string;
-            /** @description Type-filter group (EQ-80). */
-            group: components["schemas"]["FormGroup"];
-            /**
-             * Filed At
-             * Format: date-time
-             * @description Accepted by the SEC.
-             */
-            filed_at: string;
-            /** Period Of Report */
-            period_of_report: string | null;
-            /**
-             * Url
-             * @description The primary document on sec.gov.
-             */
-            url: string;
-            /** Description */
-            description: string | null;
-        };
-        /** FilingsOut */
-        FilingsOut: {
-            /** Symbol */
-            symbol: string;
-            /**
-             * Filings
-             * @description Newest first.
-             */
-            filings: components["schemas"]["FilingOut"][];
-        };
-        /**
-         * FormGroup
-         * @enum {string}
-         */
-        FormGroup: "annual" | "quarterly" | "current" | "proxy" | "insider" | "ownership" | "registration" | "other";
-        /** FundamentalCell */
-        FundamentalCell: {
-            /** Value */
-            value: number;
-            /**
-             * Filed At
-             * Format: date-time
-             * @description When this value became public (latest filing).
-             */
-            filed_at: string;
-            /**
-             * First Filed At
-             * Format: date-time
-             * @description When this period was first reported.
-             */
-            first_filed_at: string;
-            /** Accession */
-            accession?: string | null;
-            /** Form */
-            form?: string | null;
-            /**
-             * Source
-             * @description XBRL concept the value came from, or "derived".
-             */
-            source: string;
-            /** Provider */
-            provider: string;
-            /**
-             * Restated
-             * @description Differs from the value first reported.
-             */
-            restated: boolean;
-            /**
-             * Derived
-             * @description Computed (e.g. Q4 = year - Q1..Q3), not reported.
-             */
-            derived: boolean;
-        };
-        /** FundamentalPeriod */
-        FundamentalPeriod: {
-            /**
-             * End
-             * Format: date
-             */
-            end: string;
-            /**
-             * Start
-             * @description None for balance-sheet instants.
-             */
-            start?: string | null;
-        };
-        /** FundamentalRow */
-        FundamentalRow: {
-            /** Item */
-            item: string;
-            /** Label */
-            label: string;
-            /** Unit */
-            unit: string;
-            /** Note */
-            note?: string | null;
-            /**
-             * Values
-             * @description One per period, newest first.
-             */
-            values: (components["schemas"]["FundamentalCell"] | null)[];
-            /**
-             * Yoy
-             * @description Change vs the period ending a year earlier (metric `yoy_change`).
-             */
-            yoy: (number | null)[];
-            /**
-             * Common Size
-             * @description Share of revenue (income, cash flow) or of total assets (balance sheet), metric `common_size`.
-             */
-            common_size: (number | null)[];
-        };
-        /** FundamentalsTable */
-        FundamentalsTable: {
-            /** Symbol */
-            symbol: string;
-            /** Issuer Id */
-            issuer_id: string;
-            statement: components["schemas"]["Statement"];
-            period: components["schemas"]["View"];
-            basis: components["schemas"]["Basis"];
-            /**
-             * As Of
-             * Format: date-time
-             */
-            as_of: string;
-            /** Periods */
-            periods: components["schemas"]["FundamentalPeriod"][];
-            /** Rows */
-            rows: components["schemas"]["FundamentalRow"][];
-            /**
-             * Shares Outstanding
-             * @description Cover-page shares outstanding (dei), oldest first.
-             */
-            shares_outstanding: components["schemas"]["SharesPoint"][];
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** Health */
-        Health: {
-            /**
-             * Status
-             * @description "ok" when all checks pass, otherwise "degraded".
-             */
-            status: string;
-            /** Version */
-            version: string;
-            /**
-             * Mode
-             * @description "demo" when no provider keys are configured, else "live".
-             */
-            mode: string;
-            storage: components["schemas"]["StorageStatus"];
-            /** Configured Providers */
-            configured_providers: string[];
-        };
-        /** HolderOut */
-        HolderOut: {
-            /** Filer Cik */
-            filer_cik: string;
-            /** Filer Name */
-            filer_name: string;
-            /** Shares */
-            shares: number;
-            /**
-             * Value Usd
-             * @description Market value the manager reported at quarter end.
-             */
-            value_usd: number;
-            /**
-             * Change
-             * @description Metric `inst_holder_change`.
-             */
-            change: number;
-            /**
-             * Change Pct
-             * @description Change ÷ previous shares; None when new or unreported.
-             */
-            change_pct: number | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "new" | "added" | "reduced" | "unchanged" | "unreported";
-        };
-        /** IndicatorOut */
-        IndicatorOut: {
-            /**
-             * Id
-             * @description Canonical spec, defaults filled in (`bb` -> `bb:20:2`).
-             */
-            id: string;
-            kind: components["schemas"]["Kind"];
-            /** Params */
-            params: number[];
-            /**
-             * Lines
-             * @description Line name -> one value per bar in `bars` (null during warm-up).
-             */
-            lines: {
-                [key: string]: (number | null)[];
-            };
-            /**
-             * Profile
-             * @description Volume profile bins, lowest price first (`vp` only).
-             */
-            profile?: components["schemas"]["ProfileBinOut"][] | null;
-        };
-        /** InsiderOut */
-        InsiderOut: {
-            /** Insider Name */
-            insider_name: string;
-            /** Title */
-            title: string | null;
-            /**
-             * Transaction Date
-             * Format: date
-             */
-            transaction_date: string;
-            /**
-             * Code
-             * @description Form 4 transaction code.
-             */
-            code: string;
-            /** Code Label */
-            code_label: string;
-            /**
-             * Side
-             * @description buy (P), sell (S) or other (not counted as a signal).
-             * @enum {string}
-             */
-            side: "buy" | "sell" | "other";
-            /**
-             * Shares
-             * @description Signed: negative when shares were disposed of.
-             */
-            shares: number;
-            /** Price */
-            price: number | null;
-            /**
-             * Value
-             * @description |shares| × price.
-             */
-            value: number | null;
-            /** Shares After */
-            shares_after: number | null;
-            /** Filed At */
-            filed_at: string | null;
-            /** Accession */
-            accession: string | null;
-        };
-        /** InsidersOut */
-        InsidersOut: {
-            /** Symbol */
-            symbol: string;
-            /**
-             * As Of
-             * Format: date-time
-             */
-            as_of: string;
-            /**
-             * Transactions
-             * @description Newest trade first.
-             */
-            transactions: components["schemas"]["InsiderOut"][];
-            /**
-             * Covered From
-             * @description Oldest trade returned; the provider may cover less than 12 months.
-             */
-            covered_from: string | null;
-            /**
-             * Monthly
-             * @description Last 12 calendar months, oldest first.
-             */
-            monthly: components["schemas"]["MonthOut"][];
-            /**
-             * Net Value 12M
-             * @description Metric `insider_net_value` over 12 months.
-             */
-            net_value_12m: number;
-            /**
-             * Clusters
-             * @description Metric `insider_cluster_buy`, oldest first.
-             */
-            clusters: components["schemas"]["ClusterOut"][];
-        };
-        /** InsightOut */
-        InsightOut: {
-            /**
-             * Id
-             * @description Template id.
-             */
-            id: string;
-            category: components["schemas"]["Category"];
-            tone: components["schemas"]["Tone"];
-            /** Text */
-            text: string;
-            /**
-             * Score
-             * @description Salience in [0, 1]; the most salient come first.
-             */
-            score: number;
-            evidence: components["schemas"]["EvidenceOut"];
-            /**
-             * Values
-             * @description The numbers the sentence quotes, unrounded.
-             */
-            values: {
-                [key: string]: number;
-            };
-        };
-        /** InstitutionsOut */
-        InstitutionsOut: {
-            /** Symbol */
-            symbol: string;
-            /**
-             * As Of
-             * Format: date-time
-             */
-            as_of: string;
-            /**
-             * Period
-             * @description Latest complete quarter; None without data.
-             */
-            period: string | null;
-            /** Previous Period */
-            previous_period: string | null;
-            /**
-             * Holders
-             * @description Top 20 by shares.
-             */
-            holders: components["schemas"]["HolderOut"][];
-            /** Holder Count */
-            holder_count: number;
-            /**
-             * New Count
-             * @description Managers reporting a position for the first time.
-             */
-            new_count: number;
-            /**
-             * Sold Out Count
-             * @description Managers that reported one last quarter only.
-             */
-            sold_out_count: number;
-            /**
-             * Trend
-             * @description Every loaded complete quarter, oldest first.
-             */
-            trend: components["schemas"]["QuarterOut"][];
-            /**
-             * Matched
-             * @description 13F CUSIPs are matched to this company's securities.
-             */
-            matched: boolean;
-            /**
-             * Pending Cusips
-             * @description CUSIPs still waiting to be matched to tickers.
-             */
-            pending_cusips: number;
-            /**
-             * Datasets
-             * @description Labels of the loaded 13F data sets.
-             */
-            datasets: string[];
-        };
-        /** IntradayPoint */
-        IntradayPoint: {
-            /**
-             * T
-             * Format: date-time
-             * @description Bucket start (UTC).
-             */
-            t: string;
-            /** O */
-            o: number;
-            /** H */
-            h: number;
-            /** L */
-            l: number;
-            /** C */
-            c: number;
-            /** V */
-            v: number;
-        };
-        /** IntradaySeries */
-        IntradaySeries: {
-            /** Symbol */
-            symbol: string;
-            /** Security Id */
-            security_id: string;
-            tf: components["schemas"]["IntradayTf"];
-            adjust: components["schemas"]["Adjustment"];
-            /** Extended */
-            extended: boolean;
-            /**
-             * Start
-             * Format: date-time
-             */
-            start: string;
-            /**
-             * End
-             * Format: date-time
-             */
-            end: string;
-            /**
-             * Bars
-             * @description Oldest first.
-             */
-            bars: components["schemas"]["IntradayPoint"][];
-            /**
-             * Stored
-             * @description From the stored window; false for demo's simulated replay (not stored).
-             */
-            stored: boolean;
-            /**
-             * Window From
-             * @description Oldest time the window covers.
-             */
-            window_from: string | null;
-            /**
-             * Indicators
-             * @description Requested indicators, aligned with `bars`.
-             */
-            indicators?: components["schemas"]["IndicatorOut"][];
-        };
-        /**
-         * IntradayTf
-         * @enum {string}
-         */
-        IntradayTf: "1m" | "5m" | "15m" | "1h";
-        /** JobInfo */
-        JobInfo: {
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @description Job type, e.g. "sync_universe".
-             */
-            kind: string;
-            /** Label */
-            label: string;
-            /**
-             * Dataset
-             * @description Dataset it fills, e.g. "prices".
-             */
-            dataset?: string | null;
-            state: components["schemas"]["JobState"];
-            /**
-             * Done
-             * @default 0
-             */
-            done: number;
-            /**
-             * Total
-             * @description None while the size is unknown.
-             */
-            total?: number | null;
-            /**
-             * Unit
-             * @default items
-             */
-            unit: string;
-            /**
-             * Message
-             * @description Plain-language status; never a traceback.
-             * @default
-             */
-            message: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Started At */
-            started_at?: string | null;
-            /** Finished At */
-            finished_at?: string | null;
-            /** Eta Seconds */
-            eta_seconds?: number | null;
-            /** Next Run At */
-            next_run_at?: string | null;
-        };
-        /**
-         * JobState
-         * @enum {string}
-         */
-        JobState: "queued" | "running" | "succeeded" | "failed" | "skipped";
-        /** KeyStatsOut */
-        KeyStatsOut: {
-            /**
-             * As Of
-             * @description Last close the stats use.
-             */
-            as_of: string | null;
-            /** Price */
-            price?: number | null;
-            /** Stats */
-            stats: components["schemas"]["StatOut"][];
-        };
-        /**
-         * Kind
-         * @enum {string}
-         */
-        Kind: "sma" | "ema" | "bb" | "vwap" | "rsi" | "macd" | "atr" | "obv" | "vp" | "ha";
-        /** LastError */
-        LastError: {
-            /** Message */
-            message: string;
-            /**
-             * Outcome
-             * @description e.g. "auth_error", "rate_limited", "timeout".
-             */
-            outcome: string;
-            /**
-             * At
-             * Format: date-time
-             */
-            at: string;
-        };
-        /**
-         * MarketState
-         * @enum {string}
-         */
-        MarketState: "pre" | "open" | "post" | "closed";
-        /** MarketStatusOut */
-        MarketStatusOut: {
-            state: components["schemas"]["MarketState"];
-            /**
-             * Session
-             * Format: date
-             * @description Today if it trades, else the next trading day.
-             */
-            session: string;
-            /**
-             * Opens At
-             * Format: date-time
-             */
-            opens_at: string;
-            /**
-             * Closes At
-             * Format: date-time
-             */
-            closes_at: string;
-            /** Early Close */
-            early_close: boolean;
-            /** Holiday */
-            holiday: string | null;
-            /**
-             * Next Change
-             * Format: date-time
-             */
-            next_change: string;
-        };
-        /** Meta */
-        Meta: {
-            /**
-             * Provider
-             * @description Provider that served the data.
-             */
-            provider?: string | null;
-            /**
-             * Fetched At
-             * @description When the data was fetched.
-             */
-            fetched_at?: string | null;
-            /**
-             * Delayed
-             * @description True when data is not real-time.
-             * @default false
-             */
-            delayed: boolean;
-            /**
-             * Missing Capabilities
-             * @description Capabilities the feature needs that no configured provider offers.
-             */
-            missing_capabilities?: string[];
-        };
-        /** MetricOut */
-        MetricOut: {
-            /** Id */
-            id: string;
-            /** Version */
-            version: number;
-            /** Label */
-            label: string;
-            unit: components["schemas"]["Unit"];
-            /** Formula */
-            formula: string;
-            /** Description */
-            description: string;
-            /** Code */
-            code: string;
-        };
-        /** MonthOut */
-        MonthOut: {
-            /**
-             * Month
-             * Format: date
-             */
-            month: string;
-            /** Bought */
-            bought: number;
-            /** Sold */
-            sold: number;
-            /** Net */
-            net: number;
-        };
-        /** MultipleOut */
-        MultipleOut: {
-            /**
-             * Id
-             * @description Metric registry id.
-             */
-            id: string;
-            /**
-             * Points
-             * @description Weekly, oldest first, up to 10 years.
-             */
-            points: components["schemas"]["BandPointOut"][];
-            /** Current */
-            current: number | null;
-            /**
-             * Percentile 5Y
-             * @description Metric `multiple_percentile`, 5 years.
-             */
-            percentile_5y: number | null;
-            /** Percentile 10Y */
-            percentile_10y: number | null;
-        };
-        /** Onboarding */
-        Onboarding: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "new" | "demo" | "done";
-            /** Preset */
-            preset?: ("zero" | "starter" | "max" | "paid") | null;
-            /**
-             * Starter Lists
-             * @description Ids of the starter lists the user picked.
-             */
-            starter_lists: string[];
-            /**
-             * Tickers
-             * @description Tickers imported by paste or CSV.
-             */
-            tickers: string[];
-            /** Updated At */
-            updated_at?: string | null;
-            /** Available Lists */
-            available_lists: components["schemas"]["StarterListInfo"][];
-        };
-        /** OnboardingUpdate */
-        OnboardingUpdate: {
-            /** Status */
-            status?: ("new" | "demo" | "done") | null;
-            /** Preset */
-            preset?: ("zero" | "starter" | "max" | "paid") | null;
-            /** Starter Lists */
-            starter_lists?: string[] | null;
-            /** Tickers */
-            tickers?: string[] | null;
-        };
-        /** PctOut */
-        PctOut: {
-            /** Market Cap */
-            market_cap?: number | null;
-            /** Pe Ttm */
-            pe_ttm?: number | null;
-            /** Ps Ttm */
-            ps_ttm?: number | null;
-            /** Ev Ebitda */
-            ev_ebitda?: number | null;
-            /** Div Yield */
-            div_yield?: number | null;
-            /** Beta */
-            beta?: number | null;
-        };
-        /** PeerOut */
-        PeerOut: {
-            /** Symbol */
-            symbol: string;
-            /** Name */
-            name: string;
-            /**
-             * Is Subject
-             * @description True for the ticker being viewed.
-             */
-            is_subject: boolean;
-            /**
-             * Is Extra
-             * @description True for user-added peers (not auto-discovered).
-             */
-            is_extra: boolean;
-            /** Price */
-            price?: number | null;
-            /** Market Cap */
-            market_cap?: number | null;
-            /** Pe Ttm */
-            pe_ttm?: number | null;
-            /** Ps Ttm */
-            ps_ttm?: number | null;
-            /** Ev Ebitda */
-            ev_ebitda?: number | null;
-            /** Div Yield */
-            div_yield?: number | null;
-            /** Beta */
-            beta?: number | null;
-            /** @description Percentile rank (0–1) within the displayed peer set. */
-            pct: components["schemas"]["PctOut"];
-        };
-        /** PeersOut */
-        PeersOut: {
-            /** Symbol */
-            symbol: string;
-            /** Sector */
-            sector?: string | null;
-            /** Industry */
-            industry?: string | null;
-            /** Peers */
-            peers: components["schemas"]["PeerOut"][];
-            /**
-             * Auto Count
-             * @description Number of auto-discovered peers (excludes subject and extras).
-             */
-            auto_count: number;
-        };
-        /** PriorityUpdate */
-        PriorityUpdate: {
-            /**
-             * Providers
-             * @description Provider ids in order; empty resets to default.
-             */
-            providers: string[];
-        };
-        /** ProfileBinOut */
-        ProfileBinOut: {
-            /** Low */
-            low: number;
-            /** High */
-            high: number;
-            /** Volume */
-            volume: number;
-            /**
-             * Up Volume
-             * @description Volume from bars that closed at or above their open.
-             */
-            up_volume: number;
-        };
-        /** ProviderInfo */
-        ProviderInfo: {
-            /** Id */
-            id: string;
-            /** Display Name */
-            display_name: string;
-            /** Homepage */
-            homepage: string;
-            /** Signup Url */
-            signup_url: string | null;
-            /** Terms Url */
-            terms_url: string | null;
-            /** Version */
-            version: string;
-            /** Author */
-            author: string;
-            /** Requires Key */
-            requires_key: boolean;
-            state: components["schemas"]["ProviderState"];
-            /** Error */
-            error?: string | null;
-            /** Enabled */
-            enabled: boolean;
-            /** Fields */
-            fields: components["schemas"]["ConfigField"][];
-            /** Capabilities */
-            capabilities: components["schemas"]["CapabilityInfo"][];
-            /**
-             * Rate Limits
-             * @description Declared free-tier limits.
-             */
-            rate_limits: components["schemas"]["RateLimitInfo"][];
-            /** Budget */
-            budget: components["schemas"]["BudgetWindow"][];
-            /**
-             * Circuit
-             * @description "closed" (healthy), "open" or "half_open".
-             */
-            circuit: string;
-            /**
-             * Health
-             * @description off: not set up or disabled · rate_limited: a budget window is spent · degraded: recent failures or circuit open · healthy: otherwise.
-             * @enum {string}
-             */
-            health: "healthy" | "degraded" | "rate_limited" | "off";
-            last_error?: components["schemas"]["LastError"] | null;
-            last_test?: components["schemas"]["TestResult"] | null;
-        };
-        /** ProviderRows */
-        ProviderRows: {
-            /** Provider */
-            provider: string;
-            /** Rows */
-            rows: number;
-        };
-        /**
-         * ProviderState
-         * @enum {string}
-         */
-        ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
-        /** QuarterOut */
-        QuarterOut: {
-            /**
-             * Period
-             * Format: date
-             */
-            period: string;
-            /** Holders */
-            holders: number;
-            /** Shares */
-            shares: number;
-            /**
-             * Ownership
-             * @description Metric `inst_ownership` (fraction).
-             */
-            ownership: number | null;
-        };
-        /**
-         * QuoteMode
-         * @enum {string}
-         */
-        QuoteMode: "live" | "delayed" | "polling" | "demo";
-        /** QuoteOut */
-        QuoteOut: {
-            /** Symbol */
-            symbol: string;
-            /** Last */
-            last: number;
-            /**
-             * Ts
-             * Format: date-time
-             */
-            ts: string;
-            /** Bid */
-            bid?: number | null;
-            /** Ask */
-            ask?: number | null;
-            /** Open */
-            open?: number | null;
-            /** High */
-            high?: number | null;
-            /** Low */
-            low?: number | null;
-            /** Prev Close */
-            prev_close?: number | null;
-            /** Volume */
-            volume?: number | null;
-            /** Change */
-            change?: number | null;
-            /**
-             * Change Pct
-             * @description Fraction: 0.012 = +1.2%.
-             */
-            change_pct?: number | null;
-            /** Provider */
-            provider: string;
-            mode: components["schemas"]["QuoteMode"];
-            /**
-             * Badge
-             * @description Freshness label, e.g. "Live (IEX)" or "Polling 60s".
-             */
-            badge: string;
-            /** Venue */
-            venue?: string | null;
-        };
-        /** RateLimitInfo */
-        RateLimitInfo: {
-            /** Calls */
-            calls: number;
-            /**
-             * Window
-             * @description "second", "minute", "hour", "day" or "month".
-             */
-            window: string;
-        };
-        /** RiskDiffOut */
-        RiskDiffOut: {
-            filing: components["schemas"]["FilingOut"];
-            prior: components["schemas"]["FilingOut"];
-            /** Paragraphs */
-            paragraphs: components["schemas"]["DiffSentenceOut"][][];
-            /**
-             * Removed
-             * @description Sentences only in the prior report.
-             */
-            removed: string[];
-            /** Added */
-            added: number;
-            /** Edited */
-            edited: number;
-            /** Removed Count */
-            removed_count: number;
-            /** Unchanged */
-            unchanged: number;
-        };
-        /** RouteCandidate */
-        RouteCandidate: {
-            /** Id */
-            id: string;
-            /**
-             * Configured
-             * @description Set up and enabled, so it takes part in routing.
-             */
-            configured: boolean;
-        };
-        /** RunInfo */
-        RunInfo: {
-            state: components["schemas"]["JobState"];
-            /** Message */
-            message: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Finished At */
-            finished_at?: string | null;
-        };
-        /** ScheduleInfo */
-        ScheduleInfo: {
-            /** Kind */
-            kind: string;
-            /** Label */
-            label: string;
-            /** Dataset */
-            dataset?: string | null;
-            /**
-             * Cron
-             * @description Current cron (US/Eastern); None = runs on demand only.
-             */
-            cron: string | null;
-            /** Default Cron */
-            default_cron: string | null;
-            /** Enabled */
-            enabled: boolean;
-            /**
-             * Note
-             * @description What the job costs or brings.
-             */
-            note?: string | null;
-            /** Next Run At */
-            next_run_at?: string | null;
-            last_run?: components["schemas"]["RunInfo"] | null;
-        };
-        /** ScheduleUpdate */
-        ScheduleUpdate: {
-            /**
-             * Cron
-             * @description Five-field cron in US/Eastern, e.g. "0 6 * * 1-5".
-             */
-            cron?: string | null;
-            /** Enabled */
-            enabled?: boolean | null;
-            /**
-             * Reset
-             * @description Go back to the default schedule.
-             * @default false
-             */
-            reset: boolean;
-        };
-        /** SearchHitOut */
-        SearchHitOut: {
-            /** Symbol */
-            symbol: string;
-            /** Name */
-            name: string;
-            /** Exchange */
-            exchange?: string | null;
-            /**
-             * Type
-             * @description "common", "etf", "adr", …
-             */
-            type?: string | null;
-            /**
-             * Active
-             * @description False for delisted listings.
-             * @default true
-             */
-            active: boolean;
-            /**
-             * Match
-             * @description What matched: the ticker, an alias (brand or former ticker), or the name.
-             * @enum {string}
-             */
-            match: "ticker" | "alias" | "name";
-            /**
-             * Note
-             * @description Why an alias matched, e.g. "formerly FB" or "Google".
-             */
-            note?: string | null;
-        };
-        /** SectionOut */
-        SectionOut: {
-            /**
-             * Id
-             * @description "1A", "II-1A", "2.02"; "cover" or "document".
-             */
-            id: string;
-            /** Label */
-            label: string;
-            /** Text */
-            text: string;
-        };
-        /** SecurityOut */
-        SecurityOut: {
-            /** Symbol */
-            symbol: string;
-            /** Name */
-            name: string;
-            /** Exchange */
-            exchange?: string | null;
-            /**
-             * Type
-             * @description "common", "etf", "adr", …
-             */
-            type?: string | null;
-            /**
-             * Active
-             * @default true
-             */
-            active: boolean;
-            /** Delisted At */
-            delisted_at?: string | null;
-            /** Figi */
-            figi?: string | null;
-            /** Cik */
-            cik?: string | null;
-            /**
-             * Sector
-             * @description Open taxonomy sector name.
-             */
-            sector?: string | null;
-            /** Industry */
-            industry?: string | null;
-            /** Sic */
-            sic?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Website */
-            website?: string | null;
-            /** Employees */
-            employees?: number | null;
-            /** Ipo Date */
-            ipo_date?: string | null;
-            /** Profile Provider */
-            profile_provider?: string | null;
-            key_stats: components["schemas"]["KeyStatsOut"];
-        };
-        /** SharesPoint */
-        SharesPoint: {
-            /**
-             * As Of
-             * Format: date
-             */
-            as_of: string;
-            /** Shares */
-            shares: number;
-        };
-        /** SnapshotOut */
-        SnapshotOut: {
-            /** Symbol */
-            symbol: string;
-            /**
-             * As Of
-             * @description Last close the insights use.
-             */
-            as_of: string | null;
-            /**
-             * Insights
-             * @description Up to three, most salient first.
-             */
-            insights: components["schemas"]["InsightOut"][];
-        };
-        /** StarterListInfo */
-        StarterListInfo: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Description */
-            description: string;
-            /** Tickers */
-            tickers: string[];
-        };
-        /** StatOut */
-        StatOut: {
-            /**
-             * Id
-             * @description Metric id; definitions at `GET /api/v1/metrics`.
-             */
-            id: string;
-            /**
-             * Value
-             * @description None when what's stored can't give it.
-             */
-            value: number | null;
-        };
-        /**
-         * Statement
-         * @enum {string}
-         */
-        Statement: "income" | "balance" | "cash_flow";
-        /** StorageStatus */
-        StorageStatus: {
-            /** Sqlite */
-            sqlite: boolean;
-            /** Duckdb */
-            duckdb: boolean;
-        };
-        /** TestRequest */
-        TestRequest: {
-            /**
-             * Values
-             * @description Field name → value to try; others use saved/env.
-             */
-            values?: {
-                [key: string]: string;
-            };
-        };
-        /** TestResult */
-        TestResult: {
-            /** Ok */
-            ok: boolean;
-            /** Message */
-            message: string;
-            /** Latency Ms */
-            latency_ms?: number | null;
-            /** Plan */
-            plan?: string | null;
-            /**
-             * Tested At
-             * Format: date-time
-             */
-            tested_at: string;
-        };
-        /**
-         * Timeframe
-         * @enum {string}
-         */
-        Timeframe: "1d" | "1w" | "1M";
-        /**
-         * Tone
-         * @enum {string}
-         */
-        Tone: "positive" | "negative" | "neutral";
-        /**
-         * Unit
-         * @enum {string}
-         */
-        Unit: "usd" | "price" | "ratio" | "fraction" | "shares" | "number";
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
-        /** ValuationOut */
-        ValuationOut: {
-            /** Symbol */
-            symbol: string;
-            /**
-             * As Of
-             * @description Last close used.
-             */
-            as_of: string | null;
-            /** Price */
-            price: number | null;
-            /** Market Cap */
-            market_cap: number | null;
-            /** Enterprise Value */
-            enterprise_value: number | null;
-            /** Multiples */
-            multiples: components["schemas"]["MultipleOut"][];
-            dcf: components["schemas"]["DcfOut"] | null;
-            /**
-             * History From
-             * @description First stored daily bar.
-             */
-            history_from: string | null;
-        };
-        /**
-         * View
-         * @enum {string}
-         */
-        View: "annual" | "quarterly" | "ttm";
+  schemas: {
+    /**
+     * Adjustment
+     * @enum {string}
+     */
+    Adjustment: "raw" | "split" | "total";
+    /** BandPointOut */
+    BandPointOut: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Lower */
+      lower: number | null;
+      /**
+       * Mean
+       * @description Rolling 5-year mean (metric `multiple_band`).
+       */
+      mean: number | null;
+      /** Upper */
+      upper: number | null;
+      /** Value */
+      value: number | null;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** BarEvent */
+    BarEvent: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "split" | "dividend";
+      /**
+       * T
+       * Format: date
+       * @description Ex-date.
+       */
+      t: string;
+      /**
+       * Value
+       * @description Split: new shares per old share; dividend: cash per share.
+       */
+      value: number;
+    };
+    /** BarPoint */
+    BarPoint: {
+      /** C */
+      c: number;
+      /** H */
+      h: number;
+      /** L */
+      l: number;
+      /**
+       * Market Cap
+       * @description Raw close x shares outstanding known that day (issuer total).
+       */
+      market_cap?: number | null;
+      /** O */
+      o: number;
+      /**
+       * T
+       * Format: date
+       * @description Session date (weekly/monthly: the period's first session).
+       */
+      t: string;
+      /** V */
+      v: number;
+    };
+    /** BarSeries */
+    BarSeries: {
+      adjust: components["schemas"]["Adjustment"];
+      /**
+       * Adjusted By Actions
+       * @description Splits/dividends are known (else split/total equal raw).
+       */
+      adjusted_by_actions: boolean;
+      /**
+       * Bars
+       * @description Oldest first.
+       */
+      bars: components["schemas"]["BarPoint"][];
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Events
+       * @description Splits and dividends in the range (chart markers).
+       */
+      events?: components["schemas"]["BarEvent"][];
+      /**
+       * History Complete
+       * @description Backfill reached the provider's first bar.
+       */
+      history_complete: boolean;
+      /**
+       * History From
+       * @description Oldest stored session.
+       */
+      history_from: string | null;
+      /**
+       * Indicators
+       * @description Requested indicators, aligned with `bars`.
+       */
+      indicators?: components["schemas"]["IndicatorOut"][];
+      /** Security Id */
+      security_id: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+      /** Symbol */
+      symbol: string;
+      tf: components["schemas"]["Timeframe"];
+    };
+    /**
+     * Basis
+     * @enum {string}
+     */
+    Basis: "latest" | "original";
+    /** BootstrapItem */
+    BootstrapItem: {
+      /**
+       * Available
+       * @description A job exists for this dataset in this version.
+       */
+      available: boolean;
+      /** Dataset */
+      dataset: string;
+      /** @description Latest job filling this dataset. */
+      job?: components["schemas"]["JobInfo"] | null;
+      /** Label */
+      label: string;
+    };
+    /** BudgetWindow */
+    BudgetWindow: {
+      /** Limit */
+      limit: number;
+      /**
+       * Resets At
+       * Format: date-time
+       */
+      resets_at: string;
+      /** Used */
+      used: number;
+      /** Window */
+      window: string;
+    };
+    /** CapabilityInfo */
+    CapabilityInfo: {
+      /** Capability */
+      capability: string;
+      /** Latency */
+      latency: string;
+      /**
+       * Notes
+       * @default
+       */
+      notes: string;
+      /** Quality */
+      quality: number;
+      /**
+       * Restricted
+       * @description Skipped for now: the provider's plan lacks it.
+       */
+      restricted: boolean;
+    };
+    /** CapabilityRoute */
+    CapabilityRoute: {
+      /**
+       * Candidates
+       * @description Every installed provider of this capability, in routing order.
+       */
+      candidates: components["schemas"]["RouteCandidate"][];
+      /** Capability */
+      capability: string;
+      /**
+       * Custom
+       * @description True when the user set this order in Settings.
+       */
+      custom: boolean;
+      /**
+       * Providers
+       * @description Configured providers, in the order they're tried.
+       */
+      providers: string[];
+    };
+    /**
+     * Category
+     * @enum {string}
+     */
+    Category: "trend" | "performance" | "activity" | "fundamentals";
+    /** CheckInfo */
+    CheckInfo: {
+      /**
+       * Failed
+       * @description Rows failing the check (0 = passing).
+       */
+      failed: number;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+    };
+    /** ClusterOut */
+    ClusterOut: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /** Insiders */
+      insiders: string[];
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
+    /** ConfigField */
+    ConfigField: {
+      /** Env Var */
+      env_var: string;
+      /** Name */
+      name: string;
+      /** Required */
+      required: boolean;
+      /** Secret */
+      secret: boolean;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "env" | "saved" | "none";
+      /**
+       * Value
+       * @description Current value of non-secret fields.
+       */
+      value?: string | null;
+    };
+    /** ConfigUpdate */
+    ConfigUpdate: {
+      /** Enabled */
+      enabled?: boolean | null;
+      /**
+       * Values
+       * @description Field name → new value; null or empty removes it.
+       */
+      values?: {
+        [key: string]: string | null;
+      };
+    };
+    /** DatasetHealth */
+    DatasetHealth: {
+      /** Checks */
+      checks: components["schemas"]["CheckInfo"][];
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** @description Latest job filling this dataset. */
+      job?: components["schemas"]["JobInfo"] | null;
+      /** Label */
+      label: string;
+      /**
+       * Latest
+       * @description Newest value by the dataset's time column.
+       */
+      latest: string | null;
+      /**
+       * Max Age Hours
+       * @description Older than this counts as stale.
+       */
+      max_age_hours: number | null;
+      /** Providers */
+      providers: components["schemas"]["ProviderRows"][];
+      /** Rows */
+      rows: number;
+      /**
+       * Status
+       * @description "ok", "stale", "failing", "empty", or "demo" (served from the bundled demo dataset, nothing stored yet).
+       */
+      status: string;
+      /**
+       * Sync Available
+       * @description A job can refresh this dataset now.
+       */
+      sync_available: boolean;
+    };
+    /** DcfOut */
+    DcfOut: {
+      /** Beta */
+      beta: number;
+      /**
+       * Cash
+       * @description Cash, equivalents and short-term investments.
+       */
+      cash: number;
+      /** Cost Of Debt */
+      cost_of_debt: number;
+      /** Debt */
+      debt: number;
+      /** Erp */
+      erp: number;
+      /**
+       * Fcff
+       * @description TTM free cash flow to the firm (`fcff_ttm`).
+       */
+      fcff: number | null;
+      /**
+       * Growth
+       * @description Default revenue growth for years 1-5.
+       */
+      growth: number;
+      /**
+       * Growth 5Y
+       * @description Historical revenue CAGR (about 5 years).
+       */
+      growth_5y: number | null;
+      /**
+       * Growth Source
+       * @enum {string}
+       */
+      growth_source: "history" | "default";
+      /**
+       * Implied Growth
+       * @description Reverse DCF (`reverse_dcf_growth`) at the default WACC.
+       */
+      implied_growth: number | null;
+      /**
+       * Margin
+       * @description FCFF / revenue (TTM).
+       */
+      margin: number | null;
+      /**
+       * Revenue
+       * @description TTM revenue, the model's base year.
+       */
+      revenue: number | null;
+      /** Risk Free */
+      risk_free: number;
+      /**
+       * Risk Free Source
+       * @enum {string}
+       */
+      risk_free_source: "fred" | "default";
+      /** Shares */
+      shares: number | null;
+      /** Tax Rate */
+      tax_rate: number;
+      /** Terminal Growth */
+      terminal_growth: number;
+      /** Wacc */
+      wacc: number;
+    };
+    /** DiffSentenceOut */
+    DiffSentenceOut: {
+      /**
+       * Prior
+       * @description Prior wording of an edited sentence.
+       */
+      prior?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "same" | "added" | "edited";
+      /** Text */
+      text: string;
+    };
+    /** DocumentOut */
+    DocumentOut: {
+      /** @description The prior 10-K the risk-factor diff compares with (10-K only). */
+      diff_against: components["schemas"]["FilingOut"] | null;
+      filing: components["schemas"]["FilingOut"];
+      /**
+       * Risk Section
+       * @description Id of the Risk Factors section, if found.
+       */
+      risk_section: string | null;
+      /** Sections */
+      sections: components["schemas"]["SectionOut"][];
+    };
+    /** EarningsCalendarOut */
+    EarningsCalendarOut: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /** Events */
+      events: components["schemas"]["EarningsEventOut"][];
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
+    /** EarningsEventOut */
+    EarningsEventOut: {
+      /** Eps Estimate */
+      eps_estimate?: number | null;
+      /** Estimated */
+      estimated: boolean;
+      /** Fiscal Period End */
+      fiscal_period_end?: string | null;
+      /**
+       * Report Date
+       * Format: date
+       */
+      report_date: string;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Time
+       * @enum {string}
+       */
+      time: "bmo" | "amc" | "dmh" | "unknown";
+    };
+    /** Envelope[BarSeries] */
+    Envelope_BarSeries_: {
+      data: components["schemas"]["BarSeries"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[EarningsCalendarOut] */
+    Envelope_EarningsCalendarOut_: {
+      data: components["schemas"]["EarningsCalendarOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[FeedStatusOut] */
+    Envelope_FeedStatusOut_: {
+      data: components["schemas"]["FeedStatusOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[FilingsOut] */
+    Envelope_FilingsOut_: {
+      data: components["schemas"]["FilingsOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[FundamentalsTable] */
+    Envelope_FundamentalsTable_: {
+      data: components["schemas"]["FundamentalsTable"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[Health] */
+    Envelope_Health_: {
+      data: components["schemas"]["Health"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[InsidersOut] */
+    Envelope_InsidersOut_: {
+      data: components["schemas"]["InsidersOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[InstitutionsOut] */
+    Envelope_InstitutionsOut_: {
+      data: components["schemas"]["InstitutionsOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[IntradaySeries] */
+    Envelope_IntradaySeries_: {
+      data: components["schemas"]["IntradaySeries"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[MarketStatusOut] */
+    Envelope_MarketStatusOut_: {
+      data: components["schemas"]["MarketStatusOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[Onboarding] */
+    Envelope_Onboarding_: {
+      data: components["schemas"]["Onboarding"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[PeersOut] */
+    Envelope_PeersOut_: {
+      data: components["schemas"]["PeersOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[RiskDiffOut] */
+    Envelope_RiskDiffOut_: {
+      data: components["schemas"]["RiskDiffOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[SecurityOut] */
+    Envelope_SecurityOut_: {
+      data: components["schemas"]["SecurityOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[SnapshotOut] */
+    Envelope_SnapshotOut_: {
+      data: components["schemas"]["SnapshotOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[Union[DocumentOut, NoneType]] */
+    Envelope_Union_DocumentOut__NoneType__: {
+      data: components["schemas"]["DocumentOut"] | null;
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[ValuationOut] */
+    Envelope_ValuationOut_: {
+      data: components["schemas"]["ValuationOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[BootstrapItem]] */
+    Envelope_list_BootstrapItem__: {
+      /** Data */
+      data: components["schemas"]["BootstrapItem"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[CapabilityRoute]] */
+    Envelope_list_CapabilityRoute__: {
+      /** Data */
+      data: components["schemas"]["CapabilityRoute"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[DatasetHealth]] */
+    Envelope_list_DatasetHealth__: {
+      /** Data */
+      data: components["schemas"]["DatasetHealth"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[JobInfo]] */
+    Envelope_list_JobInfo__: {
+      /** Data */
+      data: components["schemas"]["JobInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[MetricOut]] */
+    Envelope_list_MetricOut__: {
+      /** Data */
+      data: components["schemas"]["MetricOut"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[ProviderInfo]] */
+    Envelope_list_ProviderInfo__: {
+      /** Data */
+      data: components["schemas"]["ProviderInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[QuoteOut]] */
+    Envelope_list_QuoteOut__: {
+      /** Data */
+      data: components["schemas"]["QuoteOut"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[ScheduleInfo]] */
+    Envelope_list_ScheduleInfo__: {
+      /** Data */
+      data: components["schemas"]["ScheduleInfo"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[list[SearchHitOut]] */
+    Envelope_list_SearchHitOut__: {
+      /** Data */
+      data: components["schemas"]["SearchHitOut"][];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** EvidenceOut */
+    EvidenceOut: {
+      /**
+       * Compare
+       * @description Symbols to overlay on the chart.
+       */
+      compare: string[];
+      /**
+       * Indicators
+       * @description Chart indicators to switch on (`ind` specs).
+       */
+      indicators: string[];
+      /**
+       * Metric
+       * @description Metric registry id the claim rests on.
+       */
+      metric: string | null;
+      /**
+       * Range
+       * @description Chart range, e.g. `1Y`.
+       */
+      range: string | null;
+      /**
+       * Tab
+       * @description Ticker-page tab that shows the evidence.
+       */
+      tab: string;
+    };
+    /** FeedStatusOut */
+    FeedStatusOut: {
+      /**
+       * Error
+       * @description Last stream error, if the stream is down.
+       */
+      error: string | null;
+      /** @description None: no quotes are being followed. */
+      mode: components["schemas"]["QuoteMode"] | null;
+      /** Poll Provider */
+      poll_provider: string | null;
+      /** Poll Seconds */
+      poll_seconds: number | null;
+      /** Polled */
+      polled: number;
+      /**
+       * Provider
+       * @description Streaming provider.
+       */
+      provider: string | null;
+      /** Streamed */
+      streamed: number;
+    };
+    /** FilingOut */
+    FilingOut: {
+      /** Accession */
+      accession: string;
+      /** Description */
+      description: string | null;
+      /**
+       * Filed At
+       * Format: date-time
+       * @description Accepted by the SEC.
+       */
+      filed_at: string;
+      /** Form */
+      form: string;
+      /** @description Type-filter group (EQ-80). */
+      group: components["schemas"]["FormGroup"];
+      /** Period Of Report */
+      period_of_report: string | null;
+      /**
+       * Url
+       * @description The primary document on sec.gov.
+       */
+      url: string;
+    };
+    /** FilingsOut */
+    FilingsOut: {
+      /**
+       * Filings
+       * @description Newest first.
+       */
+      filings: components["schemas"]["FilingOut"][];
+      /** Symbol */
+      symbol: string;
+    };
+    /**
+     * FormGroup
+     * @enum {string}
+     */
+    FormGroup:
+      | "annual"
+      | "quarterly"
+      | "current"
+      | "proxy"
+      | "insider"
+      | "ownership"
+      | "registration"
+      | "other";
+    /** FundamentalCell */
+    FundamentalCell: {
+      /** Accession */
+      accession?: string | null;
+      /**
+       * Derived
+       * @description Computed (e.g. Q4 = year - Q1..Q3), not reported.
+       */
+      derived: boolean;
+      /**
+       * Filed At
+       * Format: date-time
+       * @description When this value became public (latest filing).
+       */
+      filed_at: string;
+      /**
+       * First Filed At
+       * Format: date-time
+       * @description When this period was first reported.
+       */
+      first_filed_at: string;
+      /** Form */
+      form?: string | null;
+      /** Provider */
+      provider: string;
+      /**
+       * Restated
+       * @description Differs from the value first reported.
+       */
+      restated: boolean;
+      /**
+       * Source
+       * @description XBRL concept the value came from, or "derived".
+       */
+      source: string;
+      /** Value */
+      value: number;
+    };
+    /** FundamentalPeriod */
+    FundamentalPeriod: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Start
+       * @description None for balance-sheet instants.
+       */
+      start?: string | null;
+    };
+    /** FundamentalRow */
+    FundamentalRow: {
+      /**
+       * Common Size
+       * @description Share of revenue (income, cash flow) or of total assets (balance sheet), metric `common_size`.
+       */
+      common_size: (number | null)[];
+      /** Item */
+      item: string;
+      /** Label */
+      label: string;
+      /** Note */
+      note?: string | null;
+      /** Unit */
+      unit: string;
+      /**
+       * Values
+       * @description One per period, newest first.
+       */
+      values: (components["schemas"]["FundamentalCell"] | null)[];
+      /**
+       * Yoy
+       * @description Change vs the period ending a year earlier (metric `yoy_change`).
+       */
+      yoy: (number | null)[];
+    };
+    /** FundamentalsTable */
+    FundamentalsTable: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      basis: components["schemas"]["Basis"];
+      /** Issuer Id */
+      issuer_id: string;
+      period: components["schemas"]["View"];
+      /** Periods */
+      periods: components["schemas"]["FundamentalPeriod"][];
+      /** Rows */
+      rows: components["schemas"]["FundamentalRow"][];
+      /**
+       * Shares Outstanding
+       * @description Cover-page shares outstanding (dei), oldest first.
+       */
+      shares_outstanding: components["schemas"]["SharesPoint"][];
+      statement: components["schemas"]["Statement"];
+      /** Symbol */
+      symbol: string;
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
+    };
+    /** Health */
+    Health: {
+      /** Configured Providers */
+      configured_providers: string[];
+      /**
+       * Mode
+       * @description "demo" when no provider keys are configured, else "live".
+       */
+      mode: string;
+      /**
+       * Status
+       * @description "ok" when all checks pass, otherwise "degraded".
+       */
+      status: string;
+      storage: components["schemas"]["StorageStatus"];
+      /** Version */
+      version: string;
+    };
+    /** HolderOut */
+    HolderOut: {
+      /**
+       * Change
+       * @description Metric `inst_holder_change`.
+       */
+      change: number;
+      /**
+       * Change Pct
+       * @description Change ÷ previous shares; None when new or unreported.
+       */
+      change_pct: number | null;
+      /** Filer Cik */
+      filer_cik: string;
+      /** Filer Name */
+      filer_name: string;
+      /** Shares */
+      shares: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "added" | "reduced" | "unchanged" | "unreported";
+      /**
+       * Value Usd
+       * @description Market value the manager reported at quarter end.
+       */
+      value_usd: number;
+    };
+    /** IndicatorOut */
+    IndicatorOut: {
+      /**
+       * Id
+       * @description Canonical spec, defaults filled in (`bb` -> `bb:20:2`).
+       */
+      id: string;
+      kind: components["schemas"]["Kind"];
+      /**
+       * Lines
+       * @description Line name -> one value per bar in `bars` (null during warm-up).
+       */
+      lines: {
+        [key: string]: (number | null)[];
+      };
+      /** Params */
+      params: number[];
+      /**
+       * Profile
+       * @description Volume profile bins, lowest price first (`vp` only).
+       */
+      profile?: components["schemas"]["ProfileBinOut"][] | null;
+    };
+    /** InsiderOut */
+    InsiderOut: {
+      /** Accession */
+      accession: string | null;
+      /**
+       * Code
+       * @description Form 4 transaction code.
+       */
+      code: string;
+      /** Code Label */
+      code_label: string;
+      /** Filed At */
+      filed_at: string | null;
+      /** Insider Name */
+      insider_name: string;
+      /** Price */
+      price: number | null;
+      /**
+       * Shares
+       * @description Signed: negative when shares were disposed of.
+       */
+      shares: number;
+      /** Shares After */
+      shares_after: number | null;
+      /**
+       * Side
+       * @description buy (P), sell (S) or other (not counted as a signal).
+       * @enum {string}
+       */
+      side: "buy" | "sell" | "other";
+      /** Title */
+      title: string | null;
+      /**
+       * Transaction Date
+       * Format: date
+       */
+      transaction_date: string;
+      /**
+       * Value
+       * @description |shares| × price.
+       */
+      value: number | null;
+    };
+    /** InsidersOut */
+    InsidersOut: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /**
+       * Clusters
+       * @description Metric `insider_cluster_buy`, oldest first.
+       */
+      clusters: components["schemas"]["ClusterOut"][];
+      /**
+       * Covered From
+       * @description Oldest trade returned; the provider may cover less than 12 months.
+       */
+      covered_from: string | null;
+      /**
+       * Monthly
+       * @description Last 12 calendar months, oldest first.
+       */
+      monthly: components["schemas"]["MonthOut"][];
+      /**
+       * Net Value 12M
+       * @description Metric `insider_net_value` over 12 months.
+       */
+      net_value_12m: number;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Transactions
+       * @description Newest trade first.
+       */
+      transactions: components["schemas"]["InsiderOut"][];
+    };
+    /** InsightOut */
+    InsightOut: {
+      category: components["schemas"]["Category"];
+      evidence: components["schemas"]["EvidenceOut"];
+      /**
+       * Id
+       * @description Template id.
+       */
+      id: string;
+      /**
+       * Score
+       * @description Salience in [0, 1]; the most salient come first.
+       */
+      score: number;
+      /** Text */
+      text: string;
+      tone: components["schemas"]["Tone"];
+      /**
+       * Values
+       * @description The numbers the sentence quotes, unrounded.
+       */
+      values: {
+        [key: string]: number;
+      };
+    };
+    /** InstitutionsOut */
+    InstitutionsOut: {
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /**
+       * Datasets
+       * @description Labels of the loaded 13F data sets.
+       */
+      datasets: string[];
+      /** Holder Count */
+      holder_count: number;
+      /**
+       * Holders
+       * @description Top 20 by shares.
+       */
+      holders: components["schemas"]["HolderOut"][];
+      /**
+       * Matched
+       * @description 13F CUSIPs are matched to this company's securities.
+       */
+      matched: boolean;
+      /**
+       * New Count
+       * @description Managers reporting a position for the first time.
+       */
+      new_count: number;
+      /**
+       * Pending Cusips
+       * @description CUSIPs still waiting to be matched to tickers.
+       */
+      pending_cusips: number;
+      /**
+       * Period
+       * @description Latest complete quarter; None without data.
+       */
+      period: string | null;
+      /** Previous Period */
+      previous_period: string | null;
+      /**
+       * Sold Out Count
+       * @description Managers that reported one last quarter only.
+       */
+      sold_out_count: number;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Trend
+       * @description Every loaded complete quarter, oldest first.
+       */
+      trend: components["schemas"]["QuarterOut"][];
+    };
+    /** IntradayPoint */
+    IntradayPoint: {
+      /** C */
+      c: number;
+      /** H */
+      h: number;
+      /** L */
+      l: number;
+      /** O */
+      o: number;
+      /**
+       * T
+       * Format: date-time
+       * @description Bucket start (UTC).
+       */
+      t: string;
+      /** V */
+      v: number;
+    };
+    /** IntradaySeries */
+    IntradaySeries: {
+      adjust: components["schemas"]["Adjustment"];
+      /**
+       * Bars
+       * @description Oldest first.
+       */
+      bars: components["schemas"]["IntradayPoint"][];
+      /**
+       * End
+       * Format: date-time
+       */
+      end: string;
+      /** Extended */
+      extended: boolean;
+      /**
+       * Indicators
+       * @description Requested indicators, aligned with `bars`.
+       */
+      indicators?: components["schemas"]["IndicatorOut"][];
+      /** Security Id */
+      security_id: string;
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string;
+      /**
+       * Stored
+       * @description From the stored window; false for demo's simulated replay (not stored).
+       */
+      stored: boolean;
+      /** Symbol */
+      symbol: string;
+      tf: components["schemas"]["IntradayTf"];
+      /**
+       * Window From
+       * @description Oldest time the window covers.
+       */
+      window_from: string | null;
+    };
+    /**
+     * IntradayTf
+     * @enum {string}
+     */
+    IntradayTf: "1m" | "5m" | "15m" | "1h";
+    /** JobInfo */
+    JobInfo: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Dataset
+       * @description Dataset it fills, e.g. "prices".
+       */
+      dataset?: string | null;
+      /**
+       * Done
+       * @default 0
+       */
+      done: number;
+      /** Eta Seconds */
+      eta_seconds?: number | null;
+      /** Finished At */
+      finished_at?: string | null;
+      /** Id */
+      id: string;
+      /**
+       * Kind
+       * @description Job type, e.g. "sync_universe".
+       */
+      kind: string;
+      /** Label */
+      label: string;
+      /**
+       * Message
+       * @description Plain-language status; never a traceback.
+       * @default
+       */
+      message: string;
+      /** Next Run At */
+      next_run_at?: string | null;
+      /** Started At */
+      started_at?: string | null;
+      state: components["schemas"]["JobState"];
+      /**
+       * Total
+       * @description None while the size is unknown.
+       */
+      total?: number | null;
+      /**
+       * Unit
+       * @default items
+       */
+      unit: string;
+    };
+    /**
+     * JobState
+     * @enum {string}
+     */
+    JobState: "queued" | "running" | "succeeded" | "failed" | "skipped";
+    /** KeyStatsOut */
+    KeyStatsOut: {
+      /**
+       * As Of
+       * @description Last close the stats use.
+       */
+      as_of: string | null;
+      /** Price */
+      price?: number | null;
+      /** Stats */
+      stats: components["schemas"]["StatOut"][];
+    };
+    /**
+     * Kind
+     * @enum {string}
+     */
+    Kind: "sma" | "ema" | "bb" | "vwap" | "rsi" | "macd" | "atr" | "obv" | "vp" | "ha";
+    /** LastError */
+    LastError: {
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+      /** Message */
+      message: string;
+      /**
+       * Outcome
+       * @description e.g. "auth_error", "rate_limited", "timeout".
+       */
+      outcome: string;
+    };
+    /**
+     * MarketState
+     * @enum {string}
+     */
+    MarketState: "pre" | "open" | "post" | "closed";
+    /** MarketStatusOut */
+    MarketStatusOut: {
+      /**
+       * Closes At
+       * Format: date-time
+       */
+      closes_at: string;
+      /** Early Close */
+      early_close: boolean;
+      /** Holiday */
+      holiday: string | null;
+      /**
+       * Next Change
+       * Format: date-time
+       */
+      next_change: string;
+      /**
+       * Opens At
+       * Format: date-time
+       */
+      opens_at: string;
+      /**
+       * Session
+       * Format: date
+       * @description Today if it trades, else the next trading day.
+       */
+      session: string;
+      state: components["schemas"]["MarketState"];
+    };
+    /** Meta */
+    Meta: {
+      /**
+       * Delayed
+       * @description True when data is not real-time.
+       * @default false
+       */
+      delayed: boolean;
+      /**
+       * Fetched At
+       * @description When the data was fetched.
+       */
+      fetched_at?: string | null;
+      /**
+       * Missing Capabilities
+       * @description Capabilities the feature needs that no configured provider offers.
+       */
+      missing_capabilities?: string[];
+      /**
+       * Provider
+       * @description Provider that served the data.
+       */
+      provider?: string | null;
+    };
+    /** MetricOut */
+    MetricOut: {
+      /** Code */
+      code: string;
+      /** Description */
+      description: string;
+      /** Formula */
+      formula: string;
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      unit: components["schemas"]["Unit"];
+      /** Version */
+      version: number;
+    };
+    /** MonthOut */
+    MonthOut: {
+      /** Bought */
+      bought: number;
+      /**
+       * Month
+       * Format: date
+       */
+      month: string;
+      /** Net */
+      net: number;
+      /** Sold */
+      sold: number;
+    };
+    /** MultipleOut */
+    MultipleOut: {
+      /** Current */
+      current: number | null;
+      /**
+       * Id
+       * @description Metric registry id.
+       */
+      id: string;
+      /** Percentile 10Y */
+      percentile_10y: number | null;
+      /**
+       * Percentile 5Y
+       * @description Metric `multiple_percentile`, 5 years.
+       */
+      percentile_5y: number | null;
+      /**
+       * Points
+       * @description Weekly, oldest first, up to 10 years.
+       */
+      points: components["schemas"]["BandPointOut"][];
+    };
+    /** Onboarding */
+    Onboarding: {
+      /** Available Lists */
+      available_lists: components["schemas"]["StarterListInfo"][];
+      /** Preset */
+      preset?: ("zero" | "starter" | "max" | "paid") | null;
+      /**
+       * Starter Lists
+       * @description Ids of the starter lists the user picked.
+       */
+      starter_lists: string[];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "demo" | "done";
+      /**
+       * Tickers
+       * @description Tickers imported by paste or CSV.
+       */
+      tickers: string[];
+      /** Updated At */
+      updated_at?: string | null;
+    };
+    /** OnboardingUpdate */
+    OnboardingUpdate: {
+      /** Preset */
+      preset?: ("zero" | "starter" | "max" | "paid") | null;
+      /** Starter Lists */
+      starter_lists?: string[] | null;
+      /** Status */
+      status?: ("new" | "demo" | "done") | null;
+      /** Tickers */
+      tickers?: string[] | null;
+    };
+    /** PctOut */
+    PctOut: {
+      /** Beta */
+      beta?: number | null;
+      /** Div Yield */
+      div_yield?: number | null;
+      /** Ev Ebitda */
+      ev_ebitda?: number | null;
+      /** Market Cap */
+      market_cap?: number | null;
+      /** Pe Ttm */
+      pe_ttm?: number | null;
+      /** Ps Ttm */
+      ps_ttm?: number | null;
+    };
+    /** PeerOut */
+    PeerOut: {
+      /** Beta */
+      beta?: number | null;
+      /** Div Yield */
+      div_yield?: number | null;
+      /** Ev Ebitda */
+      ev_ebitda?: number | null;
+      /**
+       * Is Extra
+       * @description True for user-added peers (not auto-discovered).
+       */
+      is_extra: boolean;
+      /**
+       * Is Subject
+       * @description True for the ticker being viewed.
+       */
+      is_subject: boolean;
+      /** Market Cap */
+      market_cap?: number | null;
+      /** Name */
+      name: string;
+      /** @description Percentile rank (0-1) within the displayed peer set. */
+      pct: components["schemas"]["PctOut"];
+      /** Pe Ttm */
+      pe_ttm?: number | null;
+      /** Price */
+      price?: number | null;
+      /** Ps Ttm */
+      ps_ttm?: number | null;
+      /** Symbol */
+      symbol: string;
+    };
+    /** PeersOut */
+    PeersOut: {
+      /**
+       * Auto Count
+       * @description Number of auto-discovered peers (excludes subject and extras).
+       */
+      auto_count: number;
+      /** Industry */
+      industry?: string | null;
+      /** Peers */
+      peers: components["schemas"]["PeerOut"][];
+      /** Sector */
+      sector?: string | null;
+      /** Symbol */
+      symbol: string;
+    };
+    /** PriorityUpdate */
+    PriorityUpdate: {
+      /**
+       * Providers
+       * @description Provider ids in order; empty resets to default.
+       */
+      providers: string[];
+    };
+    /** ProfileBinOut */
+    ProfileBinOut: {
+      /** High */
+      high: number;
+      /** Low */
+      low: number;
+      /**
+       * Up Volume
+       * @description Volume from bars that closed at or above their open.
+       */
+      up_volume: number;
+      /** Volume */
+      volume: number;
+    };
+    /** ProviderInfo */
+    ProviderInfo: {
+      /** Author */
+      author: string;
+      /** Budget */
+      budget: components["schemas"]["BudgetWindow"][];
+      /** Capabilities */
+      capabilities: components["schemas"]["CapabilityInfo"][];
+      /**
+       * Circuit
+       * @description "closed" (healthy), "open" or "half_open".
+       */
+      circuit: string;
+      /** Display Name */
+      display_name: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Error */
+      error?: string | null;
+      /** Fields */
+      fields: components["schemas"]["ConfigField"][];
+      /**
+       * Health
+       * @description off: not set up or disabled · rate_limited: a budget window is spent · degraded: recent failures or circuit open · healthy: otherwise.
+       * @enum {string}
+       */
+      health: "healthy" | "degraded" | "rate_limited" | "off";
+      /** Homepage */
+      homepage: string;
+      /** Id */
+      id: string;
+      last_error?: components["schemas"]["LastError"] | null;
+      last_test?: components["schemas"]["TestResult"] | null;
+      /**
+       * Rate Limits
+       * @description Declared free-tier limits.
+       */
+      rate_limits: components["schemas"]["RateLimitInfo"][];
+      /** Requires Key */
+      requires_key: boolean;
+      /** Signup Url */
+      signup_url: string | null;
+      state: components["schemas"]["ProviderState"];
+      /** Terms Url */
+      terms_url: string | null;
+      /** Version */
+      version: string;
+    };
+    /** ProviderRows */
+    ProviderRows: {
+      /** Provider */
+      provider: string;
+      /** Rows */
+      rows: number;
+    };
+    /**
+     * ProviderState
+     * @enum {string}
+     */
+    ProviderState: "ready" | "missing_config" | "invalid_config" | "disabled" | "unreadable";
+    /** QuarterOut */
+    QuarterOut: {
+      /** Holders */
+      holders: number;
+      /**
+       * Ownership
+       * @description Metric `inst_ownership` (fraction).
+       */
+      ownership: number | null;
+      /**
+       * Period
+       * Format: date
+       */
+      period: string;
+      /** Shares */
+      shares: number;
+    };
+    /**
+     * QuoteMode
+     * @enum {string}
+     */
+    QuoteMode: "live" | "delayed" | "polling" | "demo";
+    /** QuoteOut */
+    QuoteOut: {
+      /** Ask */
+      ask?: number | null;
+      /**
+       * Badge
+       * @description Freshness label, e.g. "Live (IEX)" or "Polling 60s".
+       */
+      badge: string;
+      /** Bid */
+      bid?: number | null;
+      /** Change */
+      change?: number | null;
+      /**
+       * Change Pct
+       * @description Fraction: 0.012 = +1.2%.
+       */
+      change_pct?: number | null;
+      /** High */
+      high?: number | null;
+      /** Last */
+      last: number;
+      /** Low */
+      low?: number | null;
+      mode: components["schemas"]["QuoteMode"];
+      /** Open */
+      open?: number | null;
+      /** Prev Close */
+      prev_close?: number | null;
+      /** Provider */
+      provider: string;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Ts
+       * Format: date-time
+       */
+      ts: string;
+      /** Venue */
+      venue?: string | null;
+      /** Volume */
+      volume?: number | null;
+    };
+    /** RateLimitInfo */
+    RateLimitInfo: {
+      /** Calls */
+      calls: number;
+      /**
+       * Window
+       * @description "second", "minute", "hour", "day" or "month".
+       */
+      window: string;
+    };
+    /** RiskDiffOut */
+    RiskDiffOut: {
+      /** Added */
+      added: number;
+      /** Edited */
+      edited: number;
+      filing: components["schemas"]["FilingOut"];
+      /** Paragraphs */
+      paragraphs: components["schemas"]["DiffSentenceOut"][][];
+      prior: components["schemas"]["FilingOut"];
+      /**
+       * Removed
+       * @description Sentences only in the prior report.
+       */
+      removed: string[];
+      /** Removed Count */
+      removed_count: number;
+      /** Unchanged */
+      unchanged: number;
+    };
+    /** RouteCandidate */
+    RouteCandidate: {
+      /**
+       * Configured
+       * @description Set up and enabled, so it takes part in routing.
+       */
+      configured: boolean;
+      /** Id */
+      id: string;
+    };
+    /** RunInfo */
+    RunInfo: {
+      /** Finished At */
+      finished_at?: string | null;
+      /** Message */
+      message: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      state: components["schemas"]["JobState"];
+    };
+    /** ScheduleInfo */
+    ScheduleInfo: {
+      /**
+       * Cron
+       * @description Current cron (US/Eastern); None = runs on demand only.
+       */
+      cron: string | null;
+      /** Dataset */
+      dataset?: string | null;
+      /** Default Cron */
+      default_cron: string | null;
+      /** Enabled */
+      enabled: boolean;
+      /** Kind */
+      kind: string;
+      /** Label */
+      label: string;
+      last_run?: components["schemas"]["RunInfo"] | null;
+      /** Next Run At */
+      next_run_at?: string | null;
+      /**
+       * Note
+       * @description What the job costs or brings.
+       */
+      note?: string | null;
+    };
+    /** ScheduleUpdate */
+    ScheduleUpdate: {
+      /**
+       * Cron
+       * @description Five-field cron in US/Eastern, e.g. "0 6 * * 1-5".
+       */
+      cron?: string | null;
+      /** Enabled */
+      enabled?: boolean | null;
+      /**
+       * Reset
+       * @description Go back to the default schedule.
+       * @default false
+       */
+      reset: boolean;
+    };
+    /** SearchHitOut */
+    SearchHitOut: {
+      /**
+       * Active
+       * @description False for delisted listings.
+       * @default true
+       */
+      active: boolean;
+      /** Exchange */
+      exchange?: string | null;
+      /**
+       * Match
+       * @description What matched: the ticker, an alias (brand or former ticker), or the name.
+       * @enum {string}
+       */
+      match: "ticker" | "alias" | "name";
+      /** Name */
+      name: string;
+      /**
+       * Note
+       * @description Why an alias matched, e.g. "formerly FB" or "Google".
+       */
+      note?: string | null;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Type
+       * @description "common", "etf", "adr", …
+       */
+      type?: string | null;
+    };
+    /** SectionOut */
+    SectionOut: {
+      /**
+       * Id
+       * @description "1A", "II-1A", "2.02"; "cover" or "document".
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Text */
+      text: string;
+    };
+    /** SecurityOut */
+    SecurityOut: {
+      /**
+       * Active
+       * @default true
+       */
+      active: boolean;
+      /** Cik */
+      cik?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Delisted At */
+      delisted_at?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Employees */
+      employees?: number | null;
+      /** Exchange */
+      exchange?: string | null;
+      /** Figi */
+      figi?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Ipo Date */
+      ipo_date?: string | null;
+      key_stats: components["schemas"]["KeyStatsOut"];
+      /** Name */
+      name: string;
+      /** Profile Provider */
+      profile_provider?: string | null;
+      /**
+       * Sector
+       * @description Open taxonomy sector name.
+       */
+      sector?: string | null;
+      /** Sic */
+      sic?: string | null;
+      /** Symbol */
+      symbol: string;
+      /**
+       * Type
+       * @description "common", "etf", "adr", …
+       */
+      type?: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /** SharesPoint */
+    SharesPoint: {
+      /**
+       * As Of
+       * Format: date
+       */
+      as_of: string;
+      /** Shares */
+      shares: number;
+    };
+    /** SnapshotOut */
+    SnapshotOut: {
+      /**
+       * As Of
+       * @description Last close the insights use.
+       */
+      as_of: string | null;
+      /**
+       * Insights
+       * @description Up to three, most salient first.
+       */
+      insights: components["schemas"]["InsightOut"][];
+      /** Symbol */
+      symbol: string;
+    };
+    /** StarterListInfo */
+    StarterListInfo: {
+      /** Description */
+      description: string;
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Tickers */
+      tickers: string[];
+    };
+    /** StatOut */
+    StatOut: {
+      /**
+       * Id
+       * @description Metric id; definitions at `GET /api/v1/metrics`.
+       */
+      id: string;
+      /**
+       * Value
+       * @description None when what's stored can't give it.
+       */
+      value: number | null;
+    };
+    /**
+     * Statement
+     * @enum {string}
+     */
+    Statement: "income" | "balance" | "cash_flow";
+    /** StorageStatus */
+    StorageStatus: {
+      /** Duckdb */
+      duckdb: boolean;
+      /** Sqlite */
+      sqlite: boolean;
+    };
+    /** TestRequest */
+    TestRequest: {
+      /**
+       * Values
+       * @description Field name → value to try; others use saved/env.
+       */
+      values?: {
+        [key: string]: string;
+      };
+    };
+    /** TestResult */
+    TestResult: {
+      /** Latency Ms */
+      latency_ms?: number | null;
+      /** Message */
+      message: string;
+      /** Ok */
+      ok: boolean;
+      /** Plan */
+      plan?: string | null;
+      /**
+       * Tested At
+       * Format: date-time
+       */
+      tested_at: string;
+    };
+    /**
+     * Timeframe
+     * @enum {string}
+     */
+    Timeframe: "1d" | "1w" | "1M";
+    /**
+     * Tone
+     * @enum {string}
+     */
+    Tone: "positive" | "negative" | "neutral";
+    /**
+     * Unit
+     * @enum {string}
+     */
+    Unit: "usd" | "price" | "ratio" | "fraction" | "shares" | "number";
+    /** ValidationError */
+    ValidationError: {
+      /** Context */
+      ctx?: Record<string, never>;
+      /** Input */
+      input?: unknown;
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+    };
+    /** ValuationOut */
+    ValuationOut: {
+      /**
+       * As Of
+       * @description Last close used.
+       */
+      as_of: string | null;
+      dcf: components["schemas"]["DcfOut"] | null;
+      /** Enterprise Value */
+      enterprise_value: number | null;
+      /**
+       * History From
+       * @description First stored daily bar.
+       */
+      history_from: string | null;
+      /** Market Cap */
+      market_cap: number | null;
+      /** Multiples */
+      multiples: components["schemas"]["MultipleOut"][];
+      /** Price */
+      price: number | null;
+      /** Symbol */
+      symbol: string;
+    };
+    /**
+     * View
+     * @enum {string}
+     */
+    View: "annual" | "quarterly" | "ttm";
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    getHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_Health_"];
-                };
-            };
-        };
+  getBars: {
+    parameters: {
+      query?: {
+        tf?: components["schemas"]["Timeframe"];
+        adjust?: components["schemas"]["Adjustment"];
+        /** @description Default: one year before `to`. */
+        from?: string | null;
+        /** @description Default: the last close. */
+        to?: string | null;
+        /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
+        ind?: string[];
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
     };
-    getCapabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_CapabilityRoute__"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_BarSeries_"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    listProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_ProviderInfo__"];
-                };
-            };
-        };
+  };
+  getIntradayBars: {
+    parameters: {
+      query?: {
+        tf?: components["schemas"]["IntradayTf"];
+        adjust?: components["schemas"]["Adjustment"];
+        /** @description Include pre- and after-market minutes (04:00-20:00 ET). */
+        extended?: boolean;
+        /** @description Default: depends on `tf`. */
+        from?: string | null;
+        /** @description Default: now. */
+        to?: string | null;
+        /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
+        ind?: string[];
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
     };
-    testProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider_id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TestRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_IntradaySeries_"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TestResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    updateProviderConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfigUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getEarningsCalendar: {
+    parameters: {
+      query: {
+        /** @description First date of the window (inclusive). */
+        start: string;
+        /** @description Last date of the window (inclusive). */
+        end: string;
+        /** @description Comma-separated symbols to filter. Empty = all tracked. */
+        symbols?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    clearProviderConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider_id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_EarningsCalendarOut_"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    setCapabilityPriority: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                capability: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PriorityUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string[];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getCapabilities: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getOnboarding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_Onboarding_"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_CapabilityRoute__"];
         };
+      };
     };
-    updateOnboarding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OnboardingUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_Onboarding_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  setCapabilityPriority: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        capability: string;
+      };
+      cookie?: never;
     };
-    listJobs: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_JobInfo__"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PriorityUpdate"];
+      };
     };
-    getBootstrap: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
-                };
-            };
+        content: {
+          "application/json": string[];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    startBootstrap: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
-                };
-            };
-        };
+  };
+  listDatasets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    listJobSchedules: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_ScheduleInfo__"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_DatasetHealth__"];
         };
+      };
     };
-    updateJobSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kind: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  syncDataset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        dataset_id: string;
+      };
+      cookie?: never;
     };
-    runJobNow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kind: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["JobInfo"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    listDatasets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_DatasetHealth__"];
-                };
-            };
-        };
+  };
+  getFilings: {
+    parameters: {
+      query?: {
+        /** @description Only filings accepted by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
     };
-    syncDataset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                dataset_id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_FilingsOut_"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    getFundamentals: {
-        parameters: {
-            query?: {
-                statement?: components["schemas"]["Statement"];
-                period?: components["schemas"]["View"];
-                /** @description Only filings public by the end of this day (ET). */
-                as_of?: string | null;
-                limit?: number;
-                /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
-                basis?: components["schemas"]["Basis"];
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_FundamentalsTable_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getFilingDocument: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+        accession: string;
+      };
+      cookie?: never;
     };
-    exportFundamentals: {
-        parameters: {
-            query?: {
-                statement?: components["schemas"]["Statement"];
-                period?: components["schemas"]["View"];
-                /** @description Only filings public by the end of this day (ET). */
-                as_of?: string | null;
-                limit?: number;
-                /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
-                basis?: components["schemas"]["Basis"];
-                format?: "csv" | "xlsx";
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                    "text/csv": unknown;
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_Union_DocumentOut__NoneType__"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    getValuation: {
-        parameters: {
-            query?: {
-                /** @description Value as known at the end of this day (ET). */
-                as_of?: string | null;
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_ValuationOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getRiskFactorDiff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+        accession: string;
+      };
+      cookie?: never;
     };
-    getFilings: {
-        parameters: {
-            query?: {
-                /** @description Only filings accepted by the end of this day (ET). */
-                as_of?: string | null;
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_FilingsOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_RiskDiffOut_"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    getFilingDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                symbol: string;
-                accession: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_Union_DocumentOut__NoneType__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getFundamentals: {
+    parameters: {
+      query?: {
+        statement?: components["schemas"]["Statement"];
+        period?: components["schemas"]["View"];
+        /** @description Only filings public by the end of this day (ET). */
+        as_of?: string | null;
+        limit?: number;
+        /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
+        basis?: components["schemas"]["Basis"];
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
     };
-    getRiskFactorDiff: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                symbol: string;
-                accession: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_RiskDiffOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_FundamentalsTable_"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    getInsiders: {
-        parameters: {
-            query?: {
-                /** @description Only Form 4s public by the end of this day (ET). */
-                as_of?: string | null;
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_InsidersOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  exportFundamentals: {
+    parameters: {
+      query?: {
+        statement?: components["schemas"]["Statement"];
+        period?: components["schemas"]["View"];
+        /** @description Only filings public by the end of this day (ET). */
+        as_of?: string | null;
+        limit?: number;
+        /** @description `latest`: restatements applied (standardized); `original`: each period as first reported. */
+        basis?: components["schemas"]["Basis"];
+        format?: "csv" | "xlsx";
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
     };
-    getInstitutions: {
-        parameters: {
-            query?: {
-                /** @description Only 13F reports filed by the end of this day (ET). */
-                as_of?: string | null;
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_InstitutionsOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": unknown;
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+          "text/csv": unknown;
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    getPeers: {
-        parameters: {
-            query?: {
-                /** @description Comma-separated symbols to add to the peer set. */
-                extra?: string | null;
-                /** @description Comma-separated symbols to remove from the auto peer set. */
-                exclude?: string | null;
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_PeersOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  getHealth: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getBars: {
-        parameters: {
-            query?: {
-                tf?: components["schemas"]["Timeframe"];
-                adjust?: components["schemas"]["Adjustment"];
-                /** @description Default: one year before `to`. */
-                from?: string | null;
-                /** @description Default: the last close. */
-                to?: string | null;
-                /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
-                ind?: string[];
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_BarSeries_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_Health_"];
         };
+      };
     };
-    getIntradayBars: {
-        parameters: {
-            query?: {
-                tf?: components["schemas"]["IntradayTf"];
-                adjust?: components["schemas"]["Adjustment"];
-                /** @description Include pre- and after-market minutes (04:00-20:00 ET). */
-                extended?: boolean;
-                /** @description Default: depends on `tf`. */
-                from?: string | null;
-                /** @description Default: now. */
-                to?: string | null;
-                /** @description Indicators as `kind[:param...]`: sma:20, ema:20, bb:20:2, vwap, rsi:14, macd:12:26:9, atr:14, obv, vp:24, ha (Heikin-Ashi). Repeat or comma-separate; at most 8. Values are computed with enough earlier bars to warm up. */
-                ind?: string[];
-            };
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_IntradaySeries_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  listJobs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getQuotes: {
-        parameters: {
-            query: {
-                /** @description Comma-separated, e.g. AAPL,MSFT. */
-                symbols: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_QuoteOut__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_JobInfo__"];
         };
+      };
     };
-    getQuoteFeed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_FeedStatusOut_"];
-                };
-            };
-        };
+  };
+  getBootstrap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getMarketStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_MarketStatusOut_"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
         };
+      };
     };
-    searchSecurities: {
-        parameters: {
-            query: {
-                /** @description Ticker or name. */
-                q: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_SearchHitOut__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  startBootstrap: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getSecurity: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_SecurityOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_BootstrapItem__"];
         };
+      };
     };
-    getSecuritySnapshot: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_SnapshotOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  listJobSchedules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    getMetrics: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_list_MetricOut__"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_ScheduleInfo__"];
         };
+      };
     };
+  };
+  updateJobSchedule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScheduleUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  runJobNow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getMarketStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_MarketStatusOut_"];
+        };
+      };
+    };
+  };
+  getMetrics: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_MetricOut__"];
+        };
+      };
+    };
+  };
+  getOnboarding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_Onboarding_"];
+        };
+      };
+    };
+  };
+  updateOnboarding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OnboardingUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_Onboarding_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getInsiders: {
+    parameters: {
+      query?: {
+        /** @description Only Form 4s public by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_InsidersOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getInstitutions: {
+    parameters: {
+      query?: {
+        /** @description Only 13F reports filed by the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_InstitutionsOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getPeers: {
+    parameters: {
+      query?: {
+        /** @description Comma-separated symbols to add to the peer set. */
+        extra?: string | null;
+        /** @description Comma-separated symbols to remove from the auto peer set. */
+        exclude?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_PeersOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  listProviders: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_ProviderInfo__"];
+        };
+      };
+    };
+  };
+  updateProviderConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfigUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProviderInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  clearProviderConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProviderInfo"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  testProvider: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getQuotes: {
+    parameters: {
+      query: {
+        /** @description Comma-separated, e.g. AAPL,MSFT. */
+        symbols: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_QuoteOut__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getQuoteFeed: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_FeedStatusOut_"];
+        };
+      };
+    };
+  };
+  searchSecurities: {
+    parameters: {
+      query: {
+        /** @description Ticker or name. */
+        q: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_list_SearchHitOut__"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getSecurity: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_SecurityOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getSecuritySnapshot: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_SnapshotOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getValuation: {
+    parameters: {
+      query?: {
+        /** @description Value as known at the end of this day (ET). */
+        as_of?: string | null;
+      };
+      header?: never;
+      path: {
+        symbol: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_ValuationOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
 }

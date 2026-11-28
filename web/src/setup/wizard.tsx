@@ -28,6 +28,7 @@ import {
 } from "./presets";
 import { ProviderRow } from "./provider-row";
 import { parseTickers } from "./tickers";
+import { useWatchlistStore } from "../watchlists/store";
 
 export const STEPS = [
   { id: "preset", label: "Choose a preset" },
@@ -416,7 +417,7 @@ function StartStep({ selection }: { selection: TrackSelection }) {
         <li className="tabular-nums">
           {selection.lists.length} starter list{selection.lists.length === 1 ? "" : "s"} ·{" "}
           {selection.tickers.length} imported ticker{selection.tickers.length === 1 ? "" : "s"}
-          <span className="text-tertiary"> — they appear as watchlists in a coming update.</span>
+          <span className="text-tertiary"> — added to Watchlists on finish.</span>
         </li>
       </ul>
     </div>
@@ -450,6 +451,7 @@ export function Wizard({ search }: { search: WizardSearch }) {
   const navigate = useNavigate();
   const onboarding = useOnboarding();
   const update = useUpdateOnboarding();
+  const seedWatchlists = useWatchlistStore((s) => s.seedFromOnboarding);
   const step: StepId = search.step ?? "preset";
   const preset = presetById(search.preset ?? onboarding.data?.preset ?? undefined);
   const [selection, setSelection] = useState<TrackSelection | null>(null);
@@ -462,7 +464,14 @@ export function Wizard({ search }: { search: WizardSearch }) {
     void navigate({ to: "/setup", search: { step: next, preset: preset.id, ...extra } });
   const finish = async () => {
     try {
-      await update.mutateAsync({ status: "done" });
+      const state = await update.mutateAsync({ status: "done" });
+      // Seed local watchlists from chosen starter lists (idempotent)
+      const availableLists = onboarding.data?.available_lists ?? [];
+      const chosenIds = new Set(state.starter_lists ?? []);
+      seedWatchlists(
+        availableLists.filter((l) => chosenIds.has(l.id)),
+        state.tickers ?? [],
+      );
     } finally {
       void navigate({ to: "/" });
     }

@@ -24,7 +24,6 @@ import {
 
 import { type PeerRow, usePeers } from "../lib/api/use-peers";
 import { useMetrics } from "../lib/api/use-security";
-import { Toggle } from "./controls";
 
 // ---- Peer preferences -------------------------------------------------------------------
 
