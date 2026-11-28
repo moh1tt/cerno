@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -44,8 +45,36 @@ from cerno.jobs.tracker import JobTracker
 from cerno.providers import build_provider_layer
 from cerno.quotes.service import QuoteService
 from cerno.search.service import SearchService
-from cerno.storage import open_storage
+from cerno.storage import Storage, open_storage
 from cerno.storage.watched import watched_symbols
+
+
+async def _auto_start_market_analytics(tracker: JobTracker, storage: Storage) -> None:
+    """On startup: if daily bars exist but derived market analytics are empty, compute them now.
+
+    This covers installs that completed the setup wizard (so bar_1d is populated) but have
+    never waited for the 20:30/20:45 nightly schedule.  Markets page would otherwise show
+    empty Breadth and Factor Monitor sections indefinitely.
+    """
+    with storage.duck.cursor() as cur:
+        row_bars = cur.execute("SELECT COUNT(*) FROM bar_1d").fetchone()
+        row_breadth = cur.execute("SELECT COUNT(*) FROM breadth_snapshot").fetchone()
+        row_fret = cur.execute("SELECT COUNT(*) FROM factor_return").fetchone()
+    has_bars = bool(row_bars and row_bars[0])
+    has_breadth = bool(row_breadth and row_breadth[0])
+    has_factor_ret = bool(row_fret and row_fret[0])
+
+    if not has_bars:
+        return
+
+    for kind, is_populated in (
+        ("compute_breadth", has_breadth),
+        ("compute_factor_returns", has_factor_ret),
+    ):
+        if not is_populated:
+            defn = tracker.definitions.get(kind)
+            if defn:
+                await tracker.launch(defn)
 
 
 def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> FastAPI:
@@ -65,6 +94,10 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
         scheduler = JobScheduler(app.state.jobs, storage.sessions)
         app.state.scheduler = scheduler
         scheduler.start()
+        _startup = asyncio.create_task(
+            _auto_start_market_analytics(app.state.jobs, storage)
+        )
+        _startup.add_done_callback(lambda _: None)  # keep reference until done
         hub: ws.Hub = app.state.hub
         quotes = QuoteService(
             providers, hub.publish, hub.active_channels, lambda: watched_symbols(storage),

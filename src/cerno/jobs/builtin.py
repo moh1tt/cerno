@@ -28,7 +28,7 @@ from cerno.jobs import (
 from cerno.jobs import (
     graph as graph_job,
 )
-from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
+from cerno.jobs.tracker import JobDefinition, JobHandle, JobInfo, JobState, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
     apply_plan,
@@ -1038,6 +1038,21 @@ def register_builtin_jobs(
             if tracker.latest(job.kind) is None:
                 await tracker.launch(job)
 
+    breadth_job = compute_breadth(storage)
+    factor_ret_job = compute_factor_returns(storage)
+    _chain_tasks: set[asyncio.Task[object]] = set()
+
+    def _on_factors_succeeded(info: JobInfo) -> None:
+        """After compute_factors succeeds, kick off breadth + factor L/S returns if not yet run."""
+        if info.kind != "compute_factors" or info.state is not JobState.SUCCEEDED:
+            return
+        loop = asyncio.get_event_loop()
+        for defn in (breadth_job, factor_ret_job):
+            if tracker.latest(defn.kind) is None:
+                t: asyncio.Task[object] = loop.create_task(tracker.launch(defn))
+                _chain_tasks.add(t)
+                t.add_done_callback(_chain_tasks.discard)
+
     tracker.register(sync_universe(layer, storage, then=then_enrich))
     tracker.register(classification)
     tracker.register(identification)
@@ -1049,8 +1064,9 @@ def register_builtin_jobs(
     tracker.register(sync_news(layer, storage))
     tracker.register(enrich_docs(storage))
     tracker.register(compute_factors(storage))
-    tracker.register(compute_breadth(storage))
-    tracker.register(compute_factor_returns(storage))
+    tracker.register(breadth_job)
+    tracker.register(factor_ret_job)
     tracker.register(refresh_screener(storage))
     tracker.register(evaluate_alerts(storage))
     tracker.register(ingest_graph(storage))
+    tracker.listen(_on_factors_succeeded)
