@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * Graph Explorer page (P2-07, RG-1..RG-4).
- * Entity search → ego graph canvas (Sigma.js) + table of counterparties.
- * Clicking an edge opens the evidence panel.
+ * Graph Explorer page (P2-07/P3-03, RG-1..RG-9).
+ * Entity search → ego graph / table / sankey / exposure / shock / concentration / lead-lag.
  */
 import { useState } from "react";
 
@@ -12,15 +11,31 @@ import {
   type GraphEdge,
   useEgoGraph,
   useEntitySearch,
+  useGraphSankey,
   useGraphStats,
   useGraphTable,
 } from "../lib/api/use-graph";
+import { ConcentrationPanel } from "./concentration-panel";
 import { EgoGraphCanvas } from "./ego-graph";
 import { EvidencePanel } from "./evidence-panel";
+import { ExposureView } from "./exposure-view";
 import { GraphTableView } from "./table-view";
+import { LeadLagPanel } from "./lead-lag-panel";
+import { SankeyView } from "./sankey-view";
+import { ShockSimulator } from "./shock-simulator";
 
-type View = "graph" | "table";
+type View = "graph" | "table" | "sankey" | "exposure" | "shock" | "concentration" | "lead-lag";
 type Direction = "both" | "upstream" | "downstream";
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: "graph", label: "Graph" },
+  { id: "table", label: "Table" },
+  { id: "sankey", label: "Sankey" },
+  { id: "exposure", label: "Exposure" },
+  { id: "shock", label: "Shock sim" },
+  { id: "concentration", label: "Concentration" },
+  { id: "lead-lag", label: "Lead-lag" },
+];
 
 // ---------------------------------------------------------------------------
 // Entity search combobox
@@ -80,7 +95,7 @@ function EntitySearch({
 }
 
 // ---------------------------------------------------------------------------
-// Direction tabs
+// Direction tabs (only shown for graph/table views)
 // ---------------------------------------------------------------------------
 
 function DirectionTabs({
@@ -116,37 +131,6 @@ function DirectionTabs({
 }
 
 // ---------------------------------------------------------------------------
-// View toggle (graph / table)
-// ---------------------------------------------------------------------------
-
-function ViewToggle({
-  value,
-  onChange,
-}: {
-  value: View;
-  onChange: (v: View) => void;
-}) {
-  return (
-    <div className="flex gap-1 rounded-md border border-border bg-surface p-0.5">
-      {(["graph", "table"] as View[]).map((v) => (
-        <button
-          key={v}
-          onClick={() => onChange(v)}
-          className={cn(
-            "rounded px-3 py-1 text-xs font-medium capitalize transition-colors",
-            value === v
-              ? "bg-surface-raised text-primary"
-              : "text-secondary hover:text-primary",
-          )}
-        >
-          {v}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
 
@@ -155,7 +139,6 @@ export function GraphPage() {
   const [ticker, setTicker] = useState("");
   const [direction, setDirection] = useState<Direction>("both");
   const [view, setView] = useState<View>("graph");
-  // Store selection with snapshot of ticker+direction so it auto-clears on change.
   const [edgeSel, setEdgeSel] = useState<{
     ticker: string;
     direction: Direction;
@@ -166,6 +149,7 @@ export function GraphPage() {
 
   const egoQuery = useEgoGraph(ticker, direction);
   const tableQuery = useGraphTable(ticker);
+  const sankeyQuery = useGraphSankey(ticker);
 
   const stats = statsQuery.data;
   const noDataset = !statsQuery.isLoading && stats?.entities === 0;
@@ -183,16 +167,18 @@ export function GraphPage() {
     );
   }
 
+  const showDirectionTabs = ticker && (view === "graph" || view === "table");
+
   return (
     <div className="flex h-full flex-col gap-4 p-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3">
-        <EntitySearch value={ticker} onChange={setTicker} />
-        {ticker && (
-          <>
-            <DirectionTabs value={direction} onChange={setDirection} />
-            <ViewToggle value={view} onChange={setView} />
-          </>
+        <EntitySearch
+          value={ticker}
+          onChange={(t) => { setTicker(t); setEdgeSel(null); }}
+        />
+        {showDirectionTabs && (
+          <DirectionTabs value={direction} onChange={setDirection} />
         )}
         {stats && (
           <span className="ml-auto text-xs text-secondary">
@@ -200,6 +186,25 @@ export function GraphPage() {
           </span>
         )}
       </div>
+
+      {/* View tabs — only shown when an entity is selected */}
+      {ticker && (
+        <div className="flex gap-1 overflow-x-auto border-b border-subtle">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => setView(v.id)}
+              className={cn(
+                "-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 text-dense",
+                "whitespace-nowrap text-secondary hover:text-primary",
+                view === v.id && "border-brand font-medium text-primary",
+              )}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Content */}
       {!ticker ? (
@@ -211,25 +216,29 @@ export function GraphPage() {
         <div className="flex min-h-0 flex-1 gap-4">
           {/* Main panel */}
           <div className="flex min-w-0 flex-1 flex-col gap-4">
-            {egoQuery.isLoading && view === "graph" && (
-              <Skeleton className="h-96 w-full rounded-md" />
-            )}
-            {egoQuery.error && (
-              <ErrorState title="Entity not found" detail={`No entity found for "${ticker}"`} />
+
+            {/* Ego graph */}
+            {view === "graph" && (
+              <>
+                {egoQuery.isLoading && <Skeleton className="h-96 w-full rounded-md" />}
+                {egoQuery.error && (
+                  <ErrorState title="Entity not found" detail={`No entity found for "${ticker}"`} />
+                )}
+                {egoQuery.data && (
+                  <div className="relative h-96 overflow-hidden rounded-md border border-border bg-surface">
+                    <EgoGraphCanvas
+                      data={egoQuery.data}
+                      onEdgeClick={(edge) => setEdgeSel({ ticker, direction, edge })}
+                    />
+                    <div className="pointer-events-none absolute bottom-2 left-2 text-xs text-secondary">
+                      Click an edge to view SEC evidence
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
-            {egoQuery.data && view === "graph" && (
-              <div className="relative h-96 overflow-hidden rounded-md border border-border bg-surface">
-                <EgoGraphCanvas
-                  data={egoQuery.data}
-                  onEdgeClick={(edge) => setEdgeSel({ ticker, direction, edge })}
-                />
-                <div className="pointer-events-none absolute bottom-2 left-2 text-xs text-secondary">
-                  Click an edge to view SEC evidence
-                </div>
-              </div>
-            )}
-
+            {/* Table view */}
             {view === "table" && (
               <GraphTableView
                 rows={tableQuery.data?.rows ?? []}
@@ -237,10 +246,31 @@ export function GraphPage() {
                 ticker={ticker}
               />
             )}
+
+            {/* Sankey view */}
+            {view === "sankey" && (
+              <>
+                {sankeyQuery.isLoading && <Skeleton className="h-96 w-full rounded-md" />}
+                {sankeyQuery.error && <ErrorState detail="Could not load Sankey data." />}
+                {sankeyQuery.data && <SankeyView data={sankeyQuery.data.data} />}
+              </>
+            )}
+
+            {/* Tier-2/3 exposure */}
+            {view === "exposure" && <ExposureView ticker={ticker} />}
+
+            {/* Shock simulator */}
+            {view === "shock" && <ShockSimulator ticker={ticker} />}
+
+            {/* Concentration risk flags */}
+            {view === "concentration" && <ConcentrationPanel ticker={ticker} />}
+
+            {/* Lead-lag monitor */}
+            {view === "lead-lag" && <LeadLagPanel ticker={ticker} />}
           </div>
 
-          {/* Evidence panel (right side when an edge is selected) */}
-          {selectedEdge && egoQuery.data && (
+          {/* Evidence panel — right side when edge is selected in graph view */}
+          {selectedEdge && view === "graph" && egoQuery.data && (
             <div className="w-80 shrink-0">
               <EvidencePanel
                 edge={selectedEdge}

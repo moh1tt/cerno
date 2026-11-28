@@ -10,3 +10,8 @@
 {"id":"cik:0001652044","name":"Alphabet Inc.","kind":"issuer","ticker":"GOOGL","country":"US"}
 {"id":"cik:0000050863","name":"Intel Corporation","kind":"issuer","ticker":"INTC","country":"US"}
 {"id":"org:foxconn","name":"Hon Hai Precision Industry Co., Ltd. (Foxconn)","kind":"private","ticker":null,"country":"TW"}
+{"id":"cik:0000798354","name":"Broadcom Inc.","kind":"issuer","ticker":"AVGO","country":"US"}
+{"id":"cik:0000723254","name":"Micron Technology, Inc.","kind":"issuer","ticker":"MU","country":"US"}
+{"id":"cik:0000707179","name":"Lam Research Corporation","kind":"issuer","ticker":"LRCX","country":"US"}
+{"id":"org:skhynix","name":"SK Hynix Inc.","kind":"private","ticker":null,"country":"KR"}
+{"id":"cik:0000732834","name":"Applied Materials, Inc.","kind":"issuer","ticker":"AMAT","country":"US"}
