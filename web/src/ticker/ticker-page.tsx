@@ -36,6 +36,7 @@ import { ChartTab } from "./chart-tab";
 import { FilingsTab } from "./filings-tab";
 import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
+import { FactorsTab } from "./factors-tab";
 import { NewsTab } from "./news-tab";
 import { OwnershipTab } from "./ownership-tab";
 import { PeersTab } from "./peers-tab";
@@ -215,7 +216,7 @@ function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] 
   const newsQuery = useTickerNews(symbol, { limit: 3 });
   const hasNews =
     !missing.includes("news.headlines") &&
-    (newsQuery.data?.items.length ?? 0) > 0;
+    (newsQuery.data?.items?.length ?? 0) > 0;
 
   return (
     <aside aria-label="Signals" className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
@@ -479,6 +480,11 @@ export function TickerPage({
         />
       ) : current.id === "peers" ? (
         <PeersTab symbol={security.symbol} isFund={security.type === "etf"} />
+      ) : current.id === "factors" ? (
+        <FactorsTab
+          symbol={security.symbol}
+          missingCapabilities={query.data?.meta?.missing_capabilities ?? []}
+        />
       ) : current.id === "news" ? (
         <NewsTab
           symbol={security.symbol}

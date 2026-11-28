@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.institutions import store as f13
-from cerno.jobs import bars, classify, enrich, filings, fundamentals, identify, intraday, news
+from cerno.jobs import bars, classify, enrich, factor, filings, fundamentals, identify, intraday, news
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -872,6 +872,27 @@ def sync_news(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
+def compute_factors(storage: Storage) -> JobDefinition:
+    """Nightly factor computation: momentum, low-vol, size, value, quality, growth (P2-03)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Computing factor scores")
+        n = await factor.compute_factor_scores(storage)
+        if n == 0:
+            await handle.skip("No price data yet; runs once daily prices are synced")
+            return ""
+        return f"{n:,} factor score{'s' if n != 1 else ''} written"
+
+    return JobDefinition(
+        "compute_factors",
+        "Factor scores",
+        None,
+        run,
+        schedule="0 20 * * 1-5",  # 8 PM ET Mon-Fri, after market close + data delivery
+        retries=0,
+    )
+
+
 def enrich_docs(storage: Storage) -> JobDefinition:
     """Lexicon-tier enrichment of unenriched news documents (P2-02, NS-2/3)."""
 
@@ -922,3 +943,4 @@ def register_builtin_jobs(
     tracker.register(sync_13f(layer, storage))
     tracker.register(sync_news(layer, storage))
     tracker.register(enrich_docs(storage))
+    tracker.register(compute_factors(storage))
