@@ -39,7 +39,7 @@ function FactorPicker({
   const grouped: Record<string, typeof factors> = {};
   for (const f of factors) {
     if (!grouped[f.group]) grouped[f.group] = [];
-    grouped[f.group]!.push(f);
+    (grouped[f.group] as typeof factors).push(f);
   }
 
   return (

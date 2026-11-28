@@ -65,6 +65,9 @@ openfigi = "cerno.providers.builtin.openfigi:OpenFigiProvider"
 marketaux = "cerno.providers.builtin.marketaux:MarketauxProvider"
 reddit = "cerno.providers.builtin.reddit:RedditProvider"
 ir_rss = "cerno.providers.builtin.ir_rss:IrRssProvider"
+ollama = "cerno.providers.builtin.ollama:OllamaProvider"
+anthropic_llm = "cerno.providers.builtin.anthropic_llm:AnthropicProvider"
+openai_compat = "cerno.providers.builtin.openai_compat:OpenAICompatProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"
