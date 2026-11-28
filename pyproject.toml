@@ -61,6 +61,9 @@ polygon = "cerno.providers.builtin.polygon:PolygonProvider"
 fred = "cerno.providers.builtin.fred:FredProvider"
 alphavantage = "cerno.providers.builtin.alphavantage:AlphaVantageProvider"
 openfigi = "cerno.providers.builtin.openfigi:OpenFigiProvider"
+marketaux = "cerno.providers.builtin.marketaux:MarketauxProvider"
+reddit = "cerno.providers.builtin.reddit:RedditProvider"
+ir_rss = "cerno.providers.builtin.ir_rss:IrRssProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

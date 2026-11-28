@@ -1,0 +1,30 @@
+# Company IR RSS feeds for Cerno's IR RSS provider (P2-01).
+# Format: each entry maps a ticker symbol to a list of RSS/Atom feed URLs.
+# These are public press-release feeds from company IR sites. No key required.
+# Community contributions welcome — see CONTRIBUTING.md.
+
+feeds:
+  AAPL:
+    - https://www.apple.com/newsroom/rss-feed.rss
+  MSFT:
+    - https://news.microsoft.com/feed/
+  GOOGL:
+    - https://blog.google/rss/
+  AMZN:
+    - https://press.aboutamazon.com/rss.xml
+  META:
+    - https://about.fb.com/feed/
+  NVDA:
+    - https://nvidianews.nvidia.com/rss/all.rss
+  TSLA:
+    - https://ir.tesla.com/rss/news-releases.xml
+  JPM:
+    - https://www.jpmorganchase.com/feeds/press-releases.rss
+  BAC:
+    - https://newsroom.bankofamerica.com/content/newsroom/press-releases.rss
+  WMT:
+    - https://corporate.walmart.com/newsroom/feed
+  JNJ:
+    - https://investor.jnj.com/rss/news-releases.xml
+  XOM:
+    - https://corporate.exxonmobil.com/rss/all-press-releases.rss

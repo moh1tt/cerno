@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.institutions import store as f13
-from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday
+from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday, news
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -839,6 +839,39 @@ async def _map_cusips(layer: ProviderLayer, storage: Storage, handle: JobHandle)
     return " · ".join(parts)
 
 
+def sync_news(layer: ProviderLayer, storage: Storage) -> JobDefinition:
+    """News headlines for tracked symbols from all configured providers (P2-01)."""
+
+    _last_run: list[datetime] = []
+
+    async def run(handle: JobHandle) -> str:
+        if not layer.router.chain(Capability.NEWS_HEADLINES):
+            await handle.skip("No news provider configured; add Finnhub or FMP (free keys)")
+            return ""
+        await handle.start(message="Fetching news")
+        since = _last_run[0] if _last_run else None
+        fetched, stored = await news.fetch_news(layer, storage, since)
+        social = await news.fetch_social(layer, storage, since)
+        now = datetime.now(UTC)
+        if _last_run:
+            _last_run[0] = now
+        else:
+            _last_run.append(now)
+        parts = [f"{fetched:,} headlines fetched", f"{stored:,} new"]
+        if social:
+            parts.append(f"{social:,} social posts")
+        return " · ".join(parts)
+
+    return JobDefinition(
+        "sync_news",
+        "News & social",
+        None,
+        run,
+        schedule="*/5 * * * *",
+        retries=0,
+    )
+
+
 def register_builtin_jobs(
     tracker: JobTracker,
     layer: ProviderLayer,
@@ -866,3 +899,4 @@ def register_builtin_jobs(
     tracker.register(sync_bars_intraday(layer, storage, intraday_days))
     tracker.register(watch_filings(layer, storage))
     tracker.register(sync_13f(layer, storage))
+    tracker.register(sync_news(layer, storage))
