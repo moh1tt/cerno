@@ -158,7 +158,10 @@ export function MarketsPage() {
           {heatmapQuery.isPending && <Skeleton className="aspect-video w-full rounded-card" />}
           {heatmapQuery.isError && <ErrorState detail="Could not load heatmap data." />}
           {heatmapQuery.isSuccess && heatmapQuery.data.data.tiles.length === 0 && (
-            <EmptyState title="No heatmap data" description="Price data syncs after market close." />
+            <EmptyState
+              title="No heatmap data"
+              description="Run the Setup Wizard (Settings → Setup) to load price data, or wait for the daily sync after market close."
+            />
           )}
           {heatmapQuery.isSuccess && heatmapQuery.data.data.tiles.length > 0 && (
             <Heatmap
