@@ -221,8 +221,11 @@ def compute_performance(
         ann_ret = (1 + total_return) ** (_TRADING_DAYS / days) - 1
 
         pf_returns = [r for _, r in _daily_returns(dict(pf_values))]
-        pf_ret_mean_sq = sum(r * r for r in pf_returns) / len(pf_returns) if pf_returns else 0.0
-        vol = pf_ret_mean_sq ** 0.5 * math.sqrt(_TRADING_DAYS)
+        pf_ret_mean = sum(pf_returns) / len(pf_returns) if pf_returns else 0.0
+        pf_variance = (
+            sum((r - pf_ret_mean) ** 2 for r in pf_returns) / len(pf_returns) if pf_returns else 0.0
+        )
+        vol = pf_variance ** 0.5 * math.sqrt(_TRADING_DAYS)
         mdd = _max_drawdown([v for _, v in pf_values])
         risk_free_daily = 0.05 / _TRADING_DAYS
         excess = [(r - risk_free_daily) for r in pf_returns]

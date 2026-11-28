@@ -68,7 +68,7 @@ def compute_positions(txns: Sequence[Txn]) -> LedgerResult:
             avg = p.avg_cost
             p.realized_pnl += (txn.price - avg) * txn.quantity - txn.fees
             p.quantity = max(0.0, p.quantity - txn.quantity)
-            p.cost_basis = p.avg_cost * p.quantity  # recalculate
+            p.cost_basis = avg * p.quantity  # remaining shares at same avg cost
 
         elif txn.kind == "dividend":
             # quantity = shares held at ex-date; price = dividend per share
