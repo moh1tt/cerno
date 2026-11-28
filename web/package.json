@@ -17,7 +17,7 @@
     "@cerno/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.2",
     "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.26",
     "cmdk": "^1.1.1",
     "echarts": "^6.1.0",
