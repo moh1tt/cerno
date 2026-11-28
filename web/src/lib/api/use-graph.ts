@@ -80,3 +80,88 @@ export function useGraphTable(
     staleTime: 60_000,
   });
 }
+
+export function useGraphExposure(tickerOrId: string) {
+  return useQuery({
+    queryKey: ["graph", "exposure", tickerOrId],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/exposure/{ticker_or_id}", {
+        params: { path: { ticker_or_id: tickerOrId } },
+      });
+      if (error || !data) throw new Error(`graph/exposure/${tickerOrId} failed`);
+      return data;
+    },
+    enabled: tickerOrId.trim().length > 0,
+    staleTime: 300_000,
+  });
+}
+
+export function useSimulateShock(
+  tickerOrId: string,
+  shockPct: number,
+  lookbackDays = 5,
+) {
+  return useQuery({
+    queryKey: ["graph", "shock", tickerOrId, shockPct, lookbackDays],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/shock/{ticker_or_id}", {
+        params: {
+          path: { ticker_or_id: tickerOrId },
+          query: { shock_pct: shockPct, lookback_days: lookbackDays },
+        },
+      });
+      if (error || !data) throw new Error(`graph/shock/${tickerOrId} failed`);
+      return data;
+    },
+    enabled: tickerOrId.trim().length > 0,
+    staleTime: 60_000,
+  });
+}
+
+export function useGraphSankey(tickerOrId: string) {
+  return useQuery({
+    queryKey: ["graph", "sankey", tickerOrId],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/sankey/{ticker_or_id}", {
+        params: { path: { ticker_or_id: tickerOrId } },
+      });
+      if (error || !data) throw new Error(`graph/sankey/${tickerOrId} failed`);
+      return data;
+    },
+    enabled: tickerOrId.trim().length > 0,
+    staleTime: 300_000,
+  });
+}
+
+export function useConcentrationFlags(tickerOrId: string) {
+  return useQuery({
+    queryKey: ["graph", "concentration", tickerOrId],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/concentration/{ticker_or_id}", {
+        params: { path: { ticker_or_id: tickerOrId } },
+      });
+      if (error || !data) throw new Error(`graph/concentration/${tickerOrId} failed`);
+      return data;
+    },
+    enabled: tickerOrId.trim().length > 0,
+    staleTime: 300_000,
+  });
+}
+
+export function useLeadLag(tickerOrId: string, windowDays = 60) {
+  return useQuery({
+    queryKey: ["graph", "lead-lag", tickerOrId, windowDays],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/lead-lag/{ticker_or_id}", {
+        params: {
+          path: { ticker_or_id: tickerOrId },
+          query: { window_days: windowDays },
+        },
+      });
+      if (error || !data) throw new Error(`graph/lead-lag/${tickerOrId} failed`);
+      return data;
+    },
+    enabled: tickerOrId.trim().length > 0,
+    staleTime: 300_000,
+  });
+}

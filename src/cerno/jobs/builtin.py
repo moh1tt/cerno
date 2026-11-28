@@ -980,6 +980,23 @@ def ingest_graph(storage: Storage) -> JobDefinition:
     )
 
 
+def compute_graph_exposure(storage: Storage) -> JobDefinition:
+    """Precompute tier-2/3 exposure for all graph entities (P3-03, RG-5..RG-9)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Computing graph exposure")
+        return await graph_job.run_compute_graph_exposure(storage)
+
+    return JobDefinition(
+        "compute_graph_exposure",
+        "Graph exposure precompute",
+        None,
+        run,
+        schedule="0 21 * * 1-5",  # after graph ingest; runs nightly
+        retries=0,
+    )
+
+
 def evaluate_alerts(storage: Storage) -> JobDefinition:
     """Evaluate all enabled alert rules after the screener refresh (P2-06, AL-5)."""
 
@@ -1070,4 +1087,5 @@ def register_builtin_jobs(
     tracker.register(screener_job)
     tracker.register(evaluate_alerts(storage))
     tracker.register(ingest_graph(storage))
+    tracker.register(compute_graph_exposure(storage))
     tracker.listen(_on_factors_succeeded)

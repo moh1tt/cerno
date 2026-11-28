@@ -373,6 +373,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/graph/concentration/{ticker_or_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concentration Flags Endpoint */
+        get: operations["getConcentrationFlags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/graph/ego/{ticker_or_id}": {
         parameters: {
             query?: never;
@@ -390,6 +407,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/graph/exposure/{ticker_or_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Graph Exposure
+         * @description Return tier-2/3 exposure rows for an entity (from precomputed table or live BFS).
+         */
+        get: operations["getGraphExposure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/graph/lead-lag/{ticker_or_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lead Lag Endpoint */
+        get: operations["getLeadLag"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/graph/sankey/{ticker_or_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Graph Sankey */
+        get: operations["getGraphSankey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/graph/search": {
         parameters: {
             query?: never;
@@ -399,6 +470,23 @@ export interface paths {
         };
         /** Search Graph Entities */
         get: operations["searchGraphEntities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/graph/shock/{ticker_or_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulate Shock Endpoint */
+        get: operations["simulateShock"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1640,6 +1728,24 @@ export interface components {
              */
             start: string;
         };
+        /** ConcentrationFlagSchema */
+        ConcentrationFlagSchema: {
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Name */
+            entity_name: string | null;
+            /** Kind */
+            kind: string;
+            /** Metric */
+            metric: string;
+            /** Severity */
+            severity: string;
+        };
+        /** ConcentrationOut */
+        ConcentrationOut: {
+            /** Flags */
+            flags: components["schemas"]["ConcentrationFlagSchema"][];
+        };
         /** ConfigField */
         ConfigField: {
             /** Env Var */
@@ -1885,6 +1991,11 @@ export interface components {
             data: components["schemas"]["BreadthOut"];
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[ConcentrationOut] */
+        Envelope_ConcentrationOut_: {
+            data: components["schemas"]["ConcentrationOut"];
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[EarningsCalendarOut] */
         Envelope_EarningsCalendarOut_: {
             data: components["schemas"]["EarningsCalendarOut"];
@@ -1893,6 +2004,11 @@ export interface components {
         /** Envelope[EgoGraphSchema] */
         Envelope_EgoGraphSchema_: {
             data: components["schemas"]["EgoGraphSchema"];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[ExposureOut] */
+        Envelope_ExposureOut_: {
+            data: components["schemas"]["ExposureOut"];
             meta?: components["schemas"]["Meta"];
         };
         /** Envelope[FactorMonitorOut] */
@@ -1965,6 +2081,11 @@ export interface components {
             data: components["schemas"]["IntradaySeries"];
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[LeadLagOut] */
+        Envelope_LeadLagOut_: {
+            data: components["schemas"]["LeadLagOut"];
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[MacroDashboardOut] */
         Envelope_MacroDashboardOut_: {
             data: components["schemas"]["MacroDashboardOut"];
@@ -2025,6 +2146,11 @@ export interface components {
             data: components["schemas"]["RiskDiffOut"];
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[SankeyOut] */
+        Envelope_SankeyOut_: {
+            data: components["schemas"]["SankeyOut"];
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[ScreenerRunOut] */
         Envelope_ScreenerRunOut_: {
             data: components["schemas"]["ScreenerRunOut"];
@@ -2033,6 +2159,11 @@ export interface components {
         /** Envelope[SecurityOut] */
         Envelope_SecurityOut_: {
             data: components["schemas"]["SecurityOut"];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[ShockOut] */
+        Envelope_ShockOut_: {
+            data: components["schemas"]["ShockOut"];
             meta?: components["schemas"]["Meta"];
         };
         /** Envelope[SnapshotOut] */
@@ -2181,6 +2312,28 @@ export interface components {
             quote: string;
             /** Url */
             url: string;
+        };
+        /** ExposureOut */
+        ExposureOut: {
+            /** Center Id */
+            center_id: string;
+            /** Rows */
+            rows: components["schemas"]["ExposureRowSchema"][];
+        };
+        /** ExposureRowSchema */
+        ExposureRowSchema: {
+            /** Best Path */
+            best_path: string[];
+            /** Exposure */
+            exposure: number;
+            /** Name */
+            name: string | null;
+            /** Node Id */
+            node_id: string;
+            /** Ticker */
+            ticker: string | null;
+            /** Tier */
+            tier: number;
         };
         /** FactorMonitorOut */
         FactorMonitorOut: {
@@ -2880,6 +3033,28 @@ export interface components {
              */
             outcome: string;
         };
+        /** LeadLagOut */
+        LeadLagOut: {
+            /** Rows */
+            rows: components["schemas"]["LeadLagRowSchema"][];
+        };
+        /** LeadLagRowSchema */
+        LeadLagRowSchema: {
+            /** Correlation */
+            correlation: number;
+            /** Divergence Pct */
+            divergence_pct: number;
+            /** Lead Days */
+            lead_days: number;
+            /** Name */
+            name: string;
+            /** Peer Id */
+            peer_id: string;
+            /** Relation */
+            relation: string;
+            /** Ticker */
+            ticker: string | null;
+        };
         /** MacroDashboardOut */
         MacroDashboardOut: {
             /** Series */
@@ -3495,6 +3670,34 @@ export interface components {
             started_at: string;
             state: components["schemas"]["JobState"];
         };
+        /** SankeyLinkSchema */
+        SankeyLinkSchema: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Type */
+            type: string;
+            /** Value */
+            value: number;
+        };
+        /** SankeyNodeSchema */
+        SankeyNodeSchema: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
+        /** SankeyOut */
+        SankeyOut: {
+            center: components["schemas"]["GraphNodeSchema"];
+            /** Links */
+            links: components["schemas"]["SankeyLinkSchema"][];
+            /** Nodes */
+            nodes: components["schemas"]["SankeyNodeSchema"][];
+        };
         /** ScheduleInfo */
         ScheduleInfo: {
             /**
@@ -3792,6 +3995,34 @@ export interface components {
             as_of: string;
             /** Shares */
             shares: number;
+        };
+        /** ShockOut */
+        ShockOut: {
+            /** Results */
+            results: components["schemas"]["ShockResultSchema"][];
+            /** Shock Pct */
+            shock_pct: number;
+            /** Source */
+            source: string;
+        };
+        /** ShockResultSchema */
+        ShockResultSchema: {
+            /** Actual Return */
+            actual_return: number | null;
+            /** Exposure */
+            exposure: number;
+            /** Implied Impact */
+            implied_impact: number;
+            /** Name */
+            name: string;
+            /** Node Id */
+            node_id: string;
+            /** Priced In */
+            priced_in: boolean | null;
+            /** Ticker */
+            ticker: string | null;
+            /** Tier */
+            tier: number;
         };
         /** SnapshotOut */
         SnapshotOut: {
@@ -4673,6 +4904,37 @@ export interface operations {
             };
         };
     };
+    getConcentrationFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker_or_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ConcentrationOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getEgoGraph: {
         parameters: {
             query?: {
@@ -4707,6 +4969,101 @@ export interface operations {
             };
         };
     };
+    getGraphExposure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker_or_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ExposureOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLeadLag: {
+        parameters: {
+            query?: {
+                window_days?: number;
+            };
+            header?: never;
+            path: {
+                ticker_or_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_LeadLagOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getGraphSankey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker_or_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SankeyOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     searchGraphEntities: {
         parameters: {
             query?: {
@@ -4726,6 +5083,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_GraphSearchOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulateShock: {
+        parameters: {
+            query?: {
+                shock_pct?: number;
+                lookback_days?: number;
+            };
+            header?: never;
+            path: {
+                ticker_or_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ShockOut_"];
                 };
             };
             /** @description Validation Error */

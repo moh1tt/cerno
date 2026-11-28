@@ -796,6 +796,69 @@
         "title": "ClusterOut",
         "type": "object"
       },
+      "ConcentrationFlagSchema": {
+        "properties": {
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Name"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "severity",
+          "entity_id",
+          "entity_name",
+          "metric"
+        ],
+        "title": "ConcentrationFlagSchema",
+        "type": "object"
+      },
+      "ConcentrationOut": {
+        "properties": {
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/ConcentrationFlagSchema"
+            },
+            "title": "Flags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "flags"
+        ],
+        "title": "ConcentrationOut",
+        "type": "object"
+      },
       "ConfigField": {
         "properties": {
           "env_var": {
@@ -1429,6 +1492,21 @@
         "title": "Envelope[BreadthOut]",
         "type": "object"
       },
+      "Envelope_ConcentrationOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConcentrationOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ConcentrationOut]",
+        "type": "object"
+      },
       "Envelope_EarningsCalendarOut_": {
         "properties": {
           "data": {
@@ -1457,6 +1535,21 @@
           "data"
         ],
         "title": "Envelope[EgoGraphSchema]",
+        "type": "object"
+      },
+      "Envelope_ExposureOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ExposureOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ExposureOut]",
         "type": "object"
       },
       "Envelope_FactorMonitorOut_": {
@@ -1669,6 +1762,21 @@
         "title": "Envelope[IntradaySeries]",
         "type": "object"
       },
+      "Envelope_LeadLagOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LeadLagOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[LeadLagOut]",
+        "type": "object"
+      },
       "Envelope_MacroDashboardOut_": {
         "properties": {
           "data": {
@@ -1849,6 +1957,21 @@
         "title": "Envelope[RiskDiffOut]",
         "type": "object"
       },
+      "Envelope_SankeyOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SankeyOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[SankeyOut]",
+        "type": "object"
+      },
       "Envelope_ScreenerRunOut_": {
         "properties": {
           "data": {
@@ -1877,6 +2000,21 @@
           "data"
         ],
         "title": "Envelope[SecurityOut]",
+        "type": "object"
+      },
+      "Envelope_ShockOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShockOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ShockOut]",
         "type": "object"
       },
       "Envelope_SnapshotOut_": {
@@ -2294,6 +2432,82 @@
           "filed"
         ],
         "title": "EvidenceSchema",
+        "type": "object"
+      },
+      "ExposureOut": {
+        "properties": {
+          "center_id": {
+            "title": "Center Id",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureRowSchema"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "center_id",
+          "rows"
+        ],
+        "title": "ExposureOut",
+        "type": "object"
+      },
+      "ExposureRowSchema": {
+        "properties": {
+          "best_path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Best Path",
+            "type": "array"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node_id",
+          "ticker",
+          "name",
+          "tier",
+          "exposure",
+          "best_path"
+        ],
+        "title": "ExposureRowSchema",
         "type": "object"
       },
       "FactorMonitorOut": {
@@ -4072,6 +4286,72 @@
           "at"
         ],
         "title": "LastError",
+        "type": "object"
+      },
+      "LeadLagOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LeadLagRowSchema"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "LeadLagOut",
+        "type": "object"
+      },
+      "LeadLagRowSchema": {
+        "properties": {
+          "correlation": {
+            "title": "Correlation",
+            "type": "number"
+          },
+          "divergence_pct": {
+            "title": "Divergence Pct",
+            "type": "number"
+          },
+          "lead_days": {
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "peer_id": {
+            "title": "Peer Id",
+            "type": "string"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          }
+        },
+        "required": [
+          "peer_id",
+          "ticker",
+          "name",
+          "relation",
+          "lead_days",
+          "correlation",
+          "divergence_pct"
+        ],
+        "title": "LeadLagRowSchema",
         "type": "object"
       },
       "MacroDashboardOut": {
@@ -5856,6 +6136,85 @@
         "title": "RunInfo",
         "type": "object"
       },
+      "SankeyLinkSchema": {
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "value",
+          "type"
+        ],
+        "title": "SankeyLinkSchema",
+        "type": "object"
+      },
+      "SankeyNodeSchema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "title": "SankeyNodeSchema",
+        "type": "object"
+      },
+      "SankeyOut": {
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/GraphNodeSchema"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/SankeyLinkSchema"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/SankeyNodeSchema"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "center",
+          "nodes",
+          "links"
+        ],
+        "title": "SankeyOut",
+        "type": "object"
+      },
       "ScheduleInfo": {
         "properties": {
           "cron": {
@@ -6892,6 +7251,101 @@
           "shares"
         ],
         "title": "SharesPoint",
+        "type": "object"
+      },
+      "ShockOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ShockResultSchema"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "shock_pct": {
+            "title": "Shock Pct",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "shock_pct",
+          "results"
+        ],
+        "title": "ShockOut",
+        "type": "object"
+      },
+      "ShockResultSchema": {
+        "properties": {
+          "actual_return": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Return"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "number"
+          },
+          "implied_impact": {
+            "title": "Implied Impact",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "priced_in": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priced In"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node_id",
+          "ticker",
+          "name",
+          "tier",
+          "exposure",
+          "implied_impact",
+          "actual_return",
+          "priced_in"
+        ],
+        "title": "ShockResultSchema",
         "type": "object"
       },
       "SnapshotOut": {
@@ -8657,6 +9111,48 @@
         ]
       }
     },
+    "/api/v1/graph/concentration/{ticker_or_id}": {
+      "get": {
+        "operationId": "getConcentrationFlags",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticker_or_id",
+            "required": true,
+            "schema": {
+              "title": "Ticker Or Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ConcentrationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Concentration Flags Endpoint",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/v1/graph/ego/{ticker_or_id}": {
       "get": {
         "operationId": "getEgoGraph",
@@ -8719,6 +9215,143 @@
         ]
       }
     },
+    "/api/v1/graph/exposure/{ticker_or_id}": {
+      "get": {
+        "description": "Return tier-2/3 exposure rows for an entity (from precomputed table or live BFS).",
+        "operationId": "getGraphExposure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticker_or_id",
+            "required": true,
+            "schema": {
+              "title": "Ticker Or Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ExposureOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Graph Exposure",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/v1/graph/lead-lag/{ticker_or_id}": {
+      "get": {
+        "operationId": "getLeadLag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticker_or_id",
+            "required": true,
+            "schema": {
+              "title": "Ticker Or Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window_days",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "title": "Window Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_LeadLagOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Lead Lag Endpoint",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/v1/graph/sankey/{ticker_or_id}": {
+      "get": {
+        "operationId": "getGraphSankey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticker_or_id",
+            "required": true,
+            "schema": {
+              "title": "Ticker Or Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SankeyOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Graph Sankey",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/v1/graph/search": {
       "get": {
         "operationId": "searchGraphEntities",
@@ -8767,6 +9400,68 @@
           }
         },
         "summary": "Search Graph Entities",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/v1/graph/shock/{ticker_or_id}": {
+      "get": {
+        "operationId": "simulateShock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticker_or_id",
+            "required": true,
+            "schema": {
+              "title": "Ticker Or Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shock_pct",
+            "required": false,
+            "schema": {
+              "default": -0.1,
+              "title": "Shock Pct",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lookback_days",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "title": "Lookback Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShockOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Shock Endpoint",
         "tags": [
           "graph"
         ]

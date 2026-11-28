@@ -50,33 +50,40 @@ from cerno.storage.watched import watched_symbols
 
 
 async def _auto_start_market_analytics(tracker: JobTracker, storage: Storage) -> None:
-    """On startup: if daily bars exist but derived analytics tables are empty, compute them now.
+    """On startup: if daily bars or graph entities exist but derived tables are empty, compute them.
 
-    Covers installs that completed the setup wizard (bar_1d populated) but have never waited
-    for the 20:30-21:00 nightly window.  Markets and Screener pages would otherwise be empty.
+    Covers installs that completed the setup wizard (bar_1d/graph_entity populated) but have
+    never waited for the 20:30-21:00 nightly window.
     """
     with storage.duck.cursor() as cur:
         row_bars = cur.execute("SELECT COUNT(*) FROM bar_1d").fetchone()
         row_breadth = cur.execute("SELECT COUNT(*) FROM breadth_snapshot").fetchone()
         row_fret = cur.execute("SELECT COUNT(*) FROM factor_return").fetchone()
         row_screen = cur.execute("SELECT COUNT(*) FROM screen_row").fetchone()
+        row_entities = cur.execute("SELECT COUNT(*) FROM graph_entity").fetchone()
+        row_exposure = cur.execute("SELECT COUNT(*) FROM exposure_precomputed").fetchone()
     has_bars = bool(row_bars and row_bars[0])
     has_breadth = bool(row_breadth and row_breadth[0])
     has_factor_ret = bool(row_fret and row_fret[0])
     has_screen = bool(row_screen and row_screen[0])
+    has_entities = bool(row_entities and row_entities[0])
+    has_exposure = bool(row_exposure and row_exposure[0])
 
-    if not has_bars:
-        return
+    if has_bars:
+        for kind, is_populated in (
+            ("compute_breadth", has_breadth),
+            ("compute_factor_returns", has_factor_ret),
+            ("refresh_screener", has_screen),
+        ):
+            if not is_populated:
+                defn = tracker.definitions.get(kind)
+                if defn:
+                    await tracker.launch(defn)
 
-    for kind, is_populated in (
-        ("compute_breadth", has_breadth),
-        ("compute_factor_returns", has_factor_ret),
-        ("refresh_screener", has_screen),
-    ):
-        if not is_populated:
-            defn = tracker.definitions.get(kind)
-            if defn:
-                await tracker.launch(defn)
+    if has_entities and not has_exposure:
+        defn = tracker.definitions.get("compute_graph_exposure")
+        if defn:
+            await tracker.launch(defn)
 
 
 def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> FastAPI:
