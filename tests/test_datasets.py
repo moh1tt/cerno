@@ -101,7 +101,7 @@ def test_api_reports_demo_for_empty_datasets_in_demo_mode(client: TestClient) ->
         "institutions",
     ]
 
-    bars(duck_of(client), [("S1", NOW.date(), 10, 9, 9.5, "demo")])
+    bars(duck_of(client), [("S1", datetime.now(UTC).date(), 10, 9, 9.5, "demo")])
     prices = by_id(client)["prices"]
     assert prices["status"] == "ok" and prices["providers"] == [{"provider": "demo", "rows": 1}]
 

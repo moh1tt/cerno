@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.institutions import store as f13
-from cerno.jobs import bars, classify, filings, fundamentals, identify, intraday, news
+from cerno.jobs import bars, classify, enrich, filings, fundamentals, identify, intraday, news
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -872,6 +872,27 @@ def sync_news(layer: ProviderLayer, storage: Storage) -> JobDefinition:
     )
 
 
+def enrich_docs(storage: Storage) -> JobDefinition:
+    """Lexicon-tier enrichment of unenriched news documents (P2-02, NS-2/3)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Enriching documents")
+        n = await enrich.enrich_new_docs(storage)
+        if n == 0:
+            await handle.skip("No new documents to enrich")
+            return ""
+        return f"{n:,} document{'s' if n != 1 else ''} enriched"
+
+    return JobDefinition(
+        "enrich_docs",
+        "Lexicon enrichment",
+        None,
+        run,
+        schedule="*/10 * * * *",
+        retries=0,
+    )
+
+
 def register_builtin_jobs(
     tracker: JobTracker,
     layer: ProviderLayer,
@@ -900,3 +921,4 @@ def register_builtin_jobs(
     tracker.register(watch_filings(layer, storage))
     tracker.register(sync_13f(layer, storage))
     tracker.register(sync_news(layer, storage))
+    tracker.register(enrich_docs(storage))
