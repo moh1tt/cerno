@@ -11,7 +11,18 @@ from zoneinfo import ZoneInfo
 from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.institutions import store as f13
-from cerno.jobs import bars, classify, enrich, factor, filings, fundamentals, identify, intraday, news
+from cerno.jobs import (
+    bars,
+    classify,
+    enrich,
+    factor,
+    filings,
+    fundamentals,
+    identify,
+    intraday,
+    market,
+    news,
+)
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -893,6 +904,42 @@ def compute_factors(storage: Storage) -> JobDefinition:
     )
 
 
+def compute_breadth(storage: Storage) -> JobDefinition:
+    """Nightly market breadth: % above 50/200 DMA, A/D line, McClellan oscillator (P2-04)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Computing market breadth")
+        await market.run_compute_breadth(storage)
+        return "breadth snapshot stored"
+
+    return JobDefinition(
+        "compute_breadth",
+        "Market breadth",
+        None,
+        run,
+        schedule="30 20 * * 1-5",  # after compute_factors
+        retries=0,
+    )
+
+
+def compute_factor_returns(storage: Storage) -> JobDefinition:
+    """Nightly long-short factor return computation from factor scores (P2-04, SM-30)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Computing factor L/S returns")
+        await market.run_compute_factor_returns(storage)
+        return "factor returns stored"
+
+    return JobDefinition(
+        "compute_factor_returns",
+        "Factor L/S returns",
+        None,
+        run,
+        schedule="45 20 * * 1-5",  # after compute_breadth
+        retries=0,
+    )
+
+
 def enrich_docs(storage: Storage) -> JobDefinition:
     """Lexicon-tier enrichment of unenriched news documents (P2-02, NS-2/3)."""
 
@@ -944,3 +991,5 @@ def register_builtin_jobs(
     tracker.register(sync_news(layer, storage))
     tracker.register(enrich_docs(storage))
     tracker.register(compute_factors(storage))
+    tracker.register(compute_breadth(storage))
+    tracker.register(compute_factor_returns(storage))
