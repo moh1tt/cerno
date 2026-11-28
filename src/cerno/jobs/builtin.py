@@ -25,6 +25,9 @@ from cerno.jobs import (
     news,
     screener,
 )
+from cerno.jobs import (
+    graph as graph_job,
+)
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
     apply_lists,
@@ -960,6 +963,23 @@ def refresh_screener(storage: Storage) -> JobDefinition:
     )
 
 
+def ingest_graph(storage: Storage) -> JobDefinition:
+    """Load data/graph dataset into DuckDB (P2-07, RG-1)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Ingesting graph dataset")
+        return await graph_job.run_ingest_graph(storage)
+
+    return JobDefinition(
+        "ingest_graph",
+        "Graph dataset ingest",
+        None,
+        run,
+        schedule=None,  # manual / on startup via first-run check
+        retries=0,
+    )
+
+
 def evaluate_alerts(storage: Storage) -> JobDefinition:
     """Evaluate all enabled alert rules after the screener refresh (P2-06, AL-5)."""
 
@@ -1033,3 +1053,4 @@ def register_builtin_jobs(
     tracker.register(compute_factor_returns(storage))
     tracker.register(refresh_screener(storage))
     tracker.register(evaluate_alerts(storage))
+    tracker.register(ingest_graph(storage))

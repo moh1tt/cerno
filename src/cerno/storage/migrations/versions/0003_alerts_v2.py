@@ -19,10 +19,18 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     with op.batch_alter_table("alert_rule", schema=None) as batch_op:
-        batch_op.add_column(sa.Column("alert_type", sa.String(32), nullable=False, server_default="price_cross"))
-        batch_op.add_column(sa.Column("scope_kind", sa.String(16), nullable=False, server_default="ticker"))
-        batch_op.add_column(sa.Column("scope_value", sa.String(64), nullable=False, server_default=""))
-        batch_op.add_column(sa.Column("cooldown_minutes", sa.Integer(), nullable=False, server_default="60"))
+        batch_op.add_column(
+            sa.Column("alert_type", sa.String(32), nullable=False, server_default="price_cross")
+        )
+        batch_op.add_column(
+            sa.Column("scope_kind", sa.String(16), nullable=False, server_default="ticker")
+        )
+        batch_op.add_column(
+            sa.Column("scope_value", sa.String(64), nullable=False, server_default="")
+        )
+        batch_op.add_column(
+            sa.Column("cooldown_minutes", sa.Integer(), nullable=False, server_default="60")
+        )
         batch_op.add_column(sa.Column("last_fired_at", sa.DateTime(), nullable=True))
 
     with op.batch_alter_table("alert_event", schema=None) as batch_op:
