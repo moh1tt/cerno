@@ -77,8 +77,15 @@ class AlertRule(Base):
     __tablename__ = "alert_rule"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(128))
+    # Denormalized for fast query/filter
+    alert_type: Mapped[str] = mapped_column(String(32), default="price_cross")
+    scope_kind: Mapped[str] = mapped_column(String(16), default="ticker")  # ticker | watchlist | all
+    scope_value: Mapped[str] = mapped_column(String(64), default="")       # symbol or watchlist id
+    # Condition + channel details stored as JSON
     definition: Mapped[dict[str, Any]] = mapped_column(default=dict)
     enabled: Mapped[bool] = mapped_column(default=True)
+    cooldown_minutes: Mapped[int] = mapped_column(default=60)
+    last_fired_at: Mapped[datetime | None] = mapped_column(default=None)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 
@@ -87,7 +94,9 @@ class AlertEvent(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     rule_id: Mapped[int] = mapped_column(ForeignKey("alert_rule.id", ondelete="CASCADE"))
     fired_at: Mapped[datetime] = mapped_column(default=utcnow, index=True)
+    ticker: Mapped[str | None] = mapped_column(String(32), default=None)
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    read: Mapped[bool] = mapped_column(default=False)
 
 
 class Portfolio(Base):
