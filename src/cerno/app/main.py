@@ -26,6 +26,7 @@ from cerno.app import (
     routes_peers,
     routes_providers,
     routes_quotes,
+    routes_screener,
     routes_securities,
     routes_valuation,
     spa,
@@ -105,6 +106,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_fundamentals.router)
     app.include_router(routes_factors.router)
     app.include_router(routes_markets.router)
+    app.include_router(routes_screener.router)
     app.include_router(routes_valuation.router)
     app.include_router(routes_calendar.router)
     app.include_router(routes_news.router)

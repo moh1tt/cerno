@@ -1094,6 +1094,86 @@
         }
       }
     },
+    "/api/v1/screener/fields": {
+      "get": {
+        "tags": ["screener"],
+        "summary": "Get Screener Fields",
+        "description": "Return the full field catalog (SC-1).",
+        "operationId": "getScreenerFields",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FieldsOut_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/screener/run": {
+      "post": {
+        "tags": ["screener"],
+        "summary": "Run Screen Endpoint",
+        "description": "Run a screen against the cached screen table (SC-2..SC-4).",
+        "operationId": "runScreen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ScreenerRunOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/screener/presets": {
+      "get": {
+        "tags": ["screener"],
+        "summary": "Get Screener Presets",
+        "description": "Return built-in screen presets (SC-5).",
+        "operationId": "getScreenerPresets",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PresetsOut_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/valuation/{symbol}": {
       "get": {
         "tags": ["valuation"],
@@ -2774,6 +2854,21 @@
         "type": "object",
         "title": "ConfigUpdate"
       },
+      "CoverageOut": {
+        "properties": {
+          "with_full_data": {
+            "type": "integer",
+            "title": "With Full Data"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": ["with_full_data", "total"],
+        "title": "CoverageOut"
+      },
       "DatasetHealth": {
         "properties": {
           "id": {
@@ -3235,6 +3330,19 @@
         "required": ["data"],
         "title": "Envelope[FeedStatusOut]"
       },
+      "Envelope_FieldsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FieldsOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": ["data"],
+        "title": "Envelope[FieldsOut]"
+      },
       "Envelope_FilingsOut_": {
         "properties": {
           "data": {
@@ -3417,6 +3525,19 @@
         "required": ["data"],
         "title": "Envelope[PeersOut]"
       },
+      "Envelope_PresetsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PresetsOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": ["data"],
+        "title": "Envelope[PresetsOut]"
+      },
       "Envelope_RRGOut_": {
         "properties": {
           "data": {
@@ -3442,6 +3563,19 @@
         "type": "object",
         "required": ["data"],
         "title": "Envelope[RiskDiffOut]"
+      },
+      "Envelope_ScreenerRunOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ScreenerRunOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": ["data"],
+        "title": "Envelope[ScreenerRunOut]"
       },
       "Envelope_SecurityOut_": {
         "properties": {
@@ -3964,6 +4098,51 @@
           "error"
         ],
         "title": "FeedStatusOut"
+      },
+      "FieldMetaOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "higher_is": {
+            "type": "string",
+            "title": "Higher Is"
+          }
+        },
+        "type": "object",
+        "required": ["id", "label", "description", "category", "unit", "higher_is"],
+        "title": "FieldMetaOut"
+      },
+      "FieldsOut": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldMetaOut"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": ["fields"],
+        "title": "FieldsOut"
       },
       "FilingOut": {
         "properties": {
@@ -5997,6 +6176,47 @@
         "required": ["symbol", "peers", "auto_count"],
         "title": "PeersOut"
       },
+      "PresetOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "universe": {
+            "type": "string",
+            "title": "Universe"
+          }
+        },
+        "type": "object",
+        "required": ["id", "name", "description", "query", "universe"],
+        "title": "PresetOut"
+      },
+      "PresetsOut": {
+        "properties": {
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetOut"
+            },
+            "type": "array",
+            "title": "Presets"
+          }
+        },
+        "type": "object",
+        "required": ["presets"],
+        "title": "PresetsOut"
+      },
       "PriorityUpdate": {
         "properties": {
           "providers": {
@@ -6681,6 +6901,524 @@
         },
         "type": "object",
         "title": "ScheduleUpdate"
+      },
+      "ScreenRowOut": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "pct_chg_1d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg 1D"
+          },
+          "pct_chg_1w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg 1W"
+          },
+          "pct_chg_1m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg 1M"
+          },
+          "pct_chg_3m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg 3M"
+          },
+          "pct_chg_ytd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg Ytd"
+          },
+          "pct_chg_1y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct Chg 1Y"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "avg_vol_20d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Vol 20D"
+          },
+          "volume_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Ratio"
+          },
+          "mkt_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mkt Cap"
+          },
+          "rsi_14": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rsi 14"
+          },
+          "beta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beta"
+          },
+          "revenue_ttm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Ttm"
+          },
+          "gross_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Margin"
+          },
+          "operating_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Margin"
+          },
+          "net_margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Margin"
+          },
+          "roe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roe"
+          },
+          "roa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roa"
+          },
+          "debt_equity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debt Equity"
+          },
+          "quick_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quick Ratio"
+          },
+          "pe_ttm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pe Ttm"
+          },
+          "ev_ebitda": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev Ebitda"
+          },
+          "ps_ttm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ps Ttm"
+          },
+          "pb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pb"
+          },
+          "fcf_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fcf Yield"
+          },
+          "div_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Div Yield"
+          },
+          "momentum_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentum Pct"
+          },
+          "low_vol_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Vol Pct"
+          },
+          "size_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Pct"
+          },
+          "value_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Pct"
+          },
+          "quality_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Pct"
+          },
+          "growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Pct"
+          },
+          "cerno_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cerno Score"
+          },
+          "sentiment_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentiment Score"
+          },
+          "buzz_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buzz Z"
+          },
+          "surprise_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surprise Z"
+          }
+        },
+        "type": "object",
+        "required": ["ticker", "name"],
+        "title": "ScreenRowOut"
+      },
+      "ScreenRunRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "default": ""
+          },
+          "chips": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Chips",
+            "default": []
+          },
+          "universe": {
+            "type": "string",
+            "title": "Universe",
+            "default": "all"
+          },
+          "sort_by": {
+            "type": "string",
+            "title": "Sort By",
+            "default": "cerno_score"
+          },
+          "sort_desc": {
+            "type": "boolean",
+            "title": "Sort Desc",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "default": 500
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "ScreenRunRequest"
+      },
+      "ScreenerRunOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "universe": {
+            "type": "string",
+            "title": "Universe"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageOut"
+          }
+        },
+        "type": "object",
+        "required": ["rows", "total", "query", "universe", "coverage"],
+        "title": "ScreenerRunOut"
       },
       "SearchHitOut": {
         "properties": {

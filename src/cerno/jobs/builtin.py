@@ -22,6 +22,7 @@ from cerno.jobs import (
     intraday,
     market,
     news,
+    screener,
 )
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobTracker
 from cerno.jobs.universe import (
@@ -940,6 +941,24 @@ def compute_factor_returns(storage: Storage) -> JobDefinition:
     )
 
 
+def refresh_screener(storage: Storage) -> JobDefinition:
+    """Nightly rebuild of the wide screen_row table (P2-05, SC-6)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Refreshing screener table")
+        result = await screener.run_refresh_screener(storage)
+        return result
+
+    return JobDefinition(
+        "refresh_screener",
+        "Screener refresh",
+        None,
+        run,
+        schedule="0 21 * * 1-5",  # after factor scores (20:30) and factor returns (20:45)
+        retries=0,
+    )
+
+
 def enrich_docs(storage: Storage) -> JobDefinition:
     """Lexicon-tier enrichment of unenriched news documents (P2-02, NS-2/3)."""
 
@@ -993,3 +1012,4 @@ def register_builtin_jobs(
     tracker.register(compute_factors(storage))
     tracker.register(compute_breadth(storage))
     tracker.register(compute_factor_returns(storage))
+    tracker.register(refresh_screener(storage))

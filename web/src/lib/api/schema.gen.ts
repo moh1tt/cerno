@@ -497,6 +497,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/screener/fields": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Screener Fields
+     * @description Return the full field catalog (SC-1).
+     */
+    get: operations["getScreenerFields"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/screener/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Run Screen Endpoint
+     * @description Run a screen against the cached screen table (SC-2..SC-4).
+     */
+    post: operations["runScreen"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/screener/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Screener Presets
+     * @description Return built-in screen presets (SC-5).
+     */
+    get: operations["getScreenerPresets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/valuation/{symbol}": {
     parameters: {
       query?: never;
@@ -1156,6 +1216,13 @@ export interface components {
       /** Enabled */
       enabled?: boolean | null;
     };
+    /** CoverageOut */
+    CoverageOut: {
+      /** With Full Data */
+      with_full_data: number;
+      /** Total */
+      total: number;
+    };
     /** DatasetHealth */
     DatasetHealth: {
       /** Id */
@@ -1353,6 +1420,11 @@ export interface components {
       data: components["schemas"]["FeedStatusOut"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[FieldsOut] */
+    Envelope_FieldsOut_: {
+      data: components["schemas"]["FieldsOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[FilingsOut] */
     Envelope_FilingsOut_: {
       data: components["schemas"]["FilingsOut"];
@@ -1423,6 +1495,11 @@ export interface components {
       data: components["schemas"]["PeersOut"];
       meta?: components["schemas"]["Meta"];
     };
+    /** Envelope[PresetsOut] */
+    Envelope_PresetsOut_: {
+      data: components["schemas"]["PresetsOut"];
+      meta?: components["schemas"]["Meta"];
+    };
     /** Envelope[RRGOut] */
     Envelope_RRGOut_: {
       data: components["schemas"]["RRGOut"];
@@ -1431,6 +1508,11 @@ export interface components {
     /** Envelope[RiskDiffOut] */
     Envelope_RiskDiffOut_: {
       data: components["schemas"]["RiskDiffOut"];
+      meta?: components["schemas"]["Meta"];
+    };
+    /** Envelope[ScreenerRunOut] */
+    Envelope_ScreenerRunOut_: {
+      data: components["schemas"]["ScreenerRunOut"];
       meta?: components["schemas"]["Meta"];
     };
     /** Envelope[SecurityOut] */
@@ -1611,6 +1693,26 @@ export interface components {
        * @description Last stream error, if the stream is down.
        */
       error: string | null;
+    };
+    /** FieldMetaOut */
+    FieldMetaOut: {
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /** Description */
+      description: string;
+      /** Category */
+      category: string;
+      /** Unit */
+      unit: string;
+      /** Higher Is */
+      higher_is: string;
+    };
+    /** FieldsOut */
+    FieldsOut: {
+      /** Fields */
+      fields: components["schemas"]["FieldMetaOut"][];
     };
     /** FilingOut */
     FilingOut: {
@@ -2477,6 +2579,24 @@ export interface components {
        */
       auto_count: number;
     };
+    /** PresetOut */
+    PresetOut: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Description */
+      description: string;
+      /** Query */
+      query: string;
+      /** Universe */
+      universe: string;
+    };
+    /** PresetsOut */
+    PresetsOut: {
+      /** Presets */
+      presets: components["schemas"]["PresetOut"][];
+    };
     /** PriorityUpdate */
     PriorityUpdate: {
       /**
@@ -2744,6 +2864,143 @@ export interface components {
        * @default false
        */
       reset: boolean;
+    };
+    /** ScreenRowOut */
+    ScreenRowOut: {
+      /** Ticker */
+      ticker: string;
+      /** Name */
+      name: string;
+      /** Sector */
+      sector?: string | null;
+      /** Industry */
+      industry?: string | null;
+      /** Price */
+      price?: number | null;
+      /** Pct Chg 1D */
+      pct_chg_1d?: number | null;
+      /** Pct Chg 1W */
+      pct_chg_1w?: number | null;
+      /** Pct Chg 1M */
+      pct_chg_1m?: number | null;
+      /** Pct Chg 3M */
+      pct_chg_3m?: number | null;
+      /** Pct Chg Ytd */
+      pct_chg_ytd?: number | null;
+      /** Pct Chg 1Y */
+      pct_chg_1y?: number | null;
+      /** Volume */
+      volume?: number | null;
+      /** Avg Vol 20D */
+      avg_vol_20d?: number | null;
+      /** Volume Ratio */
+      volume_ratio?: number | null;
+      /** Mkt Cap */
+      mkt_cap?: number | null;
+      /** Rsi 14 */
+      rsi_14?: number | null;
+      /** Beta */
+      beta?: number | null;
+      /** Revenue Ttm */
+      revenue_ttm?: number | null;
+      /** Gross Margin */
+      gross_margin?: number | null;
+      /** Operating Margin */
+      operating_margin?: number | null;
+      /** Net Margin */
+      net_margin?: number | null;
+      /** Roe */
+      roe?: number | null;
+      /** Roa */
+      roa?: number | null;
+      /** Debt Equity */
+      debt_equity?: number | null;
+      /** Quick Ratio */
+      quick_ratio?: number | null;
+      /** Pe Ttm */
+      pe_ttm?: number | null;
+      /** Ev Ebitda */
+      ev_ebitda?: number | null;
+      /** Ps Ttm */
+      ps_ttm?: number | null;
+      /** Pb */
+      pb?: number | null;
+      /** Fcf Yield */
+      fcf_yield?: number | null;
+      /** Div Yield */
+      div_yield?: number | null;
+      /** Momentum Pct */
+      momentum_pct?: number | null;
+      /** Low Vol Pct */
+      low_vol_pct?: number | null;
+      /** Size Pct */
+      size_pct?: number | null;
+      /** Value Pct */
+      value_pct?: number | null;
+      /** Quality Pct */
+      quality_pct?: number | null;
+      /** Growth Pct */
+      growth_pct?: number | null;
+      /** Cerno Score */
+      cerno_score?: number | null;
+      /** Sentiment Score */
+      sentiment_score?: number | null;
+      /** Buzz Z */
+      buzz_z?: number | null;
+      /** Surprise Z */
+      surprise_z?: number | null;
+    };
+    /** ScreenRunRequest */
+    ScreenRunRequest: {
+      /**
+       * Query
+       * @default
+       */
+      query: string;
+      /**
+       * Chips
+       * @default []
+       */
+      chips: {
+        [key: string]: unknown;
+      }[];
+      /**
+       * Universe
+       * @default all
+       */
+      universe: string;
+      /**
+       * Sort By
+       * @default cerno_score
+       */
+      sort_by: string;
+      /**
+       * Sort Desc
+       * @default true
+       */
+      sort_desc: boolean;
+      /**
+       * Limit
+       * @default 500
+       */
+      limit: number;
+      /**
+       * Offset
+       * @default 0
+       */
+      offset: number;
+    };
+    /** ScreenerRunOut */
+    ScreenerRunOut: {
+      /** Rows */
+      rows: components["schemas"]["ScreenRowOut"][];
+      /** Total */
+      total: number;
+      /** Query */
+      query: string;
+      /** Universe */
+      universe: string;
+      coverage: components["schemas"]["CoverageOut"];
     };
     /** SearchHitOut */
     SearchHitOut: {
@@ -3784,6 +4041,79 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Envelope_MacroDashboardOut_"];
+        };
+      };
+    };
+  };
+  getScreenerFields: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_FieldsOut_"];
+        };
+      };
+    };
+  };
+  runScreen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScreenRunRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_ScreenerRunOut_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  getScreenerPresets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Envelope_PresetsOut_"];
         };
       };
     };
