@@ -2983,6 +2983,28 @@
       },
       "NewsItemOut": {
         "properties": {
+          "event_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Label"
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Type"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3000,6 +3022,17 @@
             "format": "date-time",
             "title": "Published At",
             "type": "string"
+          },
+          "sentiment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentiment"
           },
           "summary": {
             "anyOf": [
@@ -5950,7 +5983,7 @@
     },
     "/api/v1/news/{symbol}": {
       "get": {
-        "description": "News and press releases stored for a symbol (NS-10).",
+        "description": "News and press releases stored for a symbol, with lexicon sentiment (NS-10).",
         "operationId": "getTickerNews",
         "parameters": [
           {

@@ -20,6 +20,7 @@ import {
   formatCompact,
 } from "@cerno/ui";
 
+import { useTickerNews } from "../lib/api/use-news";
 import { useProviders } from "../lib/api/use-providers";
 import {
   type Insight,
@@ -35,9 +36,11 @@ import { ChartTab } from "./chart-tab";
 import { FilingsTab } from "./filings-tab";
 import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
+import { NewsTab } from "./news-tab";
 import { OwnershipTab } from "./ownership-tab";
 import { PeersTab } from "./peers-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
+import { StoryCard } from "../news/story-card";
 import { ValuationTab } from "./valuation-tab";
 import { formatStat } from "./format";
 import { PriceChart } from "./price-chart";
@@ -205,14 +208,30 @@ function About({ security }: { security: Security }) {
   );
 }
 
-function Rail({ missing }: { missing: readonly string[] }) {
+function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] }) {
   const navigate = useNavigate();
   const addKey = (provider?: string) =>
     void navigate({ to: "/setup", search: provider ? { step: "keys", provider } : {} });
+  const newsQuery = useTickerNews(symbol, { limit: 3 });
+  const hasNews =
+    !missing.includes("news.headlines") &&
+    (newsQuery.data?.items.length ?? 0) > 0;
+
   return (
     <aside aria-label="Signals" className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
       <section className="rounded-card border border-subtle bg-surface p-4">
-        <h2 className="mb-2 text-body font-semibold text-primary">Latest news</h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-body font-semibold text-primary">Latest news</h2>
+          {hasNews && (
+            <button
+              type="button"
+              className="text-micro text-accent hover:underline"
+              onClick={() => void navigate({ to: "/t/$symbol", params: { symbol }, search: { tab: "news" } })}
+            >
+              All news
+            </button>
+          )}
+        </div>
         {missing.includes("news.headlines") ? (
           <CapabilityGate
             missing
@@ -221,10 +240,21 @@ function Rail({ missing }: { missing: readonly string[] }) {
             unlockedBy={NEWS}
             onAddKey={addKey}
           />
+        ) : newsQuery.isPending ? (
+          <div className="flex flex-col gap-2">
+            <div className="h-16 animate-pulse rounded-card bg-surface-raised" />
+            <div className="h-16 animate-pulse rounded-card bg-surface-raised" />
+          </div>
+        ) : hasNews ? (
+          <div className="flex flex-col gap-2">
+            {(newsQuery.data?.items ?? []).map((item) => (
+              <StoryCard key={item.id} item={item} showSymbols={false} />
+            ))}
+          </div>
         ) : (
           <EmptyState
-            title="News arrives in Phase 2"
-            description="Headlines with sentiment and events, from your news providers."
+            title="No news yet"
+            description="Fetched every 5 min once a news provider is active."
           />
         )}
       </section>
@@ -425,7 +455,7 @@ export function TickerPage({
             <KeyStats security={security} />
             <About security={security} />
           </div>
-          <Rail missing={query.data?.meta?.missing_capabilities ?? []} />
+          <Rail symbol={security.symbol} missing={query.data?.meta?.missing_capabilities ?? []} />
         </div>
       ) : current.id === "chart" ? (
         <ChartTab symbol={security.symbol} view={chart} onView={onChart} />
@@ -449,6 +479,11 @@ export function TickerPage({
         />
       ) : current.id === "peers" ? (
         <PeersTab symbol={security.symbol} isFund={security.type === "etf"} />
+      ) : current.id === "news" ? (
+        <NewsTab
+          symbol={security.symbol}
+          missingCapabilities={query.data?.meta?.missing_capabilities ?? []}
+        />
       ) : (
         <Later tab={current} />
       )}

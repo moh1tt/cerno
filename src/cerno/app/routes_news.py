@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""News feed endpoints (P2-01, NS-10): stored documents for a ticker or watchlist."""
+"""News feed endpoints (P2-01/02, NS-10): stored documents with lexicon sentiment."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
 from cerno.app.schemas import Envelope, Meta
-from cerno.news.store import StoredDoc, recent_for_symbol, recent_for_symbols
+from cerno.news.store import StoredDocEnriched, recent_for_symbol, recent_for_symbols
 from cerno.plugin_sdk.capabilities import Capability
 from cerno.providers import ProviderLayer
 from cerno.storage import Storage
@@ -32,6 +32,10 @@ class NewsItemOut(BaseModel):
     published_at: datetime
     ingested_at: datetime
     symbols: list[str]
+    # Enrichment fields (NS-2/3; None when not yet enriched)
+    sentiment: float | None = None
+    event_type: str | None = None
+    event_label: str | None = None
 
 
 class NewsFeedOut(BaseModel):
@@ -39,7 +43,7 @@ class NewsFeedOut(BaseModel):
     total: int
 
 
-def _out(doc: StoredDoc) -> NewsItemOut:
+def _out(doc: StoredDocEnriched) -> NewsItemOut:
     return NewsItemOut(
         id=doc.id,
         type=doc.type,
@@ -50,6 +54,9 @@ def _out(doc: StoredDoc) -> NewsItemOut:
         published_at=doc.published_at,
         ingested_at=doc.ingested_at,
         symbols=doc.symbols,
+        sentiment=doc.sentiment,
+        event_type=doc.event_type,
+        event_label=doc.event_label,
     )
 
 
@@ -67,7 +74,7 @@ async def get_ticker_news(
         Query(description="Only items published after this time (ISO 8601)."),
     ] = None,
 ) -> Envelope[NewsFeedOut]:
-    """News and press releases stored for a symbol (NS-10)."""
+    """News and press releases stored for a symbol, with lexicon sentiment (NS-10)."""
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
     sym = symbol.strip().upper()

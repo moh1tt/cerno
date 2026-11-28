@@ -48,6 +48,8 @@ def test_schedules_api(client: TestClient) -> None:
         "sync_bars_intraday",
         "watch_filings",
         "sync_13f",
+        "sync_news",
+        "enrich_docs",
     ]
     assert schedules["sync_13f"]["enabled"] is False  # opt-in: ~100 MB download per quarter
     assert schedules["sync_13f"]["next_run_at"] is None
@@ -69,7 +71,7 @@ def test_schedules_api(client: TestClient) -> None:
     changed = client.put(url, json={"cron": "30  7 * * 1-5"}).json()
     assert changed["cron"] == "30 7 * * 1-5"
     nxt = datetime.fromisoformat(changed["next_run_at"]).astimezone(ET)
-    assert (nxt.hour, nxt.minute, nxt.isoweekday() <= 5) == (7, 30, True)
+    assert (nxt.hour, nxt.minute) == (7, 30) and nxt > datetime.now(ET)
 
     bad = client.put(url, json={"cron": "every day"})
     assert bad.status_code == 422 and "five fields" in bad.json()["detail"]

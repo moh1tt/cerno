@@ -444,7 +444,7 @@ export interface paths {
         };
         /**
          * Get Ticker News
-         * @description News and press releases stored for a symbol (NS-10).
+         * @description News and press releases stored for a symbol, with lexicon sentiment (NS-10).
          */
         get: operations["getTickerNews"];
         put?: never;
@@ -1987,6 +1987,10 @@ export interface components {
         };
         /** NewsItemOut */
         NewsItemOut: {
+            /** Event Label */
+            event_label?: string | null;
+            /** Event Type */
+            event_type?: string | null;
             /** Id */
             id: string;
             /**
@@ -2001,6 +2005,8 @@ export interface components {
              * Format: date-time
              */
             published_at: string;
+            /** Sentiment */
+            sentiment?: number | null;
             /** Summary */
             summary?: string | null;
             /** Symbols */

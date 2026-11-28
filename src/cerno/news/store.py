@@ -37,6 +37,15 @@ class StoredDoc:
     symbols: list[str]
 
 
+@dataclass(frozen=True, slots=True)
+class StoredDocEnriched(StoredDoc):
+    """StoredDoc with optional lexicon enrichment columns."""
+
+    sentiment: float | None = None
+    event_type: str | None = None
+    event_label: str | None = None
+
+
 def _doc_id(provider: str, url: str) -> str:
     """Stable, filesystem-safe id from provider + URL."""
     h = hashlib.sha256(f"{provider}:{url}".encode()).hexdigest()[:24]
@@ -182,14 +191,24 @@ def _save_symbols(duck: DuckDB, doc_id: str, symbols: list[str]) -> None:
         )
 
 
+def _enrich_row(r: object) -> tuple[float | None, str | None, str | None]:
+    """Unpack (sentiment, event_type, event_label) from columns 8..10."""
+    row: tuple[object, ...] = r  # type: ignore[assignment]
+    s = row[8]
+    et = row[9]
+    el = row[10]
+    sent = float(s) if isinstance(s, (int, float)) else None
+    return (sent, str(et) if et else None, str(el) if el else None)
+
+
 def recent_for_symbol(
     duck: DuckDB,
     symbol: str,
     *,
     limit: int = 50,
     since: datetime | None = None,
-) -> list[StoredDoc]:
-    """News and social items tagged to a symbol, newest first."""
+) -> list[StoredDocEnriched]:
+    """News and social items tagged to a symbol, newest first (with enrichment)."""
     sym = symbol.upper()
     params: list[object] = [sym]
     if since:
@@ -198,8 +217,10 @@ def recent_for_symbol(
 
     sql = (
         "SELECT d.id, d.type, d.provider, d.url, d.title, d.summary, "
-        "d.published_at, d.ingested_at "
-        "FROM document d JOIN doc_symbol ds ON ds.doc_id = d.id "
+        "d.published_at, d.ingested_at, e.sentiment, e.event_type, e.event_label "
+        "FROM document d "
+        "JOIN doc_symbol ds ON ds.doc_id = d.id "
+        "LEFT JOIN doc_enrich e ON e.doc_id = d.id "
         "WHERE ds.symbol = ?"
         + (" AND d.published_at > ?" if since else "")
         + " ORDER BY d.published_at DESC LIMIT ?"
@@ -207,10 +228,11 @@ def recent_for_symbol(
     with duck.cursor() as cur:
         rows = cur.execute(sql, params).fetchall()
 
-    result: list[StoredDoc] = []
+    result: list[StoredDocEnriched] = []
     for r in rows:
+        sentiment, event_type, event_label = _enrich_row(r)
         result.append(
-            StoredDoc(
+            StoredDocEnriched(
                 id=str(r[0]),
                 type=str(r[1]),  # type: ignore[arg-type]
                 provider=str(r[2]),
@@ -220,6 +242,9 @@ def recent_for_symbol(
                 published_at=_to_dt(r[6]),
                 ingested_at=_to_dt(r[7]),
                 symbols=[sym],
+                sentiment=sentiment,
+                event_type=event_type,
+                event_label=event_label,
             )
         )
     return result
@@ -231,8 +256,8 @@ def recent_for_symbols(
     *,
     limit: int = 100,
     since: datetime | None = None,
-) -> list[StoredDoc]:
-    """News for a set of symbols (watchlist feed); deduped by doc id."""
+) -> list[StoredDocEnriched]:
+    """News for a set of symbols (watchlist feed); deduped by doc id (with enrichment)."""
     if not symbols:
         return []
     sym_list = [s.upper() for s in symbols]
@@ -244,8 +269,10 @@ def recent_for_symbols(
 
     sql = (
         "SELECT DISTINCT d.id, d.type, d.provider, d.url, d.title, d.summary, "
-        "d.published_at, d.ingested_at "
-        "FROM document d JOIN doc_symbol ds ON ds.doc_id = d.id "
+        "d.published_at, d.ingested_at, e.sentiment, e.event_type, e.event_label "
+        "FROM document d "
+        "JOIN doc_symbol ds ON ds.doc_id = d.id "
+        "LEFT JOIN doc_enrich e ON e.doc_id = d.id "
         "WHERE ds.symbol IN (" + placeholders + ")"
         + (" AND d.published_at > ?" if since else "")
         + " ORDER BY d.published_at DESC LIMIT ?"
@@ -253,10 +280,11 @@ def recent_for_symbols(
     with duck.cursor() as cur:
         rows = cur.execute(sql, params).fetchall()
 
-    result: list[StoredDoc] = []
+    result: list[StoredDocEnriched] = []
     for r in rows:
+        sentiment, event_type, event_label = _enrich_row(r)
         result.append(
-            StoredDoc(
+            StoredDocEnriched(
                 id=str(r[0]),
                 type=str(r[1]),  # type: ignore[arg-type]
                 provider=str(r[2]),
@@ -266,6 +294,9 @@ def recent_for_symbols(
                 published_at=_to_dt(r[6]),
                 ingested_at=_to_dt(r[7]),
                 symbols=sym_list,
+                sentiment=sentiment,
+                event_type=event_type,
+                event_label=event_label,
             )
         )
     return result
