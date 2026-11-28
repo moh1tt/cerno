@@ -54,6 +54,7 @@ def test_schedules_api(client: TestClient) -> None:
         "compute_breadth",
         "compute_factor_returns",
         "refresh_screener",
+        "evaluate_alerts",
     ]
     assert schedules["sync_13f"]["enabled"] is False  # opt-in: ~100 MB download per quarter
     assert schedules["sync_13f"]["next_run_at"] is None

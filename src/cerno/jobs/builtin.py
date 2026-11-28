@@ -12,6 +12,7 @@ from cerno.bars.intraday import prune as prune_minutes
 from cerno.bars.store import state as bar_state
 from cerno.institutions import store as f13
 from cerno.jobs import (
+    alerts,
     bars,
     classify,
     enrich,
@@ -959,6 +960,24 @@ def refresh_screener(storage: Storage) -> JobDefinition:
     )
 
 
+def evaluate_alerts(storage: Storage) -> JobDefinition:
+    """Evaluate all enabled alert rules after the screener refresh (P2-06, AL-5)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Evaluating alert rules")
+        result = await alerts.run_evaluate_alerts(storage)
+        return result
+
+    return JobDefinition(
+        "evaluate_alerts",
+        "Alert evaluation",
+        None,
+        run,
+        schedule="15 21 * * 1-5",  # 15 min after screener refresh (21:00)
+        retries=0,
+    )
+
+
 def enrich_docs(storage: Storage) -> JobDefinition:
     """Lexicon-tier enrichment of unenriched news documents (P2-02, NS-2/3)."""
 
@@ -1013,3 +1032,4 @@ def register_builtin_jobs(
     tracker.register(compute_breadth(storage))
     tracker.register(compute_factor_returns(storage))
     tracker.register(refresh_screener(storage))
+    tracker.register(evaluate_alerts(storage))

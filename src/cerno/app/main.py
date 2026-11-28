@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from cerno import __version__
 from cerno.app import (
+    routes_alerts,
     routes_bars,
     routes_calendar,
     routes_capabilities,
@@ -107,6 +108,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_factors.router)
     app.include_router(routes_markets.router)
     app.include_router(routes_screener.router)
+    app.include_router(routes_alerts.router)
     app.include_router(routes_valuation.router)
     app.include_router(routes_calendar.router)
     app.include_router(routes_news.router)
