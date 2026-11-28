@@ -79,8 +79,8 @@ class AlertRule(Base):
     name: Mapped[str] = mapped_column(String(128))
     # Denormalized for fast query/filter
     alert_type: Mapped[str] = mapped_column(String(32), default="price_cross")
-    scope_kind: Mapped[str] = mapped_column(String(16), default="ticker")  # ticker | watchlist | all
-    scope_value: Mapped[str] = mapped_column(String(64), default="")       # symbol or watchlist id
+    scope_kind: Mapped[str] = mapped_column(String(16), default="ticker")   # ticker|watchlist|all
+    scope_value: Mapped[str] = mapped_column(String(64), default="")        # symbol or list id
     # Condition + channel details stored as JSON
     definition: Mapped[dict[str, Any]] = mapped_column(default=dict)
     enabled: Mapped[bool] = mapped_column(default=True)

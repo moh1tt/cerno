@@ -20,12 +20,16 @@
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.26",
     "cmdk": "^1.1.1",
+    "graphology": "^0.26.0",
+    "graphology-layout": "^0.6.1",
+    "graphology-layout-forceatlas2": "^0.10.1",
     "lightweight-charts": "5.2.1",
     "lucide-react": "^1.76.0",
     "openapi-fetch": "^0.17.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sigma": "^4.0.6",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
