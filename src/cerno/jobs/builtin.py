@@ -1040,14 +1040,15 @@ def register_builtin_jobs(
 
     breadth_job = compute_breadth(storage)
     factor_ret_job = compute_factor_returns(storage)
+    screener_job = refresh_screener(storage)
     _chain_tasks: set[asyncio.Task[object]] = set()
 
     def _on_factors_succeeded(info: JobInfo) -> None:
-        """After compute_factors succeeds, kick off breadth + factor L/S returns if not yet run."""
+        """After compute_factors succeeds, chain breadth, factor L/S returns, and screener."""
         if info.kind != "compute_factors" or info.state is not JobState.SUCCEEDED:
             return
         loop = asyncio.get_event_loop()
-        for defn in (breadth_job, factor_ret_job):
+        for defn in (breadth_job, factor_ret_job, screener_job):
             if tracker.latest(defn.kind) is None:
                 t: asyncio.Task[object] = loop.create_task(tracker.launch(defn))
                 _chain_tasks.add(t)
@@ -1066,7 +1067,7 @@ def register_builtin_jobs(
     tracker.register(compute_factors(storage))
     tracker.register(breadth_job)
     tracker.register(factor_ret_job)
-    tracker.register(refresh_screener(storage))
+    tracker.register(screener_job)
     tracker.register(evaluate_alerts(storage))
     tracker.register(ingest_graph(storage))
     tracker.listen(_on_factors_succeeded)

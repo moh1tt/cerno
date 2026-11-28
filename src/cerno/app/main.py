@@ -50,19 +50,20 @@ from cerno.storage.watched import watched_symbols
 
 
 async def _auto_start_market_analytics(tracker: JobTracker, storage: Storage) -> None:
-    """On startup: if daily bars exist but derived market analytics are empty, compute them now.
+    """On startup: if daily bars exist but derived analytics tables are empty, compute them now.
 
-    This covers installs that completed the setup wizard (so bar_1d is populated) but have
-    never waited for the 20:30/20:45 nightly schedule.  Markets page would otherwise show
-    empty Breadth and Factor Monitor sections indefinitely.
+    Covers installs that completed the setup wizard (bar_1d populated) but have never waited
+    for the 20:30-21:00 nightly window.  Markets and Screener pages would otherwise be empty.
     """
     with storage.duck.cursor() as cur:
         row_bars = cur.execute("SELECT COUNT(*) FROM bar_1d").fetchone()
         row_breadth = cur.execute("SELECT COUNT(*) FROM breadth_snapshot").fetchone()
         row_fret = cur.execute("SELECT COUNT(*) FROM factor_return").fetchone()
+        row_screen = cur.execute("SELECT COUNT(*) FROM screen_row").fetchone()
     has_bars = bool(row_bars and row_bars[0])
     has_breadth = bool(row_breadth and row_breadth[0])
     has_factor_ret = bool(row_fret and row_fret[0])
+    has_screen = bool(row_screen and row_screen[0])
 
     if not has_bars:
         return
@@ -70,6 +71,7 @@ async def _auto_start_market_analytics(tracker: JobTracker, storage: Storage) ->
     for kind, is_populated in (
         ("compute_breadth", has_breadth),
         ("compute_factor_returns", has_factor_ret),
+        ("refresh_screener", has_screen),
     ):
         if not is_populated:
             defn = tracker.definitions.get(kind)
