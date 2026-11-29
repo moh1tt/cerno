@@ -1,0 +1,163 @@
+name: Release
+
+# Triggered when release-please merges its PR (a GitHub Release is created).
+# Publishes: multi-arch Docker image to GHCR, Python wheel to PyPI, regenerates demo GIFs.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write     # push to GHCR
+  id-token: write     # PyPI trusted publishing + cosign keyless signing
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Build and push multi-arch Docker image to GHCR
+  # ---------------------------------------------------------------------------
+  docker:
+    name: Docker · multi-arch push
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU (for arm64 cross-build)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+      - name: Sign image with cosign (keyless)
+        uses: sigstore/cosign-installer@v3
+      - run: |
+          cosign sign --yes \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}"
+
+      - name: Image size check (≤ 600 MB)
+        run: |
+          size=$(docker image inspect \
+            "$(echo '${{ steps.meta.outputs.tags }}' | head -1)" \
+            --format '{{.Size}}')
+          echo "Image size: $((size / 1024 / 1024)) MB" >> "$GITHUB_STEP_SUMMARY"
+          test "$size" -le $((600 * 1024 * 1024))
+
+  # ---------------------------------------------------------------------------
+  # 2. Build wheel and publish to PyPI (trusted publishing — no token needed)
+  # ---------------------------------------------------------------------------
+  pypi:
+    name: PyPI · publish wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: pypi
+      url: https://pypi.org/p/cerno-terminal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Build web assets
+        run: |
+          pnpm install --frozen-lockfile --filter "@cerno/web..."
+          pnpm build
+
+      - name: Bundle web dist into wheel
+        run: |
+          cp -r web/dist src/cerno/web_dist
+          uv build --wheel
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+
+  # ---------------------------------------------------------------------------
+  # 3. Regenerate demo GIFs and commit to the docs-site branch
+  # ---------------------------------------------------------------------------
+  demo-gifs:
+    name: Demo GIFs · regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    needs: [docker]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull the freshly released image
+        run: |
+          docker pull "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+          docker compose up --detach --wait --wait-timeout 120
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Playwright + recording deps
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -C web exec playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+          npm install -g gifski 2>/dev/null || true
+
+      - name: Record demo flows
+        run: npx tsx scripts/record_demo.ts
+        env:
+          CERNO_E2E_BASE_URL: http://127.0.0.1:3000
+
+      - name: Commit updated assets
+        run: |
+          git config user.name "cerno-bot"
+          git config user.email "bot@cerno"
+          git add docs/assets/
+          git diff --cached --quiet || \
+            git commit -m "chore(assets): regenerate demo GIFs for ${{ github.ref_name }}" \
+            && git push
