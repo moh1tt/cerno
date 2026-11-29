@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.twelvedata.com/quote?symbol=AAPL%2CMSFT
+  response:
+    body:
+      string: '{"AAPL":{"symbol":"AAPL","name":"Apple Inc","exchange":"NASDAQ","mic_code":"XNGS","currency":"USD","datetime":"2026-11-20
+        14:59:59","exchange_timezone":"America/New_York","open":"229.30000","high":"232.00000","low":"228.60000","close":"231.40000","volume":"55000000","previous_close":"228.90000","change":"2.50000","percent_change":"1.09220","is_market_open":true,"status":"ok"},"MSFT":{"symbol":"MSFT","name":"Microsoft
+        Corporation","exchange":"NASDAQ","mic_code":"XNGS","currency":"USD","datetime":"2026-11-20 14:59:59","exchange_timezone":"America/New_York","open":"448.00000","high":"453.20000","low":"447.90000","close":"452.10000","volume":"22000000","previous_close":"447.60000","change":"4.50000","percent_change":"1.00536","is_market_open":true,"status":"ok"}}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

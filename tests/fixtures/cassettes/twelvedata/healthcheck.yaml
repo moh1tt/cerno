@@ -1,0 +1,16 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.twelvedata.com/api_usage
+  response:
+    body:
+      string: '{"timestamp":"2026-11-20 15:00:00","current_usage":42,"plan_limit":800}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

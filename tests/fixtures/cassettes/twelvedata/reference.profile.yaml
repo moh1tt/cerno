@@ -1,0 +1,19 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.twelvedata.com/profile?symbol=AAPL
+  response:
+    body:
+      string: '{"symbol":"AAPL","name":"Apple Inc","exchange":"NASDAQ","sector":"Technology","industry":"Consumer
+        Electronics","website":"https://www.apple.com","description":"Synthetic fixture description of
+        Apple Inc.","CEO":"Timothy D. Cook","country":"United States","employees":"154000","address":"One
+        Apple Park Way, Cupertino, California 94025"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

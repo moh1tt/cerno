@@ -1,0 +1,21 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.twelvedata.com/symbol_search?symbol=apple&outputsize=60
+  response:
+    body:
+      string: '{"data":[{"symbol":"AAPL","instrument_name":"Apple Inc","exchange":"NASDAQ","mic_code":"XNGS","exchange_timezone":"America/New_York","instrument_type":"Common
+        Stock","country":"United States","currency":"USD"},{"symbol":"APLE","instrument_name":"Apple Hospitality
+        REIT Inc","exchange":"NYSE","mic_code":"XNYS","exchange_timezone":"America/New_York","instrument_type":"Common
+        Stock","country":"United States","currency":"USD"},{"symbol":"AAPL.XETRA","instrument_name":"Apple
+        Inc (XETRA)","exchange":"XETRA","mic_code":"XETR","exchange_timezone":"Europe/Berlin","instrument_type":"Common
+        Stock","country":"Germany","currency":"EUR"}],"status":"ok"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
