@@ -8,6 +8,9 @@ import { useMemo } from "react";
 
 import { DeltaBadge, EmptyState, Skeleton, cn, formatNumber } from "@cerno/ui";
 
+import { useNewsFeed } from "../lib/api/use-news";
+import { StoryCard } from "../news/story-card";
+
 import { useEarningsCalendar } from "../lib/api/use-earnings";
 import { useQuote, useQuoteBatch, useQuoteStore } from "../lib/live/quotes";
 import { allWatchlistSymbols, useWatchlistStore } from "../watchlists/store";
@@ -238,6 +241,48 @@ function EarningsSection({ symbols }: { symbols: string[] }) {
   );
 }
 
+// ── Recent news ───────────────────────────────────────────────────────────────
+
+function NewsSection({ symbols }: { symbols: string[] }) {
+  const query = useNewsFeed(symbols, { limit: 8 });
+
+  return (
+    <section>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-micro font-semibold uppercase tracking-widest text-tertiary">
+          Recent news
+        </h2>
+        <Link to="/research" className="text-dense text-accent hover:underline">
+          View all
+        </Link>
+      </div>
+
+      {symbols.length === 0 ? (
+        <EmptyState
+          title="No symbols tracked"
+          description="Add tickers to a watchlist to see news here."
+        />
+      ) : query.isPending ? (
+        <div className="flex flex-col gap-2">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-card" />
+          ))}
+        </div>
+      ) : (query.data?.items ?? []).length === 0 ? (
+        <p className="text-body text-tertiary">
+          No recent news for your watchlist — headlines arrive within 5 minutes of the next sync.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {(query.data?.items ?? []).map((item) => (
+            <StoryCard key={item.id} item={item} showSymbols />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function HomePage() {
@@ -263,6 +308,8 @@ export function HomePage() {
         </h2>
         <EarningsSection symbols={watchlistSymbols} />
       </section>
+
+      <NewsSection symbols={watchlistSymbols} />
     </main>
   );
 }
