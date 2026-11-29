@@ -427,11 +427,13 @@ def _demo_expirations(today: date) -> list[date]:
     for month_offset in (1, 2):
         m = (today.month + month_offset - 1) % 12 + 1
         y = today.year + (today.month + month_offset - 1) // 12
+        import calendar
+
+        _, last_day = calendar.monthrange(y, m)
         fridays = [
             date(y, m, day)
-            for day in range(1, 32)
+            for day in range(1, last_day + 1)
             if date(y, m, day).weekday() == 4
-            if day <= (date(y, m + 1, 1) - timedelta(days=1)).day
         ]
         if len(fridays) >= 3:
             out.append(fridays[2])

@@ -39,6 +39,9 @@ FIXED_TTL: dict[C, timedelta] = {
     C.TRANSCRIPTS_GET: timedelta(days=30),
     C.SOCIAL_MENTIONS: timedelta(minutes=5),
     C.MACRO_SERIES: timedelta(hours=12),
+    C.OPTIONS_EXPIRATIONS: timedelta(hours=1),
+    C.OPTIONS_CHAIN: timedelta(minutes=5),
+    C.OPTIONS_GREEKS: timedelta(minutes=1),
 }
 # Streams and LLM calls are never cached.
 UNCACHED = frozenset(
