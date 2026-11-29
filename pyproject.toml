@@ -69,6 +69,7 @@ ollama = "cerno.providers.builtin.ollama:OllamaProvider"
 anthropic_llm = "cerno.providers.builtin.anthropic_llm:AnthropicProvider"
 openai_compat = "cerno.providers.builtin.openai_compat:OpenAICompatProvider"
 tradier = "cerno.providers.builtin.tradier:TradierProvider"
+twelvedata = "cerno.providers.builtin.twelvedata:TwelveDataProvider"
 
 [project.urls]
 Homepage = "https://github.com/moh1tt/cerno"

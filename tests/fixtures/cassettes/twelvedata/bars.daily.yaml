@@ -1,0 +1,17 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&start_date=2026-11-02&end_date=2026-11-06&outputsize=5000&order=ASC
+  response:
+    body:
+      string: '{"meta":{"symbol":"AAPL","interval":"1day","currency":"USD","exchange_timezone":"America/New_York","exchange":"NASDAQ","type":"Common
+        Stock"},"values":[{"datetime":"2026-11-02","open":"224.6","high":"226.1","low":"223.6","close":"225.1","volume":"50000000"},{"datetime":"2026-11-03","open":"225.9","high":"227.4","low":"224.9","close":"226.4","volume":"50000000"},{"datetime":"2026-11-04","open":"224.4","high":"225.9","low":"223.4","close":"224.9","volume":"50000000"},{"datetime":"2026-11-05","open":"226.8","high":"228.3","low":"225.8","close":"227.3","volume":"50000000"},{"datetime":"2026-11-06","open":"227.5","high":"229.0","low":"226.5","close":"228.0","volume":"50000000"}],"status":"ok"}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1
