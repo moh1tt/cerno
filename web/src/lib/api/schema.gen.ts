@@ -862,6 +862,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/options/{symbol}/chain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Options Chain
+         * @description Full options chain, optionally filtered to one expiration (OP-31).
+         */
+        get: operations["getOptionsChain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/options/{symbol}/expirations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Options Expirations
+         * @description Available expiration dates for the symbol's options (OP-30).
+         */
+        get: operations["getOptionsExpirations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/options/{symbol}/implied-move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Implied Move
+         * @description ATM straddle implied-move estimate (OP-30, methodology OP-50).
+         */
+        get: operations["getImpliedMove"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/options/{symbol}/iv-surface": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Iv Surface
+         * @description IV for every (expiry, strike) cell across all expirations (OP-25).
+         */
+        get: operations["getIVSurface"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ownership/{symbol}/insiders": {
         parameters: {
             query?: never;
@@ -1779,6 +1859,61 @@ export interface components {
                 [key: string]: string | null;
             };
         };
+        /**
+         * ContractOut
+         * @description OP-31 — one option contract in the response envelope.
+         */
+        ContractOut: {
+            /** Ask */
+            ask?: number | null;
+            /** Bid */
+            bid?: number | null;
+            /** Delta */
+            delta?: number | null;
+            /**
+             * Expiration
+             * Format: date
+             */
+            expiration: string;
+            /**
+             * Fetched At
+             * Format: date-time
+             */
+            fetched_at: string;
+            /** Gamma */
+            gamma?: number | null;
+            /** Itm */
+            itm?: boolean | null;
+            /**
+             * Iv
+             * @description Annualised implied volatility.
+             */
+            iv?: number | null;
+            /** Last */
+            last?: number | null;
+            /** Mid */
+            mid?: number | null;
+            /** Open Interest */
+            open_interest?: number | null;
+            /** Option Type */
+            option_type: string;
+            /** Provider */
+            provider: string;
+            /** Rho */
+            rho?: number | null;
+            /** Strike */
+            strike: number;
+            /** Symbol */
+            symbol: string;
+            /** Theta */
+            theta?: number | null;
+            /** Underlying */
+            underlying: string;
+            /** Vega */
+            vega?: number | null;
+            /** Volume */
+            volume?: number | null;
+        };
         /** CoverageOut */
         CoverageOut: {
             /** Total */
@@ -2066,6 +2201,11 @@ export interface components {
             data: components["schemas"]["HeatmapOut"];
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[IVSurfaceOut] */
+        Envelope_IVSurfaceOut_: {
+            data: components["schemas"]["IVSurfaceOut"];
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[InsidersOut] */
         Envelope_InsidersOut_: {
             data: components["schemas"]["InsidersOut"];
@@ -2181,6 +2321,11 @@ export interface components {
             data: components["schemas"]["DocumentOut"] | null;
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[Union[ImpliedMoveOut, NoneType]] */
+        Envelope_Union_ImpliedMoveOut__NoneType__: {
+            data: components["schemas"]["ImpliedMoveOut"] | null;
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[ValuationOut] */
         Envelope_ValuationOut_: {
             data: components["schemas"]["ValuationOut"];
@@ -2212,6 +2357,12 @@ export interface components {
         Envelope_list_CapabilityRoute__: {
             /** Data */
             data: components["schemas"]["CapabilityRoute"][];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[list[ContractOut]] */
+        Envelope_list_ContractOut__: {
+            /** Data */
+            data: components["schemas"]["ContractOut"][];
             meta?: components["schemas"]["Meta"];
         };
         /** Envelope[list[DatasetHealth]] */
@@ -2272,6 +2423,12 @@ export interface components {
         Envelope_list_TxnOut__: {
             /** Data */
             data: components["schemas"]["TxnOut"][];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[list[date]] */
+        Envelope_list_date__: {
+            /** Data */
+            data: string[];
             meta?: components["schemas"]["Meta"];
         };
         /** EvidenceOut */
@@ -2698,6 +2855,63 @@ export interface components {
              * @description Market value the manager reported at quarter end.
              */
             value_usd: number;
+        };
+        /** IVCell */
+        IVCell: {
+            /**
+             * Dte
+             * @description Calendar days to expiry.
+             */
+            dte: number;
+            /**
+             * Expiration
+             * Format: date
+             */
+            expiration: string;
+            /** Iv */
+            iv: number;
+            /** Option Type */
+            option_type: string;
+            /** Strike */
+            strike: number;
+        };
+        /** IVSurfaceOut */
+        IVSurfaceOut: {
+            /** Cells */
+            cells: components["schemas"]["IVCell"][];
+            /** Spot */
+            spot: number | null;
+            /** Underlying */
+            underlying: string;
+        };
+        /** ImpliedMoveOut */
+        ImpliedMoveOut: {
+            /** Event Date */
+            event_date?: string | null;
+            /**
+             * Expiry
+             * Format: date
+             */
+            expiry: string;
+            /**
+             * Fetched At
+             * Format: date-time
+             */
+            fetched_at: string;
+            /** Implied Move Pct */
+            implied_move_pct: number;
+            /** One Sigma High */
+            one_sigma_high: number;
+            /** One Sigma Low */
+            one_sigma_low: number;
+            /** Provider */
+            provider: string;
+            /** Spot */
+            spot: number;
+            /** Straddle Mid */
+            straddle_mid: number;
+            /** Underlying */
+            underlying: string;
         };
         /** IndicatorOut */
         IndicatorOut: {
@@ -5668,6 +5882,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_Onboarding_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOptionsChain: {
+        parameters: {
+            query?: {
+                /** @description Filter to one expiration. */
+                expiration?: string | null;
+                /** @description "call", "put", or "both". */
+                option_type?: string;
+                /** @description Minimum open interest. */
+                min_oi?: number;
+                /** @description Point-in-time date. */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_ContractOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOptionsExpirations: {
+        parameters: {
+            query?: {
+                /** @description Point-in-time date. */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_date__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getImpliedMove: {
+        parameters: {
+            query?: {
+                /** @description Expiry to use; defaults to nearest. */
+                expiration?: string | null;
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_Union_ImpliedMoveOut__NoneType__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getIVSurface: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_IVSurfaceOut_"];
                 };
             };
             /** @description Validation Error */

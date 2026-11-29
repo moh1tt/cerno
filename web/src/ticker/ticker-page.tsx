@@ -21,6 +21,7 @@ import {
 } from "@cerno/ui";
 
 import { useTickerNews } from "../lib/api/use-news";
+import { useImpliedMove } from "../lib/api/use-options";
 import { useProviders } from "../lib/api/use-providers";
 import {
   type Insight,
@@ -38,6 +39,7 @@ import type { FilingsView } from "./filings-view";
 import { FinancialsTab } from "./financials-tab";
 import { FactorsTab } from "./factors-tab";
 import { NewsTab } from "./news-tab";
+import { OptionsTab } from "./options-tab";
 import { OwnershipTab } from "./ownership-tab";
 import { PeersTab } from "./peers-tab";
 import { EVIDENCE_VIEW, type FinancialsView } from "./financials-view";
@@ -209,6 +211,25 @@ function About({ security }: { security: Security }) {
   );
 }
 
+function ImpliedMoveBadge({ symbol }: { symbol: string }) {
+  const { data: im } = useImpliedMove(symbol);
+  if (!im) return null;
+  const pct = (im.implied_move_pct * 100).toFixed(1);
+  const expFmt = new Date(im.expiry).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return (
+    <section className="rounded-card border border-subtle bg-surface p-4">
+      <h2 className="mb-2 text-body font-semibold text-primary">Implied move</h2>
+      <div className="flex items-baseline gap-1">
+        <span className="tnum text-xl font-semibold text-primary">±{pct}%</span>
+        <span className="text-dense text-secondary">by {expFmt}</span>
+      </div>
+      <div className="mt-1 text-micro text-tertiary">
+        ATM straddle ${im.straddle_mid.toFixed(2)} · range ${im.one_sigma_low.toFixed(2)}–${im.one_sigma_high.toFixed(2)}
+      </div>
+    </section>
+  );
+}
+
 function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] }) {
   const navigate = useNavigate();
   const addKey = (provider?: string) =>
@@ -259,6 +280,7 @@ function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] 
           />
         )}
       </section>
+      <ImpliedMoveBadge symbol={symbol} />
       <section className="rounded-card border border-subtle bg-surface p-4">
         <h2 className="mb-2 text-body font-semibold text-primary">Supply chain</h2>
         <EmptyState
@@ -490,6 +512,8 @@ export function TickerPage({
           symbol={security.symbol}
           missingCapabilities={query.data?.meta?.missing_capabilities ?? []}
         />
+      ) : current.id === "options" ? (
+        <OptionsTab symbol={security.symbol} />
       ) : (
         <Later tab={current} />
       )}
