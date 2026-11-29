@@ -15,7 +15,7 @@ Live data · Deep fundamentals · News & sentiment · Supply-chain graph · Fact
 [![Install matrix](https://github.com/moh1tt/cerno/actions/workflows/install-matrix.yml/badge.svg)](https://github.com/moh1tt/cerno/actions/workflows/install-matrix.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![License: Apache-2.0 (SDK)](https://img.shields.io/badge/SDK-Apache--2.0-blue)](LICENSES/Apache-2.0.txt)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/moh1tt/cerno/badge)](https://scorecard.dev/viewer/?uri=github.com/moh1tt/cerno)
+
 
 <!-- HERO GIF: scripts/record_demo.ts → ⌘K → NVDA → live chart → factor scorecard → graph tier 2/3 → shock sim → Copilot chat -->
 <!-- Replace with: <img src="docs/assets/demo.gif" alt="Cerno demo" width="800"> -->

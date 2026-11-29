@@ -80,6 +80,11 @@ jobs:
   python:
     name: uvx · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # macOS and Windows runners are paid; only run them on the weekly schedule and
+    # manual triggers, not on every PR. PRs get ubuntu coverage via the docker job.
+    if: >-
+      github.event_name != 'pull_request' ||
+      matrix.os == 'ubuntu-latest'
     timeout-minutes: 30
     strategy:
       fail-fast: false
