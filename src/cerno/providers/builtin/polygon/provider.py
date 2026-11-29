@@ -11,7 +11,9 @@ Auth: `Authorization: Bearer <key>` header (never in the URL).
 
 from __future__ import annotations
 
+import contextlib
 import time
+from datetime import UTC, date, datetime
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, SecretStr
@@ -35,6 +37,8 @@ from cerno.plugin_sdk.schemas import (
     Dividend,
     NewsItem,
     NewsRequest,
+    OptionContract,
+    OptionsRequest,
     Profile,
     SearchRequest,
     SecurityRef,
@@ -73,6 +77,15 @@ class PolygonProvider(Provider):
         Capability.REFERENCE_PROFILE: CapabilitySpec(latency=Latency.STATIC, quality=75),
         Capability.REFERENCE_SEARCH: CapabilitySpec(latency=Latency.STATIC, quality=75),
         Capability.NEWS_HEADLINES: CapabilitySpec(latency=Latency.DELAYED, quality=65),
+        Capability.OPTIONS_EXPIRATIONS: CapabilitySpec(
+            latency=Latency.DELAYED, quality=80, notes="Requires Stocks Starter plan or above"
+        ),
+        Capability.OPTIONS_CHAIN: CapabilitySpec(
+            latency=Latency.DELAYED, quality=80, notes="Snapshot; greeks on paid plans"
+        ),
+        Capability.OPTIONS_GREEKS: CapabilitySpec(
+            latency=Latency.DELAYED, quality=80, notes="Requires Stocks Starter plan or above"
+        ),
     }
 
     def __init__(self, config: BaseModel, ctx: ProviderContext) -> None:
@@ -176,3 +189,84 @@ class PolygonProvider(Provider):
             wanted = {self._symbol(s) for s in req.symbols}
             items = [i for i in items if wanted & set(i.symbols)]
         return items[: req.limit]
+
+    # --- Options (OP-11..OP-19) ---------------------------------------------------
+
+    async def options_expirations(self, req: OptionsRequest) -> list[date]:
+        rows = await self._results(
+            "v3/reference/options/contracts",
+            {
+                "underlying_ticker": self._symbol(req.underlying),
+                "expired": "false",
+                "limit": PAGE_LIMIT,
+            },
+        )
+        seen: set[date] = set()
+        for r in rows:
+            exp = r.get("expiration_date")
+            if isinstance(exp, str):
+                with contextlib.suppress(ValueError):
+                    seen.add(date.fromisoformat(exp))
+        return sorted(seen)
+
+    async def options_chain(self, req: OptionsRequest) -> list[OptionContract]:
+        return await self._fetch_chain(req)
+
+    async def options_greeks(self, req: OptionsRequest) -> list[OptionContract]:
+        return await self._fetch_chain(req)
+
+    async def _fetch_chain(self, req: OptionsRequest) -> list[OptionContract]:
+        params: dict[str, Any] = {
+            "underlying_asset": self._symbol(req.underlying),
+            "limit": PAGE_LIMIT,
+        }
+        if req.expiration:
+            params["expiration_date"] = req.expiration.isoformat()
+        if req.option_type != "both":
+            params["contract_type"] = req.option_type
+        rows = await self._results("v3/snapshot/options/" + self._symbol(req.underlying), params)
+        now = datetime.now(UTC)
+        contracts: list[OptionContract] = []
+        for r in rows:
+            det = r.get("details", {}) or {}
+            day = r.get("day", {}) or {}
+            greeks = r.get("greeks", {}) or {}
+            last_quote = r.get("last_quote", {}) or {}
+            otype = det.get("contract_type", "")
+            if otype not in ("call", "put"):
+                continue
+            exp_str = det.get("expiration_date")
+            exp: date | None = None
+            if exp_str:
+                with contextlib.suppress(ValueError, AttributeError):
+                    exp = date.fromisoformat(exp_str)
+            if exp is None:
+                continue
+            bid = last_quote.get("bid")
+            ask = last_quote.get("ask")
+            mid = ((bid or 0) + (ask or 0)) / 2 if bid is not None and ask is not None else None
+            contracts.append(OptionContract(
+                symbol=det.get("ticker", ""),
+                underlying=req.underlying.upper(),
+                expiration=exp,
+                strike=float(det.get("strike_price", 0)),
+                option_type=otype,
+                last=day.get("close"),
+                bid=bid,
+                ask=ask,
+                mid=mid,
+                volume=day.get("volume"),
+                open_interest=r.get("open_interest"),
+                iv=r.get("implied_volatility"),
+                delta=greeks.get("delta"),
+                gamma=greeks.get("gamma"),
+                theta=greeks.get("theta"),
+                vega=greeks.get("vega"),
+                rho=greeks.get("rho"),
+                itm=r.get("in_the_money"),
+                fetched_at=now,
+                provider=self.id,
+            ))
+            if req.min_oi and (contracts[-1].open_interest or 0) < req.min_oi:
+                contracts.pop()
+        return contracts

@@ -8,6 +8,7 @@ taking the request model and returning the response type listed here.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from enum import StrEnum
 from typing import Any
 
@@ -44,6 +45,9 @@ class Capability(StrEnum):
     TRANSCRIPTS_GET = "transcripts.get"
     SOCIAL_MENTIONS = "social.mentions"
     MACRO_SERIES = "macro.series"
+    OPTIONS_EXPIRATIONS = "options.expirations"
+    OPTIONS_CHAIN = "options.chain"
+    OPTIONS_GREEKS = "options.greeks"
     LLM_CHAT = "llm.chat"
     LLM_EMBED = "llm.embed"
 
@@ -98,6 +102,9 @@ SIGNATURES: dict[Capability, CapabilitySignature] = {
     C.TRANSCRIPTS_GET: CapabilitySignature(s.TranscriptRequest, s.Transcript),
     C.SOCIAL_MENTIONS: CapabilitySignature(s.SocialRequest, list[s.SocialPost]),
     C.MACRO_SERIES: CapabilitySignature(s.MacroRequest, list[s.MacroObservation]),
+    C.OPTIONS_EXPIRATIONS: CapabilitySignature(s.OptionsRequest, list[date]),
+    C.OPTIONS_CHAIN: CapabilitySignature(s.OptionsRequest, list[s.OptionContract]),
+    C.OPTIONS_GREEKS: CapabilitySignature(s.OptionsRequest, list[s.OptionContract]),
     C.LLM_CHAT: CapabilitySignature(s.ChatRequest, s.ChatResponse),
     C.LLM_EMBED: CapabilitySignature(s.EmbedRequest, s.EmbedResponse),
 }

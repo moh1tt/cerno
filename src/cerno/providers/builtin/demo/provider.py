@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cached_property
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field
 
@@ -41,6 +41,8 @@ from cerno.plugin_sdk.schemas import (
     IntradayBarsRequest,
     NewsItem,
     NewsRequest,
+    OptionContract,
+    OptionsRequest,
     Profile,
     Quote,
     QuotesRequest,
@@ -153,6 +155,9 @@ class DemoProvider(Provider):
         Capability.CALENDAR_EARNINGS: _spec(notes="Projected from SEC filing cadence"),
         Capability.FILINGS_LIST: _spec(notes="SEC filings (public domain)"),
         Capability.NEWS_HEADLINES: _spec(Latency.DELAYED, "Handwritten sample news"),
+        Capability.OPTIONS_EXPIRATIONS: _spec(Latency.STATIC, "Synthetic options"),
+        Capability.OPTIONS_CHAIN: _spec(Latency.STATIC, "Synthetic options (Black-Scholes smile)"),
+        Capability.OPTIONS_GREEKS: _spec(Latency.STATIC, "Synthetic greeks (Black-Scholes)"),
     }
 
     def __init__(self, config: BaseModel, ctx: ProviderContext) -> None:
@@ -332,6 +337,36 @@ class DemoProvider(Provider):
                 break
         return out
 
+    # --- Options (OP-45) -----------------------------------------------------------
+
+    async def options_expirations(self, req: OptionsRequest) -> list[date]:
+        sym = sec_parse.normalize_symbol(req.underlying)
+        if sym not in _DEMO_OPTIONS_SYMBOLS:
+            return []
+        return _demo_expirations(self._now().date())
+
+    async def options_chain(self, req: OptionsRequest) -> list[OptionContract]:
+        return await self._demo_chain_req(req)
+
+    async def options_greeks(self, req: OptionsRequest) -> list[OptionContract]:
+        return await self._demo_chain_req(req)
+
+    async def _demo_chain_req(self, req: OptionsRequest) -> list[OptionContract]:
+        sym = sec_parse.normalize_symbol(req.underlying)
+        if sym not in _DEMO_OPTIONS_SYMBOLS:
+            return []
+        rows = self.data.daily.get(sym, [])
+        spot = float(rows[-1].close) if rows else 100.0
+        today = self._now().date()
+        expirations = _demo_expirations(today)
+        targets = [req.expiration] if req.expiration else expirations
+        result: list[OptionContract] = []
+        for exp in targets:
+            result.extend(
+                _demo_chain(sym, spot, exp, today, req.option_type, req.min_oi, self.id)
+            )
+        return result
+
     async def calendar_earnings(self, req: DateRangeRequest) -> list[EarningsEvent]:
         """Last real report (10-Q/10-K filing) plus projected ones every ~91 days."""
         symbols = [sec_parse.normalize_symbol(s) for s in req.symbols] or sorted(
@@ -366,3 +401,100 @@ def _next_weekday(d: date) -> date:
     while d.weekday() >= 5:
         d += timedelta(days=1)
     return d
+
+
+# ---------------------------------------------------------------------------
+# Demo options helpers (OP-45)
+# ---------------------------------------------------------------------------
+
+_DEMO_OPTIONS_SYMBOLS = ("AAPL", "NVDA", "MSFT")
+_SIGMA_ATM = 0.30  # 30% base IV for demo
+_RISK_FREE = 0.045
+_N_STRIKES = 15
+_STRIKE_STEP_PCT = 0.05  # 5% steps
+
+
+def _demo_expirations(today: date) -> list[date]:
+    """4 synthetic expirations: next two Fridays, next two 3rd-Fridays."""
+    out: list[date] = []
+    d = today + timedelta(days=1)
+    # weekly: next 2 Fridays
+    while len(out) < 2:
+        if d.weekday() == 4:
+            out.append(d)
+        d += timedelta(days=1)
+    # monthly: next 2 third Fridays of the month
+    for month_offset in (1, 2):
+        m = (today.month + month_offset - 1) % 12 + 1
+        y = today.year + (today.month + month_offset - 1) // 12
+        fridays = [
+            date(y, m, day)
+            for day in range(1, 32)
+            if date(y, m, day).weekday() == 4
+            if day <= (date(y, m + 1, 1) - timedelta(days=1)).day
+        ]
+        if len(fridays) >= 3:
+            out.append(fridays[2])
+    return sorted(out)
+
+
+def _demo_chain(
+    underlying: str,
+    spot: float,
+    expiry: date,
+    today: date,
+    option_type: str,
+    min_oi: int,
+    provider_id: str,
+) -> list[OptionContract]:
+    from cerno.quant.options import BSGreeks, bs_greeks, smile_iv, tte_years
+
+    tte = tte_years(today, expiry)
+    contracts: list[OptionContract] = []
+    now = datetime.now(UTC)
+    half = _N_STRIKES // 2
+    for i in range(-half, half + 1):
+        strike = round(spot * (1 + i * _STRIKE_STEP_PCT), 2)
+        for is_call in ([True, False] if option_type == "both" else [option_type == "call"]):
+            otype: Literal["call", "put"] = "call" if is_call else "put"
+            iv = smile_iv(_SIGMA_ATM, spot, strike)
+            g: BSGreeks | None = bs_greeks(spot, strike, tte, _RISK_FREE, iv, is_call)
+            if g is None:
+                continue
+            spread = max(0.01, g.price * 0.02)
+            bid = round(max(0.01, g.price - spread / 2), 2)
+            ask = round(g.price + spread / 2, 2)
+            mid = round((bid + ask) / 2, 2)
+            # Synthetic OI: higher near ATM
+            oi = max(10, int(5000 * max(0, 1 - abs(i) * 0.3)))
+            if oi < min_oi:
+                continue
+            itm = (strike < spot) if is_call else (strike > spot)
+            # OCC-style symbol (simplified): AAPL + expiry (YYMMDD) + C/P + strike*1000
+            exp_str = expiry.strftime("%y%m%d")
+            cp = "C" if is_call else "P"
+            strike_str = f"{int(strike * 1000):08d}"
+            sym = f"O:{underlying}{exp_str}{cp}{strike_str}"
+            contracts.append(OptionContract(
+                symbol=sym,
+                underlying=underlying,
+                expiration=expiry,
+                strike=strike,
+                option_type=otype,
+                last=round(g.price, 2),
+                bid=bid,
+                ask=ask,
+                mid=mid,
+                volume=int(oi * 0.1),
+                open_interest=oi,
+                iv=round(iv, 4),
+                delta=round(g.delta, 4),
+                gamma=round(g.gamma, 6),
+                theta=round(g.theta, 4),
+                vega=round(g.vega, 4),
+                rho=round(g.rho, 4),
+                itm=itm,
+                fetched_at=now,
+                provider=provider_id,
+            ))
+    return contracts

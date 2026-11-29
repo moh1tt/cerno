@@ -153,6 +153,14 @@ class MacroRequest(Model):
     end: date | None = None
 
 
+class OptionsRequest(Model):
+    underlying: str
+    as_of: date | None = None
+    expiration: date | None = None
+    option_type: Literal["call", "put", "both"] = "both"
+    min_oi: int = 0
+
+
 class ChatMessage(Model):
     role: Literal["system", "user", "assistant", "tool"]
     content: str
@@ -443,3 +451,43 @@ class ChatResponse(Model):
 class EmbedResponse(Model):
     vectors: list[list[float]]
     model: str
+
+
+class OptionContract(Model):
+    """One row of an options chain (OP-1)."""
+
+    symbol: str = Field(description="OCC option symbol, e.g. O:AAPL251219C00200000.")
+    underlying: str
+    expiration: date
+    strike: float
+    option_type: Literal["call", "put"]
+    last: float | None = None
+    bid: float | None = None
+    ask: float | None = None
+    mid: float | None = None
+    volume: int | None = None
+    open_interest: int | None = None
+    iv: float | None = Field(default=None, description="Implied volatility (annualised, 0-inf).")
+    delta: float | None = None
+    gamma: float | None = None
+    theta: float | None = Field(default=None, description="Theta per calendar day.")
+    vega: float | None = Field(default=None, description="Vega per 1 vol point (1%).")
+    rho: float | None = None
+    itm: bool | None = None
+    fetched_at: AwareDatetime
+    provider: str
+
+
+class ImpliedMove(Model):
+    """ATM straddle implied-move estimate (OP-5)."""
+
+    underlying: str
+    expiry: date
+    event_date: date | None = None
+    straddle_mid: float
+    spot: float
+    implied_move_pct: float = Field(description="straddle_mid / spot.")
+    one_sigma_low: float
+    one_sigma_high: float
+    fetched_at: AwareDatetime
+    provider: str

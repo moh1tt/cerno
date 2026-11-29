@@ -941,6 +941,196 @@
         "title": "ConfigUpdate",
         "type": "object"
       },
+      "ContractOut": {
+        "description": "OP-31 \u2014 one option contract in the response envelope.",
+        "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ask"
+          },
+          "bid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "expiration": {
+            "format": "date",
+            "title": "Expiration",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "gamma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gamma"
+          },
+          "itm": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itm"
+          },
+          "iv": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Annualised implied volatility.",
+            "title": "Iv"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          },
+          "mid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mid"
+          },
+          "open_interest": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Interest"
+          },
+          "option_type": {
+            "title": "Option Type",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "rho": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho"
+          },
+          "strike": {
+            "title": "Strike",
+            "type": "number"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "theta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theta"
+          },
+          "underlying": {
+            "title": "Underlying",
+            "type": "string"
+          },
+          "vega": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vega"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": [
+          "symbol",
+          "underlying",
+          "expiration",
+          "strike",
+          "option_type",
+          "fetched_at",
+          "provider"
+        ],
+        "title": "ContractOut",
+        "type": "object"
+      },
       "CoverageOut": {
         "properties": {
           "total": {
@@ -1717,6 +1907,21 @@
         "title": "Envelope[HeatmapOut]",
         "type": "object"
       },
+      "Envelope_IVSurfaceOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IVSurfaceOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[IVSurfaceOut]",
+        "type": "object"
+      },
       "Envelope_InsidersOut_": {
         "properties": {
           "data": {
@@ -2069,6 +2274,28 @@
         "title": "Envelope[Union[DocumentOut, NoneType]]",
         "type": "object"
       },
+      "Envelope_Union_ImpliedMoveOut__NoneType__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpliedMoveOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[Union[ImpliedMoveOut, NoneType]]",
+        "type": "object"
+      },
       "Envelope_ValuationOut_": {
         "properties": {
           "data": {
@@ -2156,6 +2383,25 @@
           "data"
         ],
         "title": "Envelope[list[CapabilityRoute]]",
+        "type": "object"
+      },
+      "Envelope_list_ContractOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ContractOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[ContractOut]]",
         "type": "object"
       },
       "Envelope_list_DatasetHealth__": {
@@ -2346,6 +2592,26 @@
           "data"
         ],
         "title": "Envelope[list[TxnOut]]",
+        "type": "object"
+      },
+      "Envelope_list_date__": {
+        "properties": {
+          "data": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[date]]",
         "type": "object"
       },
       "EvidenceOut": {
@@ -3547,6 +3813,141 @@
           "status"
         ],
         "title": "HolderOut",
+        "type": "object"
+      },
+      "IVCell": {
+        "properties": {
+          "dte": {
+            "description": "Calendar days to expiry.",
+            "title": "Dte",
+            "type": "integer"
+          },
+          "expiration": {
+            "format": "date",
+            "title": "Expiration",
+            "type": "string"
+          },
+          "iv": {
+            "title": "Iv",
+            "type": "number"
+          },
+          "option_type": {
+            "title": "Option Type",
+            "type": "string"
+          },
+          "strike": {
+            "title": "Strike",
+            "type": "number"
+          }
+        },
+        "required": [
+          "expiration",
+          "strike",
+          "option_type",
+          "iv",
+          "dte"
+        ],
+        "title": "IVCell",
+        "type": "object"
+      },
+      "IVSurfaceOut": {
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/IVCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "spot": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spot"
+          },
+          "underlying": {
+            "title": "Underlying",
+            "type": "string"
+          }
+        },
+        "required": [
+          "underlying",
+          "spot",
+          "cells"
+        ],
+        "title": "IVSurfaceOut",
+        "type": "object"
+      },
+      "ImpliedMoveOut": {
+        "properties": {
+          "event_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Date"
+          },
+          "expiry": {
+            "format": "date",
+            "title": "Expiry",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "implied_move_pct": {
+            "title": "Implied Move Pct",
+            "type": "number"
+          },
+          "one_sigma_high": {
+            "title": "One Sigma High",
+            "type": "number"
+          },
+          "one_sigma_low": {
+            "title": "One Sigma Low",
+            "type": "number"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "spot": {
+            "title": "Spot",
+            "type": "number"
+          },
+          "straddle_mid": {
+            "title": "Straddle Mid",
+            "type": "number"
+          },
+          "underlying": {
+            "title": "Underlying",
+            "type": "string"
+          }
+        },
+        "required": [
+          "underlying",
+          "expiry",
+          "straddle_mid",
+          "spot",
+          "implied_move_pct",
+          "one_sigma_low",
+          "one_sigma_high",
+          "fetched_at",
+          "provider"
+        ],
+        "title": "ImpliedMoveOut",
         "type": "object"
       },
       "IndicatorOut": {
@@ -10277,6 +10678,313 @@
         "summary": "Update Onboarding",
         "tags": [
           "onboarding"
+        ]
+      }
+    },
+    "/api/v1/options/{symbol}/chain": {
+      "get": {
+        "description": "Full options chain, optionally filtered to one expiration (OP-31).",
+        "operationId": "getOptionsChain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter to one expiration.",
+            "in": "query",
+            "name": "expiration",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to one expiration.",
+              "title": "Expiration"
+            }
+          },
+          {
+            "description": "\"call\", \"put\", or \"both\".",
+            "in": "query",
+            "name": "option_type",
+            "required": false,
+            "schema": {
+              "default": "both",
+              "description": "\"call\", \"put\", or \"both\".",
+              "title": "Option Type",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Minimum open interest.",
+            "in": "query",
+            "name": "min_oi",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Minimum open interest.",
+              "minimum": 0,
+              "title": "Min Oi",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Point-in-time date.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Point-in-time date.",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_ContractOut__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Options Chain",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/options/{symbol}/expirations": {
+      "get": {
+        "description": "Available expiration dates for the symbol's options (OP-30).",
+        "operationId": "getOptionsExpirations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Point-in-time date.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Point-in-time date.",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_date__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Options Expirations",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/options/{symbol}/implied-move": {
+      "get": {
+        "description": "ATM straddle implied-move estimate (OP-30, methodology OP-50).",
+        "operationId": "getImpliedMove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Expiry to use; defaults to nearest.",
+            "in": "query",
+            "name": "expiration",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Expiry to use; defaults to nearest.",
+              "title": "Expiration"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_ImpliedMoveOut__NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Implied Move",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/options/{symbol}/iv-surface": {
+      "get": {
+        "description": "IV for every (expiry, strike) cell across all expirations (OP-25).",
+        "operationId": "getIVSurface",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_IVSurfaceOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Iv Surface",
+        "tags": [
+          "options"
         ]
       }
     },
