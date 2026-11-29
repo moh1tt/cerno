@@ -20,13 +20,17 @@ def app_mode(layer: ProviderLayer) -> str:
     return "live" if any(keyed) else "demo"
 
 
+# Providers that auto-start without any user action; excluded from "configured" list.
+_AUTO_PROVIDERS = {"demo", "ollama"}
+
+
 def user_configured(layer: ProviderLayer) -> list[str]:
-    """Providers the user set up; ones with nothing to configure (demo, OpenFIGI) are
-    always on and not listed."""
+    """Providers the user set up; auto-providers (demo, Ollama) and ones with nothing
+    to configure (OpenFIGI) are always on and not listed."""
     return sorted(
         pid
         for pid, p in layer.registry.instances.items()
-        if pid != "demo" and type(p).config_schema.model_fields
+        if pid not in _AUTO_PROVIDERS and type(p).config_schema.model_fields
     )
 
 

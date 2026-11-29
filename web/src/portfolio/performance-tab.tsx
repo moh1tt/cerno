@@ -56,12 +56,12 @@ function PerformanceChart({
       pfLine.setData(
         series
           .filter((p) => p.portfolio != null)
-          .map((p) => ({ time: p.date, value: p.portfolio! })),
+          .map((p) => ({ time: p.date, value: p.portfolio as number })),
       );
       benchLine.setData(
         series
           .filter((p) => p.benchmark != null)
-          .map((p) => ({ time: p.date, value: p.benchmark! })),
+          .map((p) => ({ time: p.date, value: p.benchmark as number })),
       );
 
       chart.timeScale().fitContent();

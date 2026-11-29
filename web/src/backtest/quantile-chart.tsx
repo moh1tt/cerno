@@ -5,13 +5,6 @@
  */
 import { type QuantileOut } from "../lib/api/use-backtest";
 
-const QUANTILE_COLORS = [
-  "text-down",         // Q1 (weakest signal)
-  "text-warning",      // Q2
-  "text-secondary",    // Q3
-  "text-brand",        // Q4
-  "text-up",           // Q5 (strongest signal)
-] as const;
 
 const QUANTILE_BG = [
   "bg-down",

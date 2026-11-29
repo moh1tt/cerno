@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 
 import { CapabilityGate, type MarketState, StatusBar, type StreamState, cn } from "@cerno/ui";
 
+import { CopilotChat } from "../copilot/copilot-chat";
+import { useCopilotStatus } from "../lib/api/use-copilot";
+
 import { useHealth } from "../lib/api/use-health";
 import { type QuoteFeed, useMarketStatus, useQuoteFeed } from "../lib/api/use-market";
 import { isFinished, useJobs } from "../lib/api/use-jobs";
@@ -82,17 +85,22 @@ export function ShortcutSheet() {
   );
 }
 
-/** ⌘J Copilot drawer (§5.8). The Copilot itself arrives in Phase 3; this is its home. */
+/** ⌘J Copilot drawer (§5.8, M8). */
 export function CopilotDrawer() {
   const open = useShell((s) => s.copilotOpen);
   const setOpen = useShell((s) => s.setCopilotOpen);
+  const { data: copilotStatus } = useCopilotStatus();
+  const available = copilotStatus?.available ?? false;
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
+
   if (!open) return null;
+
   return (
     <aside
       aria-label="Copilot"
@@ -100,9 +108,11 @@ export function CopilotDrawer() {
     >
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-subtle px-4">
         <h2 className="text-md font-semibold">Copilot</h2>
-        <span className="inline-flex items-center gap-1 rounded-chip border border-subtle px-1.5 text-micro text-secondary">
-          <Lock aria-hidden className="size-3" /> Local
-        </span>
+        {available && (
+          <span className="inline-flex items-center gap-1 rounded-chip border border-subtle px-1.5 text-micro text-secondary">
+            <Lock aria-hidden className="size-3" /> Private
+          </span>
+        )}
         <button
           type="button"
           aria-label="Close Copilot"
@@ -112,18 +122,23 @@ export function CopilotDrawer() {
           <X aria-hidden className="size-4" />
         </button>
       </header>
-      <div className="flex flex-1 flex-col justify-center p-4">
-        <CapabilityGate
-          missing
-          capability="llm.chat"
-          reason="The research Copilot needs a language model: Ollama runs locally for free, or add a cloud key. It arrives in a later release."
-          unlockedBy={[
-            { id: "ollama", name: "Ollama", note: "local, free" },
-            { id: "anthropic", name: "Anthropic", note: "cloud" },
-            { id: "openai", name: "OpenAI-compatible", note: "cloud" },
-          ]}
-        />
-      </div>
+
+      {available ? (
+        <CopilotChat />
+      ) : (
+        <div className="flex flex-1 flex-col justify-center p-4">
+          <CapabilityGate
+            missing
+            capability="llm.chat"
+            reason="The research Copilot needs a language model. Ollama runs locally for free; or add a cloud API key in Settings."
+            unlockedBy={[
+              { id: "ollama", name: "Ollama", note: "local, free" },
+              { id: "anthropic", name: "Anthropic", note: "cloud" },
+              { id: "openai", name: "OpenAI-compatible", note: "cloud" },
+            ]}
+          />
+        </div>
+      )}
     </aside>
   );
 }
