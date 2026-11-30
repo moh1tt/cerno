@@ -157,6 +157,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
     app.include_router(routes_screener.router)
     app.include_router(routes_alerts.router)
     app.include_router(routes_graph.router)
+    app.include_router(routes_graph.mutating)
     app.include_router(routes_backtest.router)
     app.include_router(routes_copilot.router)
     app.include_router(routes_valuation.router)

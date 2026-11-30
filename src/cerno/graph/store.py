@@ -319,6 +319,42 @@ def dataset_stats(duck: DuckDB) -> dict[str, int]:
     return {"entities": n_entities, "edges": n_edges}
 
 
+@dataclass
+class FullGraphOut:
+    entities: list[GraphNodeOut]
+    edges: list[GraphEdgeOut]
+
+
+def get_full_graph(duck: DuckDB) -> FullGraphOut:
+    """Return every entity and edge in the graph (used by the full-canvas explorer view)."""
+    cols = "id, name, kind, ticker, country"
+    with duck.cursor() as cur:
+        cur.execute(f"SELECT {cols} FROM graph_entity ORDER BY name")  # noqa: S608
+        entities = [
+            GraphNodeOut(id=r[0], name=r[1], kind=r[2], ticker=r[3], country=r[4])
+            for r in cur.fetchall()
+        ]
+
+    ecols = "id, src, dst, type, weight, weight_kind, confidence, method, valid_from, note"
+    with duck.cursor() as cur:
+        cur.execute(f"SELECT {ecols} FROM graph_edge")  # noqa: S608
+        edge_rows = cur.fetchall()
+
+    edge_ids = [r[0] for r in edge_rows]
+    evidence_map = _fetch_evidence(duck, edge_ids)
+
+    edges = [
+        GraphEdgeOut(
+            id=r[0], src=r[1], dst=r[2], type=r[3], weight=r[4],
+            weight_kind=r[5], confidence=float(r[6]), method=r[7],
+            valid_from=str(r[8]), note=r[9],
+            evidence=evidence_map.get(r[0], []),
+        )
+        for r in edge_rows
+    ]
+    return FullGraphOut(entities=entities, edges=edges)
+
+
 # ---------------------------------------------------------------------------
 # Sankey data (RG-2)
 # ---------------------------------------------------------------------------

@@ -27,6 +27,7 @@ from cerno.jobs import (
 )
 from cerno.jobs import (
     graph as graph_job,
+    graph_compose,
 )
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobInfo, JobState, JobTracker
 from cerno.jobs.universe import (
@@ -980,6 +981,23 @@ def ingest_graph(storage: Storage) -> JobDefinition:
     )
 
 
+def compose_graph(storage: Storage) -> JobDefinition:
+    """Build the supply-chain graph from portfolio/watchlist/screener tickers (RG-1..RG-5)."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Composing graph from seed tickers")
+        return await graph_compose.run_compose_graph(storage)
+
+    return JobDefinition(
+        "compose_graph",
+        "Compose graph",
+        None,
+        run,
+        schedule=None,  # manual / triggered after portfolio/watchlist changes
+        retries=0,
+    )
+
+
 def compute_graph_exposure(storage: Storage) -> JobDefinition:
     """Precompute tier-2/3 exposure for all graph entities (P3-03, RG-5..RG-9)."""
 
@@ -1087,5 +1105,6 @@ def register_builtin_jobs(
     tracker.register(screener_job)
     tracker.register(evaluate_alerts(storage))
     tracker.register(ingest_graph(storage))
+    tracker.register(compose_graph(storage))
     tracker.register(compute_graph_exposure(storage))
     tracker.listen(_on_factors_succeeded)
