@@ -3,7 +3,7 @@
  * Market heatmap treemap (SM-2). CSS-based squarified layout; ECharts canvas can replace
  * this when added to the dependency tree for 500-tile 30fps performance.
  */
-import { useMemo } from "react";
+import { useRef, useState, useMemo } from "react";
 
 import { cn } from "@cerno/ui";
 
@@ -42,62 +42,117 @@ function squarify(tiles: HeatmapTile[], W: number, H: number): TileRect[] {
   let w = W;
   let h = H;
 
-  while (remaining.length > 0 && w > 0 && h > 0) {
+  while (remaining.length > 0 && w > 1 && h > 1) {
     const isHorizontal = w >= h;
-    const dim = isHorizontal ? w : h;
-    const otherDim = isHorizontal ? h : w;
+    const dim = isHorizontal ? w : h;      // length along which tiles are laid out
     const areaLeft = w * h;
-    const areaTotal = tiles.reduce((s, t) => s + (t.mkt_cap ?? 1), 0);
 
-    // Greedy row: add tiles until aspect ratio worsens
+    // Greedy row: keep adding tiles while the worst aspect ratio improves.
+    // All areas are normalised to pixel-area (w×h) for consistent units.
     const row: HeatmapTile[] = [];
-    let rowArea = 0;
+    let rowWeight = 0;   // sum of mkt_cap for tiles in this row
     let bestAspect = Infinity;
 
     for (const tile of remaining) {
-      const tileWeight = (tile.mkt_cap ?? 1) / areaTotal;
-      const tileArea = tileWeight * W * H;
-      const newRowArea = rowArea + tileArea;
-      const rowFrac = newRowArea / areaLeft;
-      const rowThick = rowFrac * dim;
-      const tileLen = (tileArea / (rowThick || 1));
-      const aspect = Math.max(rowThick / (tileLen || 1), (tileLen || 1) / rowThick);
+      const weight = tile.mkt_cap ?? 1;
+      const newRowWeight = rowWeight + weight;
+      // Thickness of the row strip if we include this tile
+      const rowThick = (newRowWeight / total) * (W * H) / dim;
+      // Length this tile occupies along dim
+      const tileLen = (weight / newRowWeight) * dim;
+      const aspect = Math.max(rowThick / (tileLen || 1), (tileLen || 1) / (rowThick || 1));
 
       if (row.length > 0 && aspect > bestAspect) break;
       row.push(tile);
-      rowArea = newRowArea;
+      rowWeight = newRowWeight;
       bestAspect = aspect;
     }
 
     if (!row.length) break;
 
-    const fixedRowThick = Math.min(isHorizontal ? h : w, Math.max(20, (areaLeft / total) * otherDim));
+    // Row thickness: fraction of total weight × full canvas side, clamped to available space.
+    const rowThick = Math.min(
+      isHorizontal ? h : w,
+      Math.max(16, (rowWeight / total) * (isHorizontal ? H : W)),
+    );
 
+    // Lay tiles along `dim`, each proportional to its weight within the row.
     let pos = isHorizontal ? x : y;
     for (const tile of row) {
-      const frac = (tile.mkt_cap ?? 1) / rowArea;
+      const frac = (tile.mkt_cap ?? 1) / rowWeight;
       const len = frac * dim;
       rects.push({
         tile,
-        x: isHorizontal ? x : pos,
-        y: isHorizontal ? pos : y,
-        w: isHorizontal ? len : fixedRowThick,
-        h: isHorizontal ? fixedRowThick : len,
+        x: isHorizontal ? pos : x,
+        y: isHorizontal ? y : pos,
+        w: isHorizontal ? len : rowThick,
+        h: isHorizontal ? rowThick : len,
       });
       pos += len;
     }
 
     if (isHorizontal) {
-      y += fixedRowThick;
-      h -= fixedRowThick;
+      y += rowThick;
+      h -= rowThick;
     } else {
-      x += fixedRowThick;
-      w -= fixedRowThick;
+      x += rowThick;
+      w -= rowThick;
     }
     remaining = remaining.slice(row.length);
   }
 
   return rects;
+}
+
+// ---- Tooltip ----------------------------------------------------------------
+
+function fmtMktCap(v: number): string {
+  if (v >= 1e12) return `$${(v / 1e12).toFixed(2)}T`;
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
+  return `$${(v / 1e6).toFixed(0)}M`;
+}
+
+interface TooltipState {
+  tile: HeatmapTile;
+  x: number;
+  y: number;
+  containerW: number;
+}
+
+function HoverTooltip({ tile, x, y, containerW }: TooltipState) {
+  const isUp = (tile.pct_chg ?? 0) >= 0;
+  const flipX = x > containerW / 2;
+  return (
+    <div
+      className="pointer-events-none absolute z-20 min-w-[160px] rounded-card border border-subtle bg-surface-raised/80 px-3 py-2.5 shadow-lg backdrop-blur-sm"
+      style={{
+        left: flipX ? x - 8 : x + 12,
+        top: y + 12,
+        transform: flipX ? "translateX(-100%)" : undefined,
+      }}
+    >
+      <div className="flex items-baseline gap-2">
+        <span className="font-mono text-dense font-bold text-primary">{tile.ticker}</span>
+        {tile.pct_chg != null && (
+          <span className={`text-micro font-semibold ${isUp ? "text-up" : "text-down"}`}>
+            {tile.pct_chg >= 0 ? "+" : ""}{(tile.pct_chg * 100).toFixed(2)}%
+          </span>
+        )}
+      </div>
+      <p className="mt-0.5 text-micro text-secondary leading-tight">{tile.name}</p>
+      {(tile.sector || tile.industry) && (
+        <p className="mt-1 text-micro text-tertiary">{tile.sector}{tile.industry ? ` · ${tile.industry}` : ""}</p>
+      )}
+      <div className="mt-1.5 flex gap-3 text-micro tabular-nums">
+        {tile.price != null && (
+          <span className="text-secondary">${tile.price.toFixed(2)}</span>
+        )}
+        {tile.mkt_cap != null && (
+          <span className="text-tertiary">{fmtMktCap(tile.mkt_cap)}</span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // ---- Heatmap component ------------------------------------------------------
@@ -111,13 +166,33 @@ interface HeatmapProps {
 export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
   const W = 800;
   const H = 500;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   const sorted = useMemo(
     () => [...tiles].sort((a, b) => (b.mkt_cap ?? 0) - (a.mkt_cap ?? 0)).slice(0, 200),
     [tiles],
   );
 
-  const rects = useMemo(() => squarify(sorted, W, H), [sorted]);
+  // Two-pass layout: first pass finds which tiles are large enough to show a ticker,
+  // second pass re-squarifies only those tiles so they fill the entire canvas.
+  const { rects, omitted } = useMemo(() => {
+    const firstPass = squarify(sorted, W, H);
+    const keep = new Set(
+      firstPass.filter((r) => r.w >= 28 && r.h >= 18).map((r) => r.tile.ticker),
+    );
+    const visibleTiles = sorted.filter((t) => keep.has(t.ticker));
+    return {
+      rects: squarify(visibleTiles, W, H),
+      omitted: sorted.length - visibleTiles.length,
+    };
+  }, [sorted]);
+
+  function handleMouseMove(tile: HeatmapTile, e: React.MouseEvent) {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setTooltip({ tile, x: e.clientX - rect.left, y: e.clientY - rect.top, containerW: rect.width });
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -138,12 +213,15 @@ export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
           </button>
         ))}
       </div>
-      <div className="relative w-full overflow-hidden rounded-card border border-subtle">
+      <div ref={containerRef} className="relative w-full">
+        {tooltip && <HoverTooltip {...tooltip} />}
+        <div className="overflow-hidden rounded-card border border-subtle">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="w-full"
           style={{ aspectRatio: `${W}/${H}` }}
           aria-label="Market heatmap"
+          onMouseLeave={() => setTooltip(null)}
         >
           {rects.map(({ tile, x, y, w, h }) => {
             const color = tile.pct_chg;
@@ -158,7 +236,11 @@ export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
               : "#991b1b";
 
             return (
-              <g key={tile.ticker}>
+              <g
+                key={tile.ticker}
+                onMouseMove={(e) => handleMouseMove(tile, e)}
+                style={{ cursor: "default" }}
+              >
                 <rect
                   x={x + 0.5}
                   y={y + 0.5}
@@ -197,10 +279,12 @@ export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
             );
           })}
         </svg>
+        </div>
       </div>
-      {tiles.length > 200 && (
+      {(omitted > 0 || tiles.length > 200) && (
         <p className="text-micro text-tertiary">
-          Showing top 200 by market cap of {tiles.length} classified securities.
+          {omitted > 0 && `${omitted} small-cap tiles omitted. `}
+          {tiles.length > 200 && `Showing top 200 of ${tiles.length} classified securities.`}
         </p>
       )}
     </div>
