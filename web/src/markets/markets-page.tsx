@@ -125,7 +125,7 @@ export function MarketsPage() {
   const factorQuery = useFactorMonitor();
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6">
       <div className="flex items-center gap-2">
         <h1 className="text-section font-semibold text-primary">Markets</h1>
       </div>
