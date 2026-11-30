@@ -171,7 +171,7 @@ export function PortfolioPage() {
   const portfolioId = selected?.id ?? 0;
 
   return (
-    <div className="flex flex-col gap-6 p-4 lg:p-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>

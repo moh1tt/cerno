@@ -9,6 +9,19 @@ export type EgoGraph = Schemas["EgoGraphSchema"];
 export type EvidenceItem = Schemas["EvidenceSchema"];
 export type TableRow = Schemas["TableRowSchema"];
 export type GraphStats = Schemas["GraphStatsOut"];
+export type FullGraph = Schemas["FullGraphSchema"];
+
+export function useFullGraph() {
+  return useQuery({
+    queryKey: ["graph", "full"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/graph/full");
+      if (error || !data) throw new Error("graph/full failed");
+      return data.data as FullGraph;
+    },
+    staleTime: 60_000,
+  });
+}
 
 export function useGraphStats() {
   return useQuery({

@@ -5,12 +5,17 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from cerno.app.schemas import Envelope, Meta
+from cerno.jobs.tracker import JobInfo
+from cerno.storage.models import Watchlist, WatchlistItem
 from cerno.graph.store import (
     ConcentrationFlag,
+    FullGraphOut,
     GraphEdgeOut,
     GraphNodeOut,
     LeadLagRow,
@@ -19,6 +24,7 @@ from cerno.graph.store import (
     dataset_stats,
     get_concentration_flags,
     get_ego_graph,
+    get_full_graph,
     get_lead_lag,
     get_sankey_data,
     get_table,
@@ -26,7 +32,10 @@ from cerno.graph.store import (
 )
 from cerno.storage import Storage
 
+from cerno.app.routes_providers import require_json
+
 router = APIRouter(prefix="/api/v1", tags=["graph"])
+mutating = APIRouter(prefix="/api/v1", tags=["graph"], dependencies=[Depends(require_json)])
 
 
 # ---------------------------------------------------------------------------
@@ -93,6 +102,11 @@ class GraphStatsOut(BaseModel):
     edges: int
 
 
+class FullGraphSchema(BaseModel):
+    entities: list[GraphNodeSchema]
+    edges: list[GraphEdgeSchema]
+
+
 # ---------------------------------------------------------------------------
 # Converters
 # ---------------------------------------------------------------------------
@@ -129,6 +143,20 @@ def _storage(request: Request) -> Storage:
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
+
+@router.get("/graph/full", operation_id="getFullGraph")
+async def get_full_graph_endpoint(request: Request) -> Envelope[FullGraphSchema]:
+    """Return all entities and edges in the graph for the full-canvas explorer."""
+    s = _storage(request)
+    result: FullGraphOut = await asyncio.to_thread(get_full_graph, s.duck)
+    return Envelope(
+        data=FullGraphSchema(
+            entities=[_node(e) for e in result.entities],
+            edges=[_edge(e) for e in result.edges],
+        ),
+        meta=Meta(),
+    )
 
 
 @router.get("/graph/stats", operation_id="getGraphStats")
@@ -444,3 +472,48 @@ async def get_lead_lag_endpoint(
         data=LeadLagOut(rows=[_lead_lag_row(r) for r in rows]),
         meta=Meta(),
     )
+
+
+# ---------------------------------------------------------------------------
+# Graph compose trigger  (accepts frontend watchlist symbols so they reach
+# the job even though the watchlist lives only in localStorage)
+# ---------------------------------------------------------------------------
+
+
+class ComposeGraphIn(BaseModel):
+    symbols: list[str] = Field(default_factory=list, max_length=200)
+
+
+@mutating.post("/graph/compose", response_model=JobInfo, operation_id="triggerComposeGraph")
+async def trigger_compose_graph(body: ComposeGraphIn, request: Request) -> JobInfo:
+    """Sync watchlist symbols to SQLite then run the compose_graph job.
+
+    The browser watchlist lives in localStorage only; this endpoint bridges
+    that gap by writing the symbols into watchlist_item before the job reads
+    them from SQLite.
+    """
+    s = _storage(request)
+    tickers = [t.strip().upper() for t in body.symbols if t.strip()]
+
+    if tickers:
+        with s.sessions() as sess:
+            wl = sess.execute(
+                select(Watchlist).where(Watchlist.name == "__graph_compose__")
+            ).scalar_one_or_none()
+            if wl is None:
+                wl = Watchlist(name="__graph_compose__", position=-1)
+                sess.add(wl)
+                sess.flush()
+
+            for sym in tickers:
+                sess.execute(
+                    sqlite_insert(WatchlistItem)
+                    .values(watchlist_id=wl.id, symbol=sym)
+                    .on_conflict_do_nothing(index_elements=["watchlist_id", "symbol"])
+                )
+            sess.commit()
+
+    from cerno.jobs.scheduler import JobScheduler
+
+    scheduler: JobScheduler = request.app.state.scheduler
+    return await scheduler.run_now("compose_graph")

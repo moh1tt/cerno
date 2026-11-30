@@ -2,27 +2,26 @@
 /**
  * Evidence panel: SEC filing quotes for a selected graph edge (RG-4).
  */
-import type { EgoGraph, GraphEdge } from "../lib/api/use-graph";
+import type { GraphEdge, GraphNode } from "../lib/api/use-graph";
 
 type Props = {
   edge: GraphEdge;
-  graph: EgoGraph;
+  nodes: GraphNode[];
   onClose: () => void;
 };
 
-function nodeLabel(id: string, graph: EgoGraph): string {
-  if (graph.center.id === id) return graph.center.ticker ?? graph.center.name;
-  const n = graph.nodes.find((x) => x.id === id);
+function nodeLabel(id: string, nodes: GraphNode[]): string {
+  const n = nodes.find((x) => x.id === id);
   return n ? (n.ticker ?? n.name) : id;
 }
 
-export function EvidencePanel({ edge, graph, onClose }: Props) {
-  const src = nodeLabel(edge.src, graph);
-  const dst = nodeLabel(edge.dst, graph);
+export function EvidencePanel({ edge, nodes, onClose }: Props) {
+  const src = nodeLabel(edge.src, nodes);
+  const dst = nodeLabel(edge.dst, nodes);
   const rel = edge.type.replace(/_/g, " ");
 
   return (
-    <aside className="flex h-full flex-col overflow-hidden border-l border-border bg-surface">
+    <aside className="flex h-full flex-col overflow-hidden">
       {/* Header */}
       <div className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
         <div className="min-w-0">
