@@ -34,7 +34,7 @@ export function SectorsPage() {
   const macroQuery = useMacroDashboard();
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6">
       <h1 className="text-section font-semibold text-primary">Sector Rotation</h1>
 
       <div className="flex gap-1 border-b border-subtle">

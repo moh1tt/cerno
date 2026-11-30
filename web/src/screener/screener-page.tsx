@@ -117,7 +117,7 @@ export function ScreenerPage() {
   const fields = fieldsQuery.data?.data.fields ?? [];
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-section font-semibold text-primary">Screener</h1>
         {coverage && coverage.total > 0 && (
@@ -132,43 +132,37 @@ export function ScreenerPage() {
         <PresetPanel presets={presetsQuery.data.data.presets} onSelect={handlePreset} />
       )}
 
-      {/* Controls row */}
-      <div className="flex flex-wrap items-start gap-3">
-        {/* Universe selector */}
-        <div className="flex flex-col gap-1">
-          <label className="text-micro text-secondary">Universe</label>
+      {/* Controls */}
+      <div className="flex flex-col gap-2">
+        {/* Row 1: universe + run */}
+        <div className="flex items-center gap-3">
+          <span className="shrink-0 text-micro text-secondary">Universe</span>
           <select
             value={universe}
             onChange={(e) => handleUniverseChange(e.target.value)}
             className="rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
           >
             {UNIVERSE_OPTIONS.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.label}
-              </option>
+              <option key={u.id} value={u.id}>{u.label}</option>
             ))}
           </select>
+          <div className="flex-1" />
+          <button
+            onClick={() => run()}
+            disabled={runMutation.isPending}
+            className="rounded-card border border-brand bg-brand px-4 py-1.5 text-dense font-medium text-on-brand hover:opacity-90 disabled:opacity-50"
+          >
+            {runMutation.isPending ? "Running…" : "Run"}
+          </button>
         </div>
-
-        {/* Filter builder */}
-        <div className="min-w-0 flex-1">
-          {fieldsQuery.isPending ? (
-            <Skeleton className="h-9 w-full rounded-card" />
-          ) : fieldsQuery.isError ? (
-            <span className="text-micro text-down">Could not load fields.</span>
-          ) : (
-            <FilterBuilder chips={chips} fields={fields} onChipsChange={handleChipsChange} />
-          )}
-        </div>
-
-        {/* Run button */}
-        <button
-          onClick={() => run()}
-          disabled={runMutation.isPending}
-          className="mt-5 rounded-card border border-brand bg-brand px-4 py-1.5 text-dense font-medium text-on-brand hover:opacity-90 disabled:opacity-50"
-        >
-          {runMutation.isPending ? "Running…" : "Run"}
-        </button>
+        {/* Row 2: filter builder */}
+        {fieldsQuery.isPending ? (
+          <Skeleton className="h-9 w-full rounded-card" />
+        ) : fieldsQuery.isError ? (
+          <span className="text-micro text-down">Could not load fields.</span>
+        ) : (
+          <FilterBuilder chips={chips} fields={fields} onChipsChange={handleChipsChange} />
+        )}
       </div>
 
       {/* Error */}
