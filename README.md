@@ -7,6 +7,8 @@
 
 # Cerno
 
+**English** · [Español](README.es.md)
+
 **The open-source research terminal for investors.**
 
 Live data · Deep fundamentals · News & sentiment · Supply-chain graph · Factor backtester · AI Copilot
