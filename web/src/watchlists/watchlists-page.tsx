@@ -275,7 +275,7 @@ function AddSymbolInput({ onAdd }: { onAdd: (sym: string) => void }) {
     if (e.key === "Enter") submit();
   };
   return (
-    <div className="flex items-center gap-2 border-t border-subtle px-4 py-2">
+    <div className="flex items-center gap-2 border-t border-subtle px-4 pt-2 pb-4">
       <input
         className="flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
         placeholder="Add ticker…"
@@ -456,7 +456,7 @@ export function WatchlistsPage() {
         <SymbolCell symbol={c.row.original.symbol} />
         <button
           aria-label={`Remove ${c.row.original.symbol}`}
-          className="invisible rounded p-0.5 text-tertiary hover:text-danger group-hover/row:visible"
+          className="rounded p-0.5 text-tertiary opacity-40 hover:opacity-100 hover:text-danger"
           onClick={(e) => {
             e.stopPropagation();
             if (activeList) removeSymbol(activeList.id, c.row.original.symbol);
@@ -475,7 +475,11 @@ export function WatchlistsPage() {
   );
 
   return (
-    <div className="flex h-full overflow-hidden">
+    <div className="mx-auto flex h-full max-w-5xl flex-col overflow-hidden">
+      <div className="shrink-0 px-4 pt-6 pb-3 sm:px-6">
+        <h1 className="text-section font-semibold text-primary">Watchlists</h1>
+      </div>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
       <ListSidebar
         lists={lists}
         activeId={activeId}
@@ -563,6 +567,8 @@ export function WatchlistsPage() {
             }
           />
         )}
+      </div>
+
       </div>
 
       {showImport && (
