@@ -9,6 +9,7 @@ describe("api client", () => {
       mode: "demo",
       storage: { sqlite: true, duckdb: true },
       configured_providers: [],
+      demo: false,
     };
     const fetchMock = vi.fn(
       async () =>

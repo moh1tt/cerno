@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request
 
 from cerno import __version__
 from cerno.app.schemas import Envelope, Health, Meta, StorageStatus
+from cerno.core.settings import Settings
 from cerno.providers import ProviderLayer
 from cerno.storage import Storage
 
@@ -39,6 +40,7 @@ async def health(request: Request) -> Envelope[Health]:
     """Liveness and basic configuration. Open even when a password is set."""
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
+    settings: Settings = request.app.state.settings
     checks = storage.check()
     providers = user_configured(layer)
     return Envelope(
@@ -48,6 +50,7 @@ async def health(request: Request) -> Envelope[Health]:
             mode=app_mode(layer),
             storage=StorageStatus(**checks),
             configured_providers=providers,
+            demo=settings.cerno_demo,
         ),
         meta=Meta(provider="cerno", fetched_at=datetime.now(UTC)),
     )

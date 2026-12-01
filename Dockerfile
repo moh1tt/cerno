@@ -39,7 +39,21 @@ COPY --from=web /src/web/dist src/cerno/web_dist
 RUN uv sync --locked --no-dev --no-editable \
  && rm -rf src data
 
-# ── 3. Runtime ───────────────────────────────────────────────────────────────────────────
+# ── 3. Demo data: pre-bake SQLite + DuckDB from bundled parquets ──────────────────────────
+FROM ${PYTHON_IMAGE} AS demo-init
+COPY --from=ghcr.io/astral-sh/uv:0.11.28 /uv /usr/local/bin/uv
+COPY --from=app /app/.venv /app/.venv
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    CERNO_DATA_DIR=/app/demo-data \
+    CERNO_DEMO=true \
+    CERNO_CONTAINER=true \
+    CERNO_HOST=127.0.0.1
+RUN mkdir -p /app/demo-data
+# Run all ingestion jobs against the bundled demo dataset (no network).
+RUN cerno demo-init --data-dir /app/demo-data
+
+# ── 4. Runtime ───────────────────────────────────────────────────────────────────────────
 FROM ${PYTHON_IMAGE}
 LABEL org.opencontainers.image.title="Cerno" \
       org.opencontainers.image.description="Open-source, self-hosted investment research terminal" \
@@ -49,6 +63,8 @@ RUN groupadd --system --gid 10001 cerno \
  && useradd --system --uid 10001 --gid cerno --home-dir /data --no-create-home cerno \
  && mkdir /data && chown cerno:cerno /data
 COPY --from=app /app/.venv /app/.venv
+# Baked demo databases (copied to /data on first boot by the entrypoint if CERNO_DEMO=true).
+COPY --from=demo-init /app/demo-data /app/demo-data
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/cerno-entrypoint
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \

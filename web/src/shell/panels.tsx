@@ -153,7 +153,12 @@ export function DemoBanner() {
       return false;
     }
   });
-  if (data?.mode !== "demo" || dismissed) return null;
+
+  const isHostedDemo = data?.demo === true;
+  const isDemoMode = data?.mode === "demo";
+
+  if ((!isDemoMode && !isHostedDemo) || dismissed) return null;
+
   const dismiss = () => {
     setDismissed(true);
     try {
@@ -162,6 +167,7 @@ export function DemoBanner() {
       /* ignore */
     }
   };
+
   return (
     <div
       role="region"
@@ -172,17 +178,38 @@ export function DemoBanner() {
         DEMO
       </span>
       <span className="truncate">
-        <span className="hidden sm:inline">Demo data — prices are simulated. </span>
-        <span className="sm:hidden">Simulated prices. </span>
-        <Link
-          to="/setup"
-          search={{ step: "keys" }}
-          className="font-medium text-accent hover:underline"
-        >
-          <span className="hidden sm:inline">Connect a free provider to go live</span>
-          <span className="sm:hidden">Go live</span>
-          <ArrowRight aria-hidden className="ml-0.5 inline size-3" />
-        </Link>
+        {isHostedDemo ? (
+          <>
+            <span className="hidden sm:inline">
+              Hosted read-only demo — prices are simulated.{" "}
+            </span>
+            <span className="sm:hidden">Read-only demo. </span>
+            <a
+              href="https://github.com/moh1tt/cerno"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-accent hover:underline"
+            >
+              <span className="hidden sm:inline">Self-host with your own API keys</span>
+              <span className="sm:hidden">Self-host</span>
+              <ArrowRight aria-hidden className="ml-0.5 inline size-3" />
+            </a>
+          </>
+        ) : (
+          <>
+            <span className="hidden sm:inline">Demo data — prices are simulated. </span>
+            <span className="sm:hidden">Simulated prices. </span>
+            <Link
+              to="/setup"
+              search={{ step: "keys" }}
+              className="font-medium text-accent hover:underline"
+            >
+              <span className="hidden sm:inline">Connect a free provider to go live</span>
+              <span className="sm:hidden">Go live</span>
+              <ArrowRight aria-hidden className="ml-0.5 inline size-3" />
+            </Link>
+          </>
+        )}
       </span>
       <button
         type="button"

@@ -85,6 +85,13 @@ class Settings(BaseSettings):
             "exposure is decided by the published port (compose publishes on 127.0.0.1)."
         ),
     )
+    cerno_demo: bool = Field(
+        default=False,
+        description=(
+            "Hosted public demo mode. Enables a read-only demo banner and skips the "
+            "setup wizard prompt. Set CERNO_DEMO=true in fly.toml or docker-compose."
+        ),
+    )
 
     # --- Data providers (all optional) --------------------------------------------------
     sec_user_agent: str | None = Field(default=None, alias="CERNO_SEC_USER_AGENT")
