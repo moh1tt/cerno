@@ -584,9 +584,15 @@ def _fundamentals_rows(
 # Main computation entry point
 # ---------------------------------------------------------------------------
 
-def compute_factors(duck: DuckDB, as_of: date | None = None) -> int:
+def compute_factors(duck: DuckDB, as_of: date | None = None, *, price_only: bool = False) -> int:
     """Compute all factor scores for every issuer with data, write to `factor_score`.
-    Returns the number of rows written."""
+
+    When ``price_only=True``, fundamentals queries are skipped (momentum, low-vol,
+    size only).  Used during historical backfill where we lack point-in-time
+    fundamentals data and the per-issuer queries would be prohibitively slow.
+
+    Returns the number of rows written.
+    """
     if as_of is None:
         as_of = datetime.now(UTC).date()
 
@@ -609,9 +615,11 @@ def compute_factors(duck: DuckDB, as_of: date | None = None) -> int:
     mom_data   = _momentum_rows(price_map, sec_issuer, trade_dates)
     lvol_data  = _low_vol_rows(price_map, sec_issuer, trade_dates)
 
-    # --- Fundamentals-based data ---
+    # --- Fundamentals-based data (skipped in price_only / backfill mode) ---
     all_issuer_ids = list(set(mkt_caps) | set(mom_data) | set(lvol_data))
-    fund_data  = _fundamentals_rows(duck, all_issuer_ids, as_of)
+    fund_data: dict[str, dict[str, float | None]] = (
+        {} if price_only else _fundamentals_rows(duck, all_issuer_ids, as_of)
+    )
 
     # Combine into per-issuer raw sub-metric dicts, adding Value metrics via market cap
     raw_all: dict[str, dict[str, float | None]] = {}

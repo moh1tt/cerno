@@ -910,6 +910,33 @@ def compute_factors(storage: Storage) -> JobDefinition:
     )
 
 
+def backfill_factors(storage: Storage) -> JobDefinition:
+    """One-time backfill: compute factor scores for all historical bar dates."""
+
+    async def run(handle: JobHandle) -> str:
+        await handle.start(message="Scanning bar history…")
+        total_rows = 0
+        async for done, total, as_of in factor.backfill_factor_scores(storage):
+            total_rows += 0  # rows counted inside generator; we just track progress
+            await handle.progress(
+                done, total,
+                message=f"Computing {as_of} ({done}/{total} dates)",
+            )
+        # Re-tally by running today's scores one more time and returning summary
+        with storage.duck.cursor() as cur:
+            total_rows = cur.execute("SELECT COUNT(*) FROM factor_score").fetchone()[0]
+        return f"{total_rows:,} factor score rows now in database"
+
+    return JobDefinition(
+        "backfill_factors",
+        "Backfill factor scores",
+        None,
+        run,
+        schedule=None,  # manual only
+        retries=0,
+    )
+
+
 def compute_breadth(storage: Storage) -> JobDefinition:
     """Nightly market breadth: % above 50/200 DMA, A/D line, McClellan oscillator (P2-04)."""
 
@@ -1100,6 +1127,7 @@ def register_builtin_jobs(
     tracker.register(sync_news(layer, storage))
     tracker.register(enrich_docs(storage))
     tracker.register(compute_factors(storage))
+    tracker.register(backfill_factors(storage))
     tracker.register(breadth_job)
     tracker.register(factor_ret_job)
     tracker.register(screener_job)
