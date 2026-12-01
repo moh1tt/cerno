@@ -11,7 +11,7 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsLayout() {
   return (
-    <div className="flex flex-col md:flex-row">
+    <div className="flex min-h-full flex-col md:flex-row">
       <nav
         aria-label="Settings"
         className="flex shrink-0 gap-1 overflow-x-auto border-b border-subtle bg-surface p-2 md:w-52 md:flex-col md:border-r md:border-b-0 md:p-3"

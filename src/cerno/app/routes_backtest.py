@@ -15,15 +15,18 @@ from cerno.storage import Storage
 
 router = APIRouter(prefix="/api/v1/backtest", tags=["backtest"])
 
-# All available factors (sub-metrics + composites)
+# All available factors (sub-metrics + composites).
+# IDs must match what factors.compute_factors() writes to factor_score.factor.
 _ALL_FACTORS: list[dict[str, str]] = [
+    # Composites (most data available — shown first)
+    {"id": "cerno_score",      "label": "Cerno Score",          "group": "Composite"},
+    {"id": "momentum",         "label": "Momentum Composite",   "group": "Composite"},
+    {"id": "low_vol",          "label": "Low Vol Composite",    "group": "Composite"},
+    {"id": "size",             "label": "Size Composite",       "group": "Composite"},
+    {"id": "value",            "label": "Value Composite",      "group": "Composite"},
+    {"id": "quality",          "label": "Quality Composite",    "group": "Composite"},
+    {"id": "growth",           "label": "Growth Composite",     "group": "Composite"},
     # Sub-metrics
-    {"id": "momentum_12_1",    "label": "12-1M Momentum",       "group": "Momentum"},
-    {"id": "momentum_6_1",     "label": "6-1M Momentum",        "group": "Momentum"},
-    {"id": "momentum_hi52w",   "label": "52W High Proximity",   "group": "Momentum"},
-    {"id": "low_vol_rvol",     "label": "Low Volatility (RVol)", "group": "Low Vol"},
-    {"id": "low_vol_beta",     "label": "Low Beta",             "group": "Low Vol"},
-    {"id": "size_mkt_cap",     "label": "Size (Mkt Cap)",       "group": "Size"},
     {"id": "value_ey",         "label": "Earnings Yield",       "group": "Value"},
     {"id": "value_fcf_yield",  "label": "FCF Yield",            "group": "Value"},
     {"id": "value_bp",         "label": "Book-to-Price",        "group": "Value"},
@@ -33,14 +36,12 @@ _ALL_FACTORS: list[dict[str, str]] = [
     {"id": "quality_leverage", "label": "Leverage (-)",         "group": "Quality"},
     {"id": "growth_rev_yoy",   "label": "Revenue Growth YoY",  "group": "Growth"},
     {"id": "growth_eps_yoy",   "label": "EPS Growth YoY",      "group": "Growth"},
-    # Composites
-    {"id": "FACTOR_MOMENTUM",  "label": "Momentum Composite",  "group": "Composite"},
-    {"id": "FACTOR_LOW_VOL",   "label": "Low Vol Composite",   "group": "Composite"},
-    {"id": "FACTOR_SIZE",      "label": "Size Composite",      "group": "Composite"},
-    {"id": "FACTOR_VALUE",     "label": "Value Composite",     "group": "Composite"},
-    {"id": "FACTOR_QUALITY",   "label": "Quality Composite",   "group": "Composite"},
-    {"id": "FACTOR_GROWTH",    "label": "Growth Composite",    "group": "Composite"},
-    {"id": "CERNO_SCORE",      "label": "Cerno Score",         "group": "Composite"},
+    {"id": "size_mkt_cap",     "label": "Size (Mkt Cap)",       "group": "Size"},
+    {"id": "low_vol_rvol",     "label": "Low Volatility (RVol)","group": "Low Vol"},
+    {"id": "low_vol_beta",     "label": "Low Beta",             "group": "Low Vol"},
+    {"id": "momentum_12_1",    "label": "12-1M Momentum",       "group": "Momentum"},
+    {"id": "momentum_6_1",     "label": "6-1M Momentum",        "group": "Momentum"},
+    {"id": "momentum_hi52w",   "label": "52W High Proximity",   "group": "Momentum"},
 ]
 
 

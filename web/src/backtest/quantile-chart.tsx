@@ -8,9 +8,9 @@ import { type QuantileOut } from "../lib/api/use-backtest";
 
 const QUANTILE_BG = [
   "bg-down",
-  "bg-warning",
-  "bg-surface-3",
-  "bg-brand",
+  "bg-warn",
+  "bg-hover",
+  "bg-accent",
   "bg-up",
 ] as const;
 
@@ -38,7 +38,8 @@ function StatsTable({ quantiles }: { quantiles: QuantileOut }) {
             <tr key={s.quantile} className="border-t border-subtle hover:bg-surface-2">
               <td className="px-3 py-2">
                 <span
-                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white ${QUANTILE_BG[s.quantile - 1]}`}
+                  className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-micro font-bold ${QUANTILE_BG[s.quantile - 1]}`}
+                  style={{ color: "white" }}
                 >
                   Q{s.quantile}
                 </span>
@@ -65,7 +66,7 @@ function StatsTable({ quantiles }: { quantiles: QuantileOut }) {
         </tbody>
         <tfoot className="border-t border-subtle bg-surface-2">
           <tr>
-            <td className="px-3 py-2 text-xs text-tertiary" colSpan={6}>
+            <td className="px-3 py-2 text-microtext-tertiary" colSpan={6}>
               Q5-Q1 spread Sharpe: {quantiles.spread_sharpe.toFixed(2)} · Universe:{" "}
               {quantiles.n_securities} securities
             </td>
@@ -117,10 +118,10 @@ function CumulativeChart({ quantiles }: { quantiles: QuantileOut }) {
   return (
     <div className="rounded-card border border-subtle p-4">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium text-primary">Cumulative Returns by Quantile</span>
+        <span className="text-bodyfont-medium text-primary">Cumulative Returns by Quantile</span>
         <div className="flex gap-3">
           {Array.from({ length: nQ }, (_, i) => (
-            <span key={i + 1} className="flex items-center gap-1 text-xs text-secondary">
+            <span key={i + 1} className="flex items-center gap-1 text-microtext-secondary">
               <span
                 className="inline-block h-2 w-4 rounded-sm"
                 style={{ background: SVG_COLORS[i] }}
@@ -164,17 +165,17 @@ function TurnoverSummary({ quantiles }: { quantiles: QuantileOut }) {
   const avgCost = costs.reduce((a, b) => a + b, 0) / costs.length;
   return (
     <div className="rounded-card border border-subtle p-4">
-      <div className="mb-2 text-sm font-medium text-primary">Turnover & Costs</div>
+      <div className="mb-2 text-bodyfont-medium text-primary">Turnover & Costs</div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className="text-xs text-tertiary">Avg. monthly turnover</div>
-          <div className="tnum text-sm font-semibold text-primary">
+          <div className="text-microtext-tertiary">Avg. monthly turnover</div>
+          <div className="tnum text-bodyfont-semibold text-primary">
             {(avgTurn * 100).toFixed(1)}%
           </div>
         </div>
         <div>
-          <div className="text-xs text-tertiary">Est. round-trip cost (avg)</div>
-          <div className="tnum text-sm font-semibold text-secondary">
+          <div className="text-microtext-tertiary">Est. round-trip cost (avg)</div>
+          <div className="tnum text-bodyfont-semibold text-secondary">
             {avgCost.toFixed(1)} bps
           </div>
         </div>
@@ -186,7 +187,7 @@ function TurnoverSummary({ quantiles }: { quantiles: QuantileOut }) {
 export function QuantileChart({ quantiles }: { quantiles: QuantileOut }) {
   if (!quantiles.series.length) {
     return (
-      <div className="rounded-card border border-subtle p-6 text-center text-sm text-tertiary">
+      <div className="rounded-card border border-subtle p-6 text-center text-bodytext-tertiary">
         No quantile data — factor_score table may be empty.
       </div>
     );

@@ -85,6 +85,7 @@
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
+  --color-surface-2: var(--bg-surface-2);
   --color-elevated: var(--bg-elevated);
   --color-hover: var(--bg-hover);
   --color-subtle: var(--border-subtle);

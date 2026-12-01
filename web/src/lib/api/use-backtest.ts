@@ -96,9 +96,9 @@ export interface BacktestParams {
   costBps?: number;
 }
 
-export function useBacktest(params: BacktestParams, enabled = true) {
+export function useBacktest(params: BacktestParams, enabled = true, runId = 0) {
   return useQuery({
-    queryKey: ["backtest", "run", params],
+    queryKey: ["backtest", "run", params, runId],
     queryFn: async (): Promise<BacktestOut> => {
       const qs = new URLSearchParams({ factor: params.factor });
       if (params.startDate) qs.set("start_date", params.startDate);
