@@ -566,84 +566,51 @@ def compute_factor_returns(duck: DuckDB) -> None:
     - Return: equal-weight avg next-day return for each leg
     """
     with duck.cursor() as cur:
-        # Find the latest date already computed to avoid duplicate work
-        last = cur.execute(
-            "SELECT MAX(date) FROM factor_return"
-        ).fetchone()
+        last = cur.execute("SELECT MAX(date) FROM factor_return").fetchone()
         last_date: date | None = last[0] if last and last[0] else None
 
-        # Get all factor scores with their issuers and next-day security returns
-        rows = cur.execute(
+        # Single pass: LEAD() window function precomputes next-day return per security
+        # (vectorised by DuckDB), then conditional AVG aggregates long/short legs in SQL —
+        # no correlated subquery, no Python-side accumulation.
+        cur.execute(
             """
-            WITH fs AS (
-                SELECT fs.date, fs.factor, fs.issuer_id, fs.pct_universe,
-                       -- next trading day's return for the issuer's primary security
-                       (SELECT (b2.c / b1.c - 1)
-                        FROM bar_1d b1
-                        JOIN (
-                            SELECT security_id, c, date
-                            FROM bar_1d b_
-                            WHERE b_.date > fs.date
-                            ORDER BY b_.date LIMIT 1
-                        ) b2 ON TRUE
-                        JOIN security s ON s.id = b1.security_id
-                        WHERE s.issuer_id = fs.issuer_id
-                        AND b1.date = fs.date
-                        AND s.active = TRUE
-                        LIMIT 1
-                       ) AS next_ret
+            INSERT OR REPLACE INTO factor_return (date, factor, long_ret, short_ret, ls_ret)
+            WITH next_ret AS (
+                SELECT
+                    s.issuer_id,
+                    b.date,
+                    LEAD(b.c) OVER (PARTITION BY b.security_id ORDER BY b.date) / b.c - 1
+                        AS next_ret
+                FROM bar_1d b
+                JOIN security s ON s.id = b.security_id AND s.active = TRUE
+            ),
+            scored AS (
+                SELECT fs.date, fs.factor, fs.pct_universe, nr.next_ret
                 FROM factor_score fs
-                WHERE (? IS NULL OR fs.date > ?)
+                JOIN next_ret nr ON nr.issuer_id = fs.issuer_id AND nr.date = fs.date
+                WHERE nr.next_ret IS NOT NULL
+                  AND (? IS NULL OR fs.date > ?)
             )
-            SELECT date, factor, pct_universe, next_ret
-            FROM fs
-            WHERE next_ret IS NOT NULL
+            SELECT
+                date,
+                factor,
+                AVG(CASE WHEN pct_universe >= 0.80 THEN next_ret END) AS long_ret,
+                AVG(CASE WHEN pct_universe <= 0.20 THEN next_ret END) AS short_ret,
+                AVG(CASE WHEN pct_universe >= 0.80 THEN next_ret END)
+                  - AVG(CASE WHEN pct_universe <= 0.20 THEN next_ret END) AS ls_ret
+            FROM scored
+            GROUP BY date, factor
+            HAVING long_ret IS NOT NULL AND short_ret IS NOT NULL
             ORDER BY date, factor
             """,
             [last_date, last_date],
-        ).fetchall()
-
-    if not rows:
-        log.info("compute_factor_returns: no new data to process")
-        return
-
-    # Aggregate by date + factor
-    from collections import defaultdict
-
-    long_rets: dict[tuple[date, str], list[float]] = defaultdict(list)
-    short_rets: dict[tuple[date, str], list[float]] = defaultdict(list)
-
-    for row in rows:
-        dt, factor, pct_univ, next_ret = row[0], row[1], row[2], row[3]
-        if pct_univ is None or next_ret is None:
-            continue
-        key: tuple[date, str] = (dt, factor)
-        if pct_univ >= 0.80:
-            long_rets[key].append(float(next_ret))
-        elif pct_univ <= 0.20:
-            short_rets[key].append(float(next_ret))
-
-    inserts: list[tuple[date, str, float, float, float]] = []
-    for key in sorted(long_rets | short_rets):
-        lr = long_rets.get(key, [])
-        sr = short_rets.get(key, [])
-        if not lr or not sr:
-            continue
-        long_ret = sum(lr) / len(lr)
-        short_ret = sum(sr) / len(sr)
-        inserts.append((key[0], key[1], long_ret, short_ret, long_ret - short_ret))
-
-    if not inserts:
-        log.info("compute_factor_returns: no complete long-short pairs found")
-        return
-
-    with duck.cursor() as cur:
-        cur.executemany(
-            "INSERT OR REPLACE INTO factor_return (date, factor, long_ret, short_ret, ls_ret) "
-            "VALUES (?, ?, ?, ?, ?)",
-            inserts,
         )
-    log.info("compute_factor_returns: stored %d factor-date pairs", len(inserts))
+        affected = cur.rowcount
+
+    if affected == 0:
+        log.info("compute_factor_returns: no new data to process")
+    else:
+        log.info("compute_factor_returns: stored %d factor-date pairs", affected)
 
 
 def latest_factor_returns(duck: DuckDB, lookback_days: int = 252) -> list[FactorReturnSeries]:

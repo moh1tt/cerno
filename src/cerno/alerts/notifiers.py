@@ -147,6 +147,23 @@ class NtfyNotifier(NotifierPlugin):
             resp.raise_for_status()
 
 
+async def test_channel(channel: dict[str, Any]) -> None:
+    """Send a test notification via the given channel config. Raises on failure."""
+    from types import SimpleNamespace
+
+    mock_rule = SimpleNamespace(name="Cerno Test", id=0)
+    mock_event = SimpleNamespace(id=0)
+    plugins = build_notifiers([channel])
+    if not plugins:
+        raise ValueError(f"Unknown channel kind: {channel.get('kind')!r}")
+    for plugin in plugins:
+        await plugin.send(
+            mock_event,  # type: ignore[arg-type]
+            mock_rule,  # type: ignore[arg-type]
+            {"message": "🔔 Cerno test notification — it's working!"},
+        )
+
+
 def build_notifiers(channels: list[dict[str, Any]]) -> list[NotifierPlugin]:
     """Instantiate notifier plugins from a channel-config list."""
     result: list[NotifierPlugin] = []

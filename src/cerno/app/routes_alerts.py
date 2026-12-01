@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from cerno.app.schemas import Envelope, Meta
 from cerno.storage import Storage
-from cerno.storage.models import AlertEvent, AlertRule
+from cerno.storage.models import AlertEvent, AlertRule, Setting
 
 router = APIRouter(prefix="/api/v1", tags=["alerts"])
 
@@ -255,3 +255,53 @@ def mark_all_alerts_read(request: Request) -> Envelope[dict[str, int]]:
         )
         session.commit()
     return Envelope(data={"marked_read": count}, meta=Meta())
+
+
+# ---------------------------------------------------------------------------
+# Notification channel defaults (AL-3)
+# ---------------------------------------------------------------------------
+
+_CHANNELS_KEY = "notification.channels"
+
+
+class ChannelsBody(BaseModel):
+    channels: list[ChannelConfig]
+
+
+class TestResult(BaseModel):
+    ok: bool
+    message: str
+
+
+@router.get("/notifications/channels", operation_id="getNotificationChannels")
+def get_notification_channels(request: Request) -> Envelope[ChannelsBody]:
+    storage = _get_storage(request)
+    with storage.sessions() as session:
+        row = session.get(Setting, _CHANNELS_KEY)
+        raw = row.value.get("channels", [{"kind": "in_app"}]) if row else [{"kind": "in_app"}]
+    return Envelope(data=ChannelsBody(channels=[ChannelConfig(**c) for c in raw]), meta=Meta())
+
+
+@router.put("/notifications/channels", operation_id="updateNotificationChannels")
+def update_notification_channels(request: Request, body: ChannelsBody) -> Envelope[ChannelsBody]:
+    storage = _get_storage(request)
+    channels_data = [c.model_dump() for c in body.channels]
+    with storage.sessions() as session:
+        row = session.get(Setting, _CHANNELS_KEY)
+        if row:
+            row.value = {"channels": channels_data}
+        else:
+            session.add(Setting(key=_CHANNELS_KEY, value={"channels": channels_data}))
+        session.commit()
+    return Envelope(data=body, meta=Meta())
+
+
+@router.post("/notifications/channels/test", operation_id="testNotificationChannel")
+async def test_notification_channel(request: Request, body: ChannelConfig) -> Envelope[TestResult]:
+    from cerno.alerts.notifiers import test_channel
+
+    try:
+        await test_channel(body.model_dump())
+        return Envelope(data=TestResult(ok=True, message="Test notification sent successfully."), meta=Meta())
+    except Exception as exc:
+        return Envelope(data=TestResult(ok=False, message=str(exc)), meta=Meta())

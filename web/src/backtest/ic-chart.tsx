@@ -13,7 +13,7 @@ const HORIZON_LABELS: Record<number, string> = {
 
 function tColor(t: number): string {
   if (Math.abs(t) >= 2.0) return "text-up";
-  if (Math.abs(t) >= 1.5) return "text-warning";
+  if (Math.abs(t) >= 1.5) return "text-warn";
   return "text-secondary";
 }
 
@@ -25,7 +25,7 @@ function icColor(ic: number): string {
 function HorizonBar({ horizon }: { horizon: ICHorizon }) {
   if (!horizon.series.length) {
     return (
-      <div className="rounded-card border border-subtle p-4 text-center text-sm text-tertiary">
+      <div className="rounded-card border border-subtle p-4 text-center text-bodytext-tertiary">
         No data for {HORIZON_LABELS[horizon.horizon] ?? `${horizon.horizon}d`}
       </div>
     );
@@ -38,10 +38,10 @@ function HorizonBar({ horizon }: { horizon: ICHorizon }) {
   return (
     <div className="rounded-card border border-subtle p-4">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-sm font-medium text-primary">
+        <span className="text-bodyfont-medium text-primary">
           {HORIZON_LABELS[horizon.horizon] ?? `${horizon.horizon}d`}
         </span>
-        <span className="text-xs text-tertiary">{horizon.n_obs} obs</span>
+        <span className="text-microtext-tertiary">{horizon.n_obs} obs</span>
       </div>
 
       {/* IC bar mini chart */}
@@ -80,20 +80,20 @@ function HorizonBar({ horizon }: { horizon: ICHorizon }) {
       {/* Summary row */}
       <div className="grid grid-cols-3 gap-2 border-t border-subtle pt-3">
         <div>
-          <div className="text-xs text-tertiary">Mean IC</div>
-          <div className={`tnum text-sm font-semibold ${icColor(horizon.mean_ic)}`}>
+          <div className="text-microtext-tertiary">Mean IC</div>
+          <div className={`tnum text-bodyfont-semibold ${icColor(horizon.mean_ic)}`}>
             {horizon.mean_ic.toFixed(4)}
           </div>
         </div>
         <div>
-          <div className="text-xs text-tertiary">IC IR</div>
-          <div className={`tnum text-sm font-semibold ${icColor(horizon.ic_ir)}`}>
+          <div className="text-microtext-tertiary">IC IR</div>
+          <div className={`tnum text-bodyfont-semibold ${icColor(horizon.ic_ir)}`}>
             {horizon.ic_ir.toFixed(2)}
           </div>
         </div>
         <div>
-          <div className="text-xs text-tertiary">t-stat (NW)</div>
-          <div className={`tnum text-sm font-semibold ${tColor(horizon.t_stat)}`}>
+          <div className="text-microtext-tertiary">t-stat (NW)</div>
+          <div className={`tnum text-bodyfont-semibold ${tColor(horizon.t_stat)}`}>
             {horizon.t_stat.toFixed(2)}
           </div>
         </div>
@@ -105,7 +105,7 @@ function HorizonBar({ horizon }: { horizon: ICHorizon }) {
 export function ICChart({ ic }: { ic: ICOut }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="text-sm text-secondary">
+      <div className="text-bodytext-secondary">
         IC = Spearman rank correlation of factor z-score vs. forward return. |IC| ≥ 0.05 is
         considered meaningful. t-stat ≥ 2.0 (Newey-West) indicates statistical significance.
       </div>

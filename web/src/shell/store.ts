@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type ThemePref = "dark" | "light" | "system";
+export type ThemePref = "dark" | "light" | "system" | "terminal" | "cappuccino" | "mocha";
 export type Density = "compact" | "default" | "comfortable";
 
 interface Prefs {
@@ -64,10 +64,13 @@ export function applyPrefs({
   colorBlind,
 }: Pick<Prefs, "theme" | "density" | "colorBlind">) {
   const root = document.documentElement;
-  const light =
-    theme === "light" ||
-    (theme === "system" && window.matchMedia?.("(prefers-color-scheme: light)").matches);
-  root.dataset.theme = light ? "light" : "dark";
+  let resolved: string;
+  if (theme === "system") {
+    resolved = window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  } else {
+    resolved = theme;
+  }
+  root.dataset.theme = resolved;
   root.dataset.density = density;
   if (colorBlind) root.dataset.palette = "cb";
   else delete root.dataset.palette;

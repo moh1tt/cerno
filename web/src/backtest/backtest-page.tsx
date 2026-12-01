@@ -32,7 +32,7 @@ function FactorPicker({
   }
 
   if (!factors?.length) {
-    return <span className="text-sm text-tertiary">No factors available</span>;
+    return <span className="text-bodytext-tertiary">No factors available</span>;
   }
 
   // Group by group
@@ -46,7 +46,7 @@ function FactorPicker({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="rounded-md border border-border bg-input px-2 py-1.5 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+      className="rounded border border-subtle bg-canvas px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-accent"
     >
       {Object.entries(grouped).map(([group, items]) => (
         <optgroup key={group} label={group}>
@@ -69,35 +69,35 @@ export function BacktestPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [costBps, setCostBps] = useState("10");
+  const [runId, setRunId] = useState(0);
   const [submitted, setSubmitted] = useState<{
-    factor: string; startDate: string; endDate: string; costBps: number;
+    factor: string; startDate?: string; endDate?: string; costBps: number;
   } | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("ic");
 
-  // Auto-submit once we know the first available factor
   const resolvedFactor = factor || firstFactor;
-  const autoSubmitted = submitted ?? (firstFactor ? {
-    factor: firstFactor, startDate: "", endDate: "", costBps: 10,
-  } : null);
 
   const { data, isLoading, isError } = useBacktest(
     {
-      factor: autoSubmitted?.factor ?? "",
-      ...(autoSubmitted?.startDate ? { startDate: autoSubmitted.startDate } : {}),
-      ...(autoSubmitted?.endDate ? { endDate: autoSubmitted.endDate } : {}),
-      costBps: autoSubmitted?.costBps ?? 10,
+      factor: submitted?.factor ?? "",
+      ...(submitted?.startDate ? { startDate: submitted.startDate } : {}),
+      ...(submitted?.endDate ? { endDate: submitted.endDate } : {}),
+      costBps: submitted?.costBps ?? 10,
     },
-    (autoSubmitted?.factor.length ?? 0) > 0,
+    submitted !== null,
+    runId,
   );
 
   function handleRun(e: React.FormEvent) {
     e.preventDefault();
+    if (!resolvedFactor) return;
     setSubmitted({
       factor: resolvedFactor,
-      startDate,
-      endDate,
+      ...(startDate ? { startDate } : {}),
+      ...(endDate ? { endDate } : {}),
       costBps: parseFloat(costBps) || 10,
     });
+    setRunId((n) => n + 1);
   }
 
   return (
@@ -105,7 +105,7 @@ export function BacktestPage() {
       {/* Header */}
       <div>
         <h1 className="text-section font-semibold text-primary">Factor Backtester</h1>
-        <p className="mt-1 text-sm text-secondary">
+        <p className="mt-1 text-body text-secondary">
           IC analysis (Spearman rank correlation, Newey-West t-stat) and quantile portfolio
           returns. Research only — not investment advice.
         </p>
@@ -117,32 +117,32 @@ export function BacktestPage() {
         className="flex flex-wrap items-end gap-3 rounded-card border border-subtle bg-surface-2 p-4"
       >
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-tertiary">Factor</label>
+          <label className="text-micro text-tertiary">Factor</label>
           <FactorPicker value={resolvedFactor} onChange={setFactor} />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-tertiary">Start date</label>
+          <label className="text-micro text-tertiary">Start date</label>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-md border border-border bg-input px-2 py-1.5 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            className="rounded border border-subtle bg-canvas px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-tertiary">End date</label>
+          <label className="text-micro text-tertiary">End date</label>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-md border border-border bg-input px-2 py-1.5 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            className="rounded border border-subtle bg-canvas px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-tertiary">Transaction cost (bps)</label>
+          <label className="text-micro text-tertiary">Transaction cost (bps)</label>
           <input
             type="number"
             value={costBps}
@@ -150,14 +150,14 @@ export function BacktestPage() {
             min="0"
             max="100"
             step="1"
-            className="w-24 rounded-md border border-border bg-input px-2 py-1.5 text-sm text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            className="w-24 rounded border border-subtle bg-canvas px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
 
         <button
           type="submit"
-          className="rounded-md bg-brand px-4 py-1.5 text-sm font-medium text-white hover:bg-brand/90 disabled:opacity-50"
-          disabled={isLoading}
+          className="rounded-button bg-accent px-4 py-2 text-dense font-medium text-accent-contrast hover:opacity-90 disabled:opacity-50"
+          disabled={isLoading || !resolvedFactor}
         >
           {isLoading ? "Running…" : "Run"}
         </button>
@@ -165,7 +165,7 @@ export function BacktestPage() {
 
       {/* Missing capabilities notice */}
       {data?.missing_capabilities && data.missing_capabilities.length > 0 && (
-        <div className="rounded-card border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+        <div className="rounded-card border border-warn/30 bg-warn/10 px-4 py-3 text-dense text-warn">
           Missing data: {data.missing_capabilities.join(", ")}. Configure a factor provider to
           populate factor_score data.
         </div>
@@ -193,7 +193,7 @@ export function BacktestPage() {
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-button px-3 py-1.5 text-dense font-medium transition-colors ${
                   activeTab === t.id
                     ? "bg-surface text-primary shadow-sm"
                     : "text-secondary hover:text-primary"
@@ -208,8 +208,12 @@ export function BacktestPage() {
           {activeTab === "ic" && (
             data.ic.horizons.every((h) => h.n_obs === 0) ? (
               <EmptyState
-                title="No IC data"
-                description={`No factor_score entries found for '${data.ic.factor}'. Run the factor computation job or configure a provider.`}
+                title="No data for this range"
+                description={
+                  submitted?.startDate || submitted?.endDate
+                    ? "No factor scores exist for the selected date range. Try clearing the dates to see all available history."
+                    : `No factor_score entries found for '${data.ic.factor}'. Run the factor computation job first.`
+                }
               />
             ) : (
               <ICChart ic={data.ic} />

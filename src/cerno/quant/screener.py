@@ -503,7 +503,8 @@ SELECT
 
     NOW() AS refreshed_at
 FROM issuer i
-JOIN security s ON s.issuer_id = i.id AND s.active = TRUE AND s.type = 'stock'
+JOIN security s ON s.issuer_id = i.id AND s.active = TRUE
+    AND (s.type IS NULL OR s.type IN ('stock', 'common', 'cs'))
 JOIN latest_bar lb ON lb.security_id = s.id
 LEFT JOIN back_prices bp ON bp.security_id = s.id
 LEFT JOIN ytd_prices yp ON yp.security_id = s.id
@@ -687,31 +688,31 @@ PRESETS: list[Preset] = [
         "quality_at_price",
         "Quality at a Reasonable Price",
         "High quality, low-vol businesses trading at a discount to peers.",
-        "quality_pct > 70 AND value_pct > 50 AND cerno_score > 60",
+        "quality_pct > 0.70 AND value_pct > 0.50 AND cerno_score > 60",
     ),
     Preset(
         "post_earnings_drift",
         "Post-Earnings Drift",
         "Strong earnings surprise, positive momentum, not yet overbought.",
-        "surprise_z > 1 AND momentum_pct > 60 AND rsi_14 < 70",
+        "surprise_z > 1 AND momentum_pct > 0.60 AND rsi_14 < 70",
     ),
     Preset(
         "oversold_quality",
         "Oversold Quality",
         "High-quality stocks technically oversold with positive sentiment.",
-        "quality_pct > 65 AND rsi_14 < 35 AND sentiment_score > 0",
+        "quality_pct > 0.65 AND rsi_14 < 35 AND sentiment_score > 0",
     ),
     Preset(
         "growth_at_fair_value",
         "Growth at Fair Value",
         "Top-quartile growth with reasonable valuation.",
-        "growth_pct > 75 AND ps_ttm < 10 AND momentum_pct > 50",
+        "growth_pct > 0.75 AND ps_ttm < 10 AND momentum_pct > 0.50",
     ),
     Preset(
         "high_fcf_yield",
         "High Free Cash Flow Yield",
         "Strong cash generators with high FCF yield.",
-        "fcf_yield > 0.05 AND quality_pct > 60 AND debt_equity < 1",
+        "fcf_yield > 0.05 AND quality_pct > 0.60 AND debt_equity < 1",
     ),
 ]
 

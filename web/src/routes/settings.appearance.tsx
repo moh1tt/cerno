@@ -67,6 +67,9 @@ function AppearancePage() {
             { value: "dark", label: "Dark", hint: "Default" },
             { value: "light", label: "Light" },
             { value: "system", label: "System", hint: "Follow the OS" },
+            { value: "terminal", label: "Terminal", hint: "Phosphor green" },
+            { value: "cappuccino", label: "Cappuccino", hint: "Warm cream" },
+            { value: "mocha", label: "Mocha", hint: "Espresso dark" },
           ]}
         />
       </Section>
