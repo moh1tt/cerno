@@ -46,7 +46,7 @@ function CreatePortfolioModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-6 shadow-lg">
-        <h2 className="mb-4 text-lg font-semibold text-primary">New portfolio</h2>
+        <h2 className="mb-4 text-section font-semibold text-primary">New portfolio</h2>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="pf-name" className="text-sm text-secondary">
@@ -175,7 +175,7 @@ export function PortfolioPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-semibold text-primary">Portfolio</h1>
+          <h1 className="text-section font-semibold text-primary">Portfolio</h1>
           <p className="text-sm text-secondary">Holdings, performance, allocation and risk.</p>
         </div>
       </div>

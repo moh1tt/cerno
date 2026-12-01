@@ -105,6 +105,9 @@ def save_news_items(
         fp = _fingerprint(item)
 
         if _is_duplicate(fp, existing_hashes):
+            # Document already exists; upsert its symbol associations in case
+            # they were missing from pre-migration-0018 inserts.
+            _save_symbols(duck, _doc_id(provider, item.url), item.symbols)
             continue
 
         body_path: str | None = None
@@ -129,8 +132,10 @@ def save_news_items(
                     ],
                 )
                 affected = cur.rowcount
+            # Always upsert symbols — existing docs may have missed them if the
+            # doc_symbol constraint was absent before migration 0018.
+            _save_symbols(duck, doc_id, item.symbols)
             if affected > 0:
-                _save_symbols(duck, doc_id, item.symbols)
                 existing_hashes.append(fp)
                 inserted += 1
         except Exception:
@@ -169,8 +174,8 @@ def save_social_posts(
                     ],
                 )
                 affected = cur.rowcount
+            _save_symbols(duck, doc_id, [symbol])
             if affected > 0:
-                _save_symbols(duck, doc_id, [symbol])
                 inserted += 1
         except Exception:
             log.exception("Failed to store social post %s", doc_id)
@@ -187,7 +192,9 @@ def _save_symbols(duck: DuckDB, doc_id: str, symbols: list[str]) -> None:
     rows = [(doc_id, s.upper()) for s in symbols if s]
     with duck.cursor() as cur:
         cur.executemany(
-            "INSERT OR IGNORE INTO doc_symbol (doc_id, symbol) VALUES (?, ?)", rows
+            "INSERT INTO doc_symbol (doc_id, symbol) VALUES (?, ?)"
+            " ON CONFLICT (doc_id, symbol) DO NOTHING",
+            rows,
         )
 
 

@@ -62,32 +62,38 @@ function FactorPicker({
 }
 
 export function BacktestPage() {
-  const [factor, setFactor] = useState("FACTOR_MOMENTUM");
+  const { data: factors } = useBacktestFactors();
+  const firstFactor = factors?.[0]?.id ?? "";
+
+  const [factor, setFactor] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [costBps, setCostBps] = useState("10");
-  const [submitted, setSubmitted] = useState({
-    factor: "FACTOR_MOMENTUM",
-    startDate: "",
-    endDate: "",
-    costBps: 10,
-  });
+  const [submitted, setSubmitted] = useState<{
+    factor: string; startDate: string; endDate: string; costBps: number;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("ic");
+
+  // Auto-submit once we know the first available factor
+  const resolvedFactor = factor || firstFactor;
+  const autoSubmitted = submitted ?? (firstFactor ? {
+    factor: firstFactor, startDate: "", endDate: "", costBps: 10,
+  } : null);
 
   const { data, isLoading, isError } = useBacktest(
     {
-      factor: submitted.factor,
-      ...(submitted.startDate ? { startDate: submitted.startDate } : {}),
-      ...(submitted.endDate ? { endDate: submitted.endDate } : {}),
-      costBps: submitted.costBps,
+      factor: autoSubmitted?.factor ?? "",
+      ...(autoSubmitted?.startDate ? { startDate: autoSubmitted.startDate } : {}),
+      ...(autoSubmitted?.endDate ? { endDate: autoSubmitted.endDate } : {}),
+      costBps: autoSubmitted?.costBps ?? 10,
     },
-    submitted.factor.length > 0,
+    (autoSubmitted?.factor.length ?? 0) > 0,
   );
 
   function handleRun(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted({
-      factor,
+      factor: resolvedFactor,
       startDate,
       endDate,
       costBps: parseFloat(costBps) || 10,
@@ -95,10 +101,10 @@ export function BacktestPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-semibold text-primary">Factor Backtester</h1>
+        <h1 className="text-section font-semibold text-primary">Factor Backtester</h1>
         <p className="mt-1 text-sm text-secondary">
           IC analysis (Spearman rank correlation, Newey-West t-stat) and quantile portfolio
           returns. Research only — not investment advice.
@@ -112,7 +118,7 @@ export function BacktestPage() {
       >
         <div className="flex flex-col gap-1">
           <label className="text-xs text-tertiary">Factor</label>
-          <FactorPicker value={factor} onChange={setFactor} />
+          <FactorPicker value={resolvedFactor} onChange={setFactor} />
         </div>
 
         <div className="flex flex-col gap-1">

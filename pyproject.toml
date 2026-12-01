@@ -33,6 +33,7 @@ dependencies = [
   "keyring>=25",
   "apscheduler>=3.11,<4",
   "pyyaml>=6.0",
+  "pytz>=2026.6",
 ]
 
 [project.optional-dependencies]
@@ -68,6 +69,8 @@ ir_rss = "cerno.providers.builtin.ir_rss:IrRssProvider"
 ollama = "cerno.providers.builtin.ollama:OllamaProvider"
 anthropic_llm = "cerno.providers.builtin.anthropic_llm:AnthropicProvider"
 openai_compat = "cerno.providers.builtin.openai_compat:OpenAICompatProvider"
+groq = "cerno.providers.builtin.groq:GroqProvider"
+gemini = "cerno.providers.builtin.gemini:GeminiProvider"
 tradier = "cerno.providers.builtin.tradier:TradierProvider"
 twelvedata = "cerno.providers.builtin.twelvedata:TwelveDataProvider"
 

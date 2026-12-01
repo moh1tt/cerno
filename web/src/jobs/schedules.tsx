@@ -162,7 +162,7 @@ function ScheduleRow({ schedule: s }: { schedule: ScheduleInfo }) {
   return (
     <li
       aria-label={s.label}
-      className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:gap-4"
+      className="flex flex-col gap-1.5 px-4 py-2 md:flex-row md:items-center md:gap-4"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body font-medium">{s.label}</span>

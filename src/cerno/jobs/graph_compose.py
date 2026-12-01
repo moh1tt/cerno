@@ -249,8 +249,12 @@ async def run_compose_graph(storage: Storage) -> str:
             log.warning("compose_graph: existing dataset invalid, starting fresh: %s", exc)
 
     known_tickers = {e.ticker for e in existing_entities.values() if e.ticker}
-    missing = seed_tickers - known_tickers
-    log.info("compose_graph: %d known, %d missing: %s", len(known_tickers), len(missing), missing)
+    missing_all = seed_tickers - known_tickers
+    missing = set(sorted(missing_all)[:20])  # hard cap: 20 seed tickers max
+    log.info(
+        "compose_graph: %d known, %d missing (capped at 20): %s",
+        len(known_tickers), len(missing), missing,
+    )
 
     if not missing:
         from cerno.graph.store import ingest_dataset
@@ -258,8 +262,15 @@ async def run_compose_graph(storage: Storage) -> str:
         await asyncio.to_thread(ingest_dataset, storage.duck, dataset_dir)
         return f"{len(existing_entities)} entities already cover all seed tickers"
 
+    from datetime import date
+
     new_entities: dict[str, Entity] = {}
     new_edges: dict[str, Edge] = {}
+
+    # BFS constants: expand up to 3 tiers deep, discover at most 2 new
+    # tickers per parent per tier so the job stays bounded.
+    _TICKERS_PER_PARENT = 2
+    _MAX_DEPTH = 3
 
     async with httpx.AsyncClient(headers={"User-Agent": _user_agent()}) as client:
         try:
@@ -271,86 +282,126 @@ async def run_compose_graph(storage: Storage) -> str:
         cik_to_ticker = {cik: t for t, (cik, _) in cik_map.items()}
         name_to_cik = {t: (cik, name) for t, (cik, name) in cik_map.items()}
 
-        for ticker in sorted(missing):
-            if ticker not in cik_map:
-                log.info("compose_graph: no CIK for %s, skipping", ticker)
-                continue
+        frontier: set[str] = missing.copy()
+        processed: set[str] = known_tickers.copy()
 
-            cik, company_name = cik_map[ticker]
-            entity_id = f"cik:{cik:010d}"
+        for depth in range(_MAX_DEPTH):
+            if not frontier:
+                break
+            log.info(
+                "compose_graph: tier %d expansion — %d tickers: %s",
+                depth + 1, len(frontier), sorted(frontier),
+            )
 
-            if entity_id not in existing_entities and entity_id not in new_entities:
-                new_entities[entity_id] = Entity(
-                    id=entity_id,
-                    name=company_name,
-                    kind="issuer",
-                    ticker=ticker,
-                    country="US",
-                )
+            # Maps each parent ticker → children discovered this round
+            children_map: dict[str, list[str]] = {}
 
-            try:
-                raw_edges = await _extract_for_ticker(cik, company_name, client, name_to_cik)
-            except Exception as exc:
-                log.warning("compose_graph: extraction failed for %s: %s", ticker, exc)
-                raw_edges = []
-
-            await asyncio.sleep(0.1)
-
-            for src_id, dst_id, edge_type, weight, quote, confidence, filing_url in raw_edges:
-                # Ensure both endpoints exist
-                for eid in (src_id, dst_id):
-                    if eid not in existing_entities and eid not in new_entities:
-                        try:
-                            cik_int = int(eid.split(":")[1])
-                            t_for_eid = cik_to_ticker.get(cik_int, "")
-                            name_for_eid = (
-                                cik_map[t_for_eid][1] if t_for_eid in cik_map else eid
-                            )
-                            new_entities[eid] = Entity(
-                                id=eid,
-                                name=name_for_eid,
-                                kind="issuer",
-                                ticker=t_for_eid if 1 <= len(t_for_eid) <= 6 else None,
-                                country=None,
-                            )
-                        except Exception as exc:
-                            log.debug("compose_graph: entity lookup failed for %s: %s", eid, exc)
-
-                eid = make_edge_id(src_id, dst_id, edge_type)
-                if eid in existing_edges or eid in new_edges:
+            for ticker in sorted(frontier):
+                if ticker not in cik_map:
+                    log.info("compose_graph: no CIK for %s, skipping", ticker)
                     continue
-                if not filing_url.startswith("https://www.sec.gov/Archives/"):
-                    continue
-                if len(quote.strip()) < 20:
-                    continue
+
+                cik, company_name = cik_map[ticker]
+                entity_id = f"cik:{cik:010d}"
+
+                if entity_id not in existing_entities and entity_id not in new_entities:
+                    new_entities[entity_id] = Entity(
+                        id=entity_id,
+                        name=company_name,
+                        kind="issuer",
+                        ticker=ticker,
+                        country="US",
+                    )
 
                 try:
-                    from datetime import date
-
-                    new_edges[eid] = Edge(
-                        id=eid,
-                        src=src_id,
-                        dst=dst_id,
-                        type=edge_type,  # type: ignore[arg-type]
-                        weight=weight,
-                        weight_kind="rev_share_src" if weight is not None else None,
-                        confidence=confidence,
-                        method="llm_extracted",
-                        valid_from=date(2024, 1, 1),
-                        last_verified_at=date(2024, 1, 1),
-                        note="Auto-extracted via EDGAR EFTS",
-                        evidence=[
-                            Evidence(
-                                url=filing_url,
-                                quote=quote[:500],
-                                form="10-K",
-                                filed=date(2024, 1, 1),
-                            )
-                        ],
-                    )
+                    raw_edges = await _extract_for_ticker(cik, company_name, client, name_to_cik)
                 except Exception as exc:
-                    log.warning("compose_graph: edge validation failed: %s", exc)
-                    continue
+                    log.warning("compose_graph: extraction failed for %s: %s", ticker, exc)
+                    raw_edges = []
+
+                await asyncio.sleep(0.1)
+
+                discovered: list[str] = []
+
+                for src_id, dst_id, edge_type, weight, quote, confidence, filing_url in raw_edges:
+                    # Ensure both endpoints exist as entities
+                    for endpoint_id in (src_id, dst_id):
+                        if endpoint_id not in existing_entities and endpoint_id not in new_entities:
+                            try:
+                                cik_int = int(endpoint_id.split(":")[1])
+                                t_for_eid = cik_to_ticker.get(cik_int, "")
+                                name_for_eid = (
+                                    cik_map[t_for_eid][1] if t_for_eid in cik_map else endpoint_id
+                                )
+                                new_entities[endpoint_id] = Entity(
+                                    id=endpoint_id,
+                                    name=name_for_eid,
+                                    kind="issuer",
+                                    ticker=t_for_eid if 1 <= len(t_for_eid) <= 6 else None,
+                                    country=None,
+                                )
+                            except Exception as exc:
+                                log.debug(
+                                    "compose_graph: entity lookup failed for %s: %s",
+                                    endpoint_id, exc,
+                                )
+
+                    eid = make_edge_id(src_id, dst_id, edge_type)
+                    if eid in existing_edges or eid in new_edges:
+                        pass  # still harvest ticker for next tier
+                    elif not filing_url.startswith("https://www.sec.gov/Archives/"):
+                        pass
+                    elif len(quote.strip()) < 20:
+                        pass
+                    else:
+                        try:
+                            new_edges[eid] = Edge(
+                                id=eid,
+                                src=src_id,
+                                dst=dst_id,
+                                type=edge_type,  # type: ignore[arg-type]
+                                weight=weight,
+                                weight_kind="rev_share_src" if weight is not None else None,
+                                confidence=confidence,
+                                method="llm_extracted",
+                                valid_from=date(2024, 1, 1),
+                                last_verified_at=date(2024, 1, 1),
+                                note="Auto-extracted via EDGAR EFTS",
+                                evidence=[
+                                    Evidence(
+                                        url=filing_url,
+                                        quote=quote[:500],
+                                        form="10-K",
+                                        filed=date(2024, 1, 1),
+                                    )
+                                ],
+                            )
+                        except Exception as exc:
+                            log.warning("compose_graph: edge validation failed: %s", exc)
+
+                    # Harvest counterparty ticker for the next tier frontier
+                    if depth + 1 < _MAX_DEPTH:
+                        for endpoint_id in (src_id, dst_id):
+                            try:
+                                cik_int = int(endpoint_id.split(":")[1])
+                                t = cik_to_ticker.get(cik_int, "")
+                                if (
+                                    t
+                                    and t != ticker
+                                    and t not in processed
+                                    and t not in discovered
+                                ):
+                                    discovered.append(t)
+                            except Exception:
+                                pass
+
+                children_map[ticker] = discovered[:_TICKERS_PER_PARENT]
+
+            processed.update(frontier)
+            next_frontier: set[str] = set()
+            for children in children_map.values():
+                next_frontier.update(children)
+            frontier = next_frontier - processed
 
     all_entities = {**existing_entities, **new_entities}
     all_edges_dict = {**existing_edges, **new_edges}

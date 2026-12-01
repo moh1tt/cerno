@@ -123,6 +123,14 @@
 }
 
 @layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  #root {
+    height: 100%;
+  }
   html {
     background-color: var(--bg-canvas);
     color: var(--text-primary);

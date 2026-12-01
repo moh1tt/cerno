@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { useState } from "react";
+
 import { createFileRoute } from "@tanstack/react-router";
 import { ListChecks } from "lucide-react";
 
@@ -62,13 +64,17 @@ function Section({ title, jobs }: { title: string; jobs: JobInfo[] }) {
   );
 }
 
+const RECENT_DEFAULT = 10;
+
 /** Jobs panel (§5.10): running and queued jobs with progress, then recent runs. */
 export function SettingsJobsPage() {
   const { data, isPending, isError, refetch } = useJobs();
+  const [showAllRecent, setShowAllRecent] = useState(false);
   const active = data?.filter((j) => !isFinished(j)) ?? [];
-  const recent = data?.filter(isFinished) ?? [];
+  const allRecent = data?.filter(isFinished) ?? [];
+  const recent = showAllRecent ? allRecent : allRecent.slice(0, RECENT_DEFAULT);
   return (
-    <div className="flex flex-col gap-5 p-4 md:p-6">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-6 sm:px-6">
       <PageHeader
         title="Jobs"
         description="Background syncs and calculations, live. Jobs plan their calls within each provider's free limits."
@@ -96,6 +102,15 @@ export function SettingsJobsPage() {
       <Section title="Running and queued" jobs={active} />
       <Schedules />
       <Section title="Recent" jobs={recent} />
+      {!showAllRecent && allRecent.length > RECENT_DEFAULT && (
+        <button
+          type="button"
+          onClick={() => setShowAllRecent(true)}
+          className="max-w-4xl text-left text-dense text-secondary hover:text-primary"
+        >
+          Show all {allRecent.length} recent runs
+        </button>
+      )}
     </div>
   );
 }
