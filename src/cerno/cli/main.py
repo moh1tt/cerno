@@ -250,3 +250,81 @@ def doctor() -> None:
     typer.echo(f"\n{len(checks)} checks · {failed} failed · {warned} warnings")
     if failed:
         raise typer.Exit(1)
+
+
+@app.command("demo-init")
+def demo_init(
+    data_dir: Annotated[
+        Path | None, typer.Option(help="Data directory (env: CERNO_DATA_DIR).")
+    ] = None,
+    timeout: Annotated[int, typer.Option(help="Max seconds to wait per job.")] = 600,
+) -> None:
+    """Pre-seed demo databases for a hosted deployment.
+
+    Opens storage, runs the full ingestion pipeline against the bundled demo dataset
+    (no network calls), and exits. Use this in a Docker build stage so the resulting
+    SQLite + DuckDB files can be baked into the runtime image.
+
+    Runs: universe → bars → fundamentals → factors → breadth → screener.
+    """
+    import asyncio
+
+    settings = _load_settings(cerno_data_dir=data_dir, cerno_demo=True)
+    typer.secho(
+        f"Cerno demo-init  data_dir={settings.data_dir}", fg=typer.colors.GREEN, bold=True
+    )
+
+    async def _run() -> None:
+        from cerno.core.paths import DataDir
+        from cerno.jobs.builtin import (
+            backfill_factors,
+            classify_issuers,
+            compute_breadth,
+            compute_factor_returns,
+            compute_factors,
+            identify_securities,
+            refresh_screener,
+            sync_bars_daily,
+            sync_fundamentals,
+            sync_universe,
+        )
+        from cerno.jobs.tracker import JobTracker
+        from cerno.providers import build_provider_layer
+        from cerno.storage import open_storage
+
+        storage = open_storage(DataDir(settings.data_dir))
+        layer = build_provider_layer(storage, use_keyring=False)
+        tracker = JobTracker()
+
+        sequence = [
+            sync_universe(layer, storage),
+            classify_issuers(layer, storage),
+            identify_securities(layer, storage),
+            sync_bars_daily(layer, storage),
+            sync_fundamentals(layer, storage),
+            compute_factors(storage),
+            backfill_factors(storage),
+            compute_breadth(storage),
+            compute_factor_returns(storage),
+            refresh_screener(storage),
+        ]
+
+        for defn in sequence:
+            tracker.register(defn)
+            typer.echo(f"  → {defn.label} …")
+            info = await asyncio.wait_for(tracker.launch(defn), timeout=timeout)
+            # Wait for the job to finish (launch is non-blocking)
+            while not info.state.finished:
+                await asyncio.sleep(1)
+                info = tracker.latest(defn.kind) or info
+            if info.state.name == "FAILED":
+                typer.secho(f"     FAILED: {info.message}", fg=typer.colors.YELLOW, err=True)
+            else:
+                typer.secho(f"     ok  ({info.message})", fg=typer.colors.GREEN)
+
+        await tracker.aclose()
+        await layer.aclose()
+        storage.close()
+
+    asyncio.run(_run())
+    typer.secho("demo-init complete.", fg=typer.colors.GREEN, bold=True)

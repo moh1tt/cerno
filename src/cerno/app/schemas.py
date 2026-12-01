@@ -34,3 +34,7 @@ class Health(BaseModel):
     mode: str = Field(description='"demo" when no provider keys are configured, else "live".')
     storage: StorageStatus
     configured_providers: list[str]
+    demo: bool = Field(
+        default=False,
+        description="True when CERNO_DEMO=true (hosted public read-only demo).",
+    )
