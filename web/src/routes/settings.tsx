@@ -14,7 +14,7 @@ function SettingsLayout() {
     <div className="flex flex-col md:flex-row">
       <nav
         aria-label="Settings"
-        className="flex shrink-0 gap-1 overflow-x-auto border-b border-subtle p-2 md:w-52 md:flex-col md:border-r md:border-b-0 md:p-3"
+        className="flex shrink-0 gap-1 overflow-x-auto border-b border-subtle bg-surface p-2 md:w-52 md:flex-col md:border-r md:border-b-0 md:p-3"
       >
         <h2 className="hidden px-2.5 pb-2 text-micro font-medium text-tertiary uppercase md:block">
           Settings

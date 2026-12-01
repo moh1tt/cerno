@@ -1,42 +1,63 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { EmptyState, ErrorState, Skeleton, cn } from "@cerno/ui";
 
 import {
   type GraphEdge,
   type GraphNode,
-  useEgoGraph,
   useFullGraph,
-  useGraphSankey,
   useGraphStats,
   useGraphTable,
 } from "../lib/api/use-graph";
 import { ConcentrationPanel } from "./concentration-panel";
-import { EgoGraphCanvas } from "./ego-graph";
 import { SupplyChainCanvas } from "./supply-chain-canvas";
 import { EvidencePanel } from "./evidence-panel";
 import { ExposureView } from "./exposure-view";
 import { GraphTableView } from "./table-view";
-import { LeadLagPanel } from "./lead-lag-panel";
-import { SankeyView } from "./sankey-view";
-import { ShockSimulator } from "./shock-simulator";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { allWatchlistSymbols, useWatchlistStore } from "../watchlists/store";
 import { type JobInfo, upsertJob } from "../lib/api/use-jobs";
 import { api } from "../lib/api/client";
 
-type SubView = "graph" | "table" | "sankey" | "exposure" | "shock" | "concentration" | "lead-lag";
+const MAX_SEED_TICKERS = 20;
+
+async function collectSeedSymbols(watchlistSymbols: string[]): Promise<string[]> {
+  const seen = new Set<string>(watchlistSymbols.map((s) => s.toUpperCase()));
+  const seeds = [...seen];
+
+  try {
+    const { data: portfolios } = await api.GET("/api/v1/portfolios");
+    if (portfolios?.data) {
+      for (const p of portfolios.data) {
+        if (seeds.length >= MAX_SEED_TICKERS) break;
+        const { data: pos } = await api.GET("/api/v1/portfolios/{portfolio_id}/positions", {
+          params: { path: { portfolio_id: p.id } },
+        });
+        for (const row of pos?.data?.positions ?? []) {
+          const sym = row.symbol?.toUpperCase();
+          if (sym && !seen.has(sym)) {
+            seen.add(sym);
+            seeds.push(sym);
+            if (seeds.length >= MAX_SEED_TICKERS) break;
+          }
+        }
+      }
+    }
+  } catch {
+    // portfolio fetch optional — carry on with watchlist only
+  }
+
+  return seeds.slice(0, MAX_SEED_TICKERS);
+}
+
+type SubView = "table" | "exposure" | "concentration";
 type Direction = "both" | "upstream" | "downstream";
 
 const SUB_VIEWS: { id: SubView; label: string }[] = [
-  { id: "graph", label: "Ego graph" },
   { id: "table", label: "Table" },
-  { id: "sankey", label: "Sankey" },
   { id: "exposure", label: "Exposure" },
-  { id: "shock", label: "Shock sim" },
   { id: "concentration", label: "Concentration" },
-  { id: "lead-lag", label: "Lead-lag" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -107,16 +128,11 @@ function NodeStats({ data, centerId }: { data: NonNullable<ReturnType<typeof use
 // ---------------------------------------------------------------------------
 
 function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) {
-  const [view, setView] = useState<SubView>("graph");
+  const [view, setView] = useState<SubView>("table");
   const [direction, setDirection] = useState<Direction>("both");
-  const [selEdge, setSelEdge] = useState<GraphEdge | null>(null);
 
-  const ticker   = node.ticker ?? "";
-  const egoQuery = useEgoGraph(ticker, direction);
+  const ticker     = node.ticker ?? "";
   const tableQuery = useGraphTable(ticker);
-  const sankeyQuery = useGraphSankey(ticker);
-
-  const egoNodes = egoQuery.data ? [egoQuery.data.center, ...egoQuery.data.nodes] : [];
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -140,14 +156,9 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
         </button>
       </div>
 
-      {/* Stats strip — shown once ego data loads */}
-      {egoQuery.data && (
-        <NodeStats data={egoQuery.data} centerId={node.id} />
-      )}
-
       {/* Direction + sub-view tabs */}
       <div className="flex shrink-0 flex-col gap-0 border-b border-subtle">
-        {(view === "graph" || view === "table") && (
+        {view === "table" && (
           <div className="flex items-center gap-3 px-4 py-2">
             <DirectionTabs value={direction} onChange={setDirection} />
           </div>
@@ -156,7 +167,7 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
           {SUB_VIEWS.map((v) => (
             <button
               key={v.id}
-              onClick={() => { setView(v.id); setSelEdge(null); }}
+              onClick={() => setView(v.id)}
               className={cn(
                 "-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-xs font-medium",
                 "whitespace-nowrap transition-colors",
@@ -171,49 +182,11 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
         </div>
       </div>
 
-      {/* Evidence override */}
-      {selEdge ? (
-        <div className="flex-1 overflow-y-auto">
-          <EvidencePanel edge={selEdge} nodes={egoNodes} onClose={() => setSelEdge(null)} />
-        </div>
-      ) : (
-        <div className={cn("min-h-0 flex-1", view === "graph" ? "relative" : "overflow-y-auto p-4")}>
-          {view === "graph" && (
-            <>
-              {egoQuery.isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Skeleton className="h-48 w-64 rounded-lg" />
-                </div>
-              )}
-              {egoQuery.error && (
-                <div className="p-4">
-                  <ErrorState title="Not found" detail={`No graph data for "${ticker}"`} />
-                </div>
-              )}
-              {egoQuery.data && (
-                <EgoGraphCanvas data={egoQuery.data} onEdgeClick={setSelEdge} />
-              )}
-            </>
-          )}
-
-          {view === "table" && (
-            <GraphTableView rows={tableQuery.data?.rows ?? []} loading={tableQuery.isLoading} ticker={ticker} />
-          )}
-
-          {view === "sankey" && (
-            <>
-              {sankeyQuery.isLoading && <Skeleton className="h-64 w-full rounded-lg" />}
-              {sankeyQuery.error && <ErrorState detail="Could not load Sankey data." />}
-              {sankeyQuery.data && <SankeyView data={sankeyQuery.data.data} />}
-            </>
-          )}
-
-          {view === "exposure"      && <ExposureView ticker={ticker} />}
-          {view === "shock"         && <ShockSimulator ticker={ticker} />}
-          {view === "concentration" && <ConcentrationPanel ticker={ticker} />}
-          {view === "lead-lag"      && <LeadLagPanel ticker={ticker} />}
-        </div>
-      )}
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        {view === "table"         && <GraphTableView rows={tableQuery.data?.rows ?? []} loading={tableQuery.isLoading} ticker={ticker} />}
+        {view === "exposure"      && <ExposureView ticker={ticker} />}
+        {view === "concentration" && <ConcentrationPanel ticker={ticker} />}
+      </div>
     </div>
   );
 }
@@ -222,17 +195,51 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
 // Main page
 // ---------------------------------------------------------------------------
 
+const PANEL_MIN = 320;
+const PANEL_MAX = 900;
+const PANEL_DEFAULT = 384;
+
+function usePanelResize(defaultWidth = PANEL_DEFAULT) {
+  const [width, setWidth] = useState(defaultWidth);
+  const dragging = useRef(false);
+  const startX = useRef(0);
+  const startW = useRef(0);
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    dragging.current = true;
+    startX.current = e.clientX;
+    startW.current = width;
+
+    const onMove = (ev: MouseEvent) => {
+      if (!dragging.current) return;
+      const delta = startX.current - ev.clientX;
+      setWidth(Math.min(PANEL_MAX, Math.max(PANEL_MIN, startW.current + delta)));
+    };
+    const onUp = () => {
+      dragging.current = false;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
+
+  return { width, onMouseDown };
+}
+
 export function GraphPage() {
   const statsQuery      = useGraphStats();
   const fullGraphQuery  = useFullGraph();
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<GraphEdge | null>(null);
+  const { width: panelWidth, onMouseDown: onResizeMouseDown } = usePanelResize();
 
   const qc = useQueryClient();
   const lists = useWatchlistStore((s) => s.lists);
   const composeGraph = useMutation({
     mutationFn: async () => {
-      const symbols = allWatchlistSymbols(lists);
+      const symbols = await collectSeedSymbols(allWatchlistSymbols(lists));
       const { data, error } = await api.POST("/api/v1/graph/compose", {
         body: { symbols },
         headers: { "Content-Type": "application/json" },
@@ -298,7 +305,7 @@ export function GraphPage() {
     <div className="flex h-full flex-col">
       {/* ── Toolbar ── */}
       <div className="flex shrink-0 items-center gap-4 border-b border-subtle px-5 py-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-1 items-center justify-center gap-3">
           <span className="text-sm font-semibold text-primary">Supply Chain Graph</span>
           {stats && (
             <span className="rounded-md border border-subtle bg-surface-raised px-2 py-0.5 text-xs tabular-nums text-secondary">
@@ -373,19 +380,32 @@ export function GraphPage() {
 
         {/* Node detail panel */}
         {selectedNode && (
-          <div className="w-96 shrink-0 overflow-y-auto border-l border-subtle bg-surface">
-            <NodePanel node={selectedNode} onClose={() => { setSelectedNode(null); setSelectedEdge(null); }} />
+          <div className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface" style={{ width: panelWidth }}>
+            {/* drag handle */}
+            <div
+              onMouseDown={onResizeMouseDown}
+              className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
+            />
+            <div className="flex-1 overflow-y-auto">
+              <NodePanel node={selectedNode} onClose={() => { setSelectedNode(null); setSelectedEdge(null); }} />
+            </div>
           </div>
         )}
 
         {/* Edge evidence panel (when edge clicked without a node selected) */}
         {selectedEdge && !selectedNode && (
-          <div className="w-96 shrink-0 overflow-y-auto border-l border-subtle bg-surface">
-            <EvidencePanel
-              edge={selectedEdge}
-              nodes={allNodes}
-              onClose={() => setSelectedEdge(null)}
+          <div className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface" style={{ width: panelWidth }}>
+            <div
+              onMouseDown={onResizeMouseDown}
+              className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
             />
+            <div className="flex-1 overflow-y-auto">
+              <EvidencePanel
+                edge={selectedEdge}
+                nodes={allNodes}
+                onClose={() => setSelectedEdge(null)}
+              />
+            </div>
           </div>
         )}
       </div>

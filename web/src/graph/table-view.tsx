@@ -49,7 +49,7 @@ function ColHead({
   return (
     <th
       scope="col"
-      className="cursor-pointer select-none whitespace-nowrap py-2 pr-4 text-left text-xs font-medium text-secondary"
+      className="cursor-pointer select-none whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-secondary"
       onClick={() => onSort(col)}
     >
       {label}
@@ -82,33 +82,18 @@ export function GraphTableView({ rows, loading, ticker }: Props) {
       <table className="w-full text-sm">
         <thead className="border-b border-border bg-surface-raised">
           <tr>
-            <th
-              scope="col"
-              className="py-2 pr-4 text-left text-xs font-medium text-secondary"
-            >
-              Entity
-            </th>
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Entity</th>
             <ColHead label="Relationship" col="type" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
-            <th
-              scope="col"
-              className="py-2 pr-4 text-left text-xs font-medium text-secondary"
-            >
-              Direction
-            </th>
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Direction</th>
             <ColHead label="Confidence" col="confidence" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
             <ColHead label="Weight" col="weight" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
-            <th
-              scope="col"
-              className="py-2 pr-4 text-left text-xs font-medium text-secondary"
-            >
-              Method
-            </th>
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Method</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {sorted.map((row, i) => (
             <tr key={i} className="hover:bg-surface-raised">
-              <td className="py-2 pr-4">
+              <td className="px-3 py-2">
                 <span className="font-medium text-primary">
                   {row.entity.ticker ?? row.entity.name}
                 </span>
@@ -116,17 +101,17 @@ export function GraphTableView({ rows, loading, ticker }: Props) {
                   <span className="ml-2 text-xs text-secondary">{row.entity.name}</span>
                 )}
               </td>
-              <td className="py-2 pr-4 text-xs">{row.type.replace(/_/g, " ")}</td>
-              <td className="py-2 pr-4 text-xs text-secondary">
+              <td className="px-3 py-2 text-xs">{row.type.replace(/_/g, " ")}</td>
+              <td className="px-3 py-2 text-xs text-secondary">
                 {DIR_LABEL[row.direction] ?? row.direction}
               </td>
-              <td className="py-2 pr-4 tabular-nums">
+              <td className="px-3 py-2 tabular-nums">
                 {(row.confidence * 100).toFixed(0)} %
               </td>
-              <td className="py-2 pr-4 tabular-nums text-secondary">
+              <td className="px-3 py-2 tabular-nums text-secondary">
                 {row.weight != null ? `${(row.weight * 100).toFixed(1)} %` : "—"}
               </td>
-              <td className="py-2 pr-4 text-xs text-secondary">
+              <td className="px-3 py-2 text-xs text-secondary">
                 {row.method.replace(/_/g, " ")}
               </td>
             </tr>

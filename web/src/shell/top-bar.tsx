@@ -12,8 +12,10 @@ import { NavList } from "./sidebar";
 import { useShell } from "./store";
 
 const ETFS = ["SPY", "QQQ", "IWM"] as const;
-/** Not tradable symbols: they need index and FRED data, which arrive with Markets. */
-const LATER = ["VIX", "10Y"] as const;
+// VIXY is the iPath VIX short-term futures ETF — best free-tier VIX proxy
+const INDEX_SYMBOLS: { label: string; symbol: string }[] = [
+  { label: "VIX", symbol: "VIXY" },
+];
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-US", {
@@ -23,14 +25,15 @@ function formatTime(iso: string): string {
   });
 }
 
-function IndexQuote({ symbol }: { symbol: string }) {
+function IndexQuote({ symbol, label }: { symbol: string; label?: string }) {
+  const display = label ?? symbol;
   const { quote, isLoading } = useQuote(symbol);
   const pct = quote?.change_pct;
   const tip = quote
-    ? `${symbol} ${formatNumber(quote.last, 2)} · ${quote.badge} · ${formatTime(quote.ts)} ET`
+    ? `${display} ${formatNumber(quote.last, 2)} · ${quote.badge} · ${formatTime(quote.ts)} ET`
     : isLoading
-      ? `Loading ${symbol}`
-      : `No quote for ${symbol}: add a provider with quotes (Settings › Providers)`;
+      ? `Loading ${display}`
+      : `No quote for ${display}: add a provider with quotes (Settings › Providers)`;
   return (
     <li className="flex items-baseline gap-1.5 text-dense">
       <Link
@@ -38,7 +41,7 @@ function IndexQuote({ symbol }: { symbol: string }) {
         params={{ symbol }}
         className="font-mono font-medium text-secondary hover:text-primary"
       >
-        {symbol}
+        {display}
       </Link>
       <Tooltip content={tip}>
         <span tabIndex={0} aria-label={tip}>
@@ -60,15 +63,8 @@ function IndexStrip() {
       {ETFS.map((s) => (
         <IndexQuote key={s} symbol={s} />
       ))}
-      {LATER.map((s) => (
-        <li key={s} className="flex items-baseline gap-1.5 text-dense">
-          <span className="font-mono font-medium text-secondary">{s}</span>
-          <Tooltip content={`${s} arrives with the Markets page (index and FRED data)`}>
-            <span tabIndex={0} className="tnum text-tertiary">
-              —
-            </span>
-          </Tooltip>
-        </li>
+      {INDEX_SYMBOLS.map(({ label, symbol }) => (
+        <IndexQuote key={symbol} symbol={symbol} label={label} />
       ))}
     </ul>
   );
