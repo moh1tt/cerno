@@ -5,7 +5,7 @@ import { type Schemas, api } from "./client";
 
 export type ProviderInfo = Schemas["ProviderInfo"];
 export type CapabilityRoute = Schemas["CapabilityRoute"];
-export type TestResult = Schemas["TestResult"];
+export type TestResult = Schemas["cerno__app__routes_providers__TestResult"];
 export type Onboarding = Schemas["Onboarding"];
 export type OnboardingUpdate = Schemas["OnboardingUpdate"];
 

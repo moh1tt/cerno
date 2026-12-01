@@ -133,7 +133,7 @@ export function RRGChart({ sectors }: RRGChartProps) {
           <text x="3" y="53" fontSize="3.5" fill="var(--color-tertiary)" textAnchor="middle" transform="rotate(-90, 3, 53)">RS-Momentum ↑</text>
           {/* Sector tails + dots */}
           {sectors.map((sector, si) => {
-            const color = SECTOR_COLORS[si % SECTOR_COLORS.length];
+            const color = SECTOR_COLORS[si % SECTOR_COLORS.length] ?? "#999";
             const tail = sector.tail;
             if (!tail.length) return null;
 

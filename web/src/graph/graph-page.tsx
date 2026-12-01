@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Skeleton, cn } from "@cerno/ui";
 import {
   type GraphEdge,
   type GraphNode,
+  useEgoGraph,
   useFullGraph,
   useGraphStats,
   useGraphTable,
