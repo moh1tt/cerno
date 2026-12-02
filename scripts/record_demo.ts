@@ -94,7 +94,15 @@ async function record(name: string, flow: (page: Page) => Promise<void>): Promis
     });
     spawnSync(
       "gifski",
-      ["--fps", "24", "--quality", "90", "-o", gif, ...readdirSync(framesDir).map((f: string) => join(framesDir, f))],
+      [
+        "--fps",
+        "24",
+        "--quality",
+        "90",
+        "-o",
+        gif,
+        ...readdirSync(framesDir).map((f: string) => join(framesDir, f)),
+      ],
       { stdio: "inherit" },
     );
   } else if (hasFfmpeg()) {
@@ -108,8 +116,13 @@ async function record(name: string, flow: (page: Page) => Promise<void>): Promis
     spawnSync(
       "ffmpeg",
       [
-        "-y", "-i", webm, "-i", palette,
-        "-lavfi", "fps=15,scale=1440:-1:flags=lanczos[x];[x][1:v]paletteuse",
+        "-y",
+        "-i",
+        webm,
+        "-i",
+        palette,
+        "-lavfi",
+        "fps=15,scale=1440:-1:flags=lanczos[x];[x][1:v]paletteuse",
         gif,
       ],
       { stdio: "inherit" },

@@ -158,16 +158,13 @@ export function PortfolioPage() {
   const [tab, setTab] = useState<TabId>("holdings");
   const [showCreate, setShowCreate] = useState(false);
 
-  if (isLoading) return <Skeleton className="h-64 w-full rounded" />;
-  if (error) return <ErrorState detail="Could not load portfolios." />;
-
   const portfolios = data?.data ?? [];
   const selected = portfolios.find((p) => p.id === selectedId) ?? portfolios[0] ?? null;
   const portfolioId = selected?.id ?? 0;
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">
-      {/* Header */}
+      {/* Header — always visible so the page title is present during load/error */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-section font-semibold text-primary">Portfolio</h1>
@@ -175,53 +172,61 @@ export function PortfolioPage() {
         </div>
       </div>
 
-      {/* Portfolio selector */}
-      <PortfolioSelector
-        portfolios={portfolios}
-        selected={selected}
-        onSelect={(pf) => setSelectedId(pf.id)}
-        onNew={() => setShowCreate(true)}
-      />
-
-      {showCreate && <CreatePortfolioModal onClose={() => setShowCreate(false)} />}
-
-      {!selected ? (
-        <EmptyState
-          title="No portfolios"
-          description="Create a portfolio to track your holdings and performance."
-        />
+      {isLoading ? (
+        <Skeleton className="h-64 w-full rounded" />
+      ) : error ? (
+        <ErrorState detail="Could not load portfolios." />
       ) : (
         <>
-          {/* Tab nav */}
-          <nav
-            role="tablist"
-            aria-label="Portfolio sections"
-            className="-mx-1 flex overflow-x-auto border-b border-subtle"
-          >
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={t.id === tab}
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  "-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 text-dense whitespace-nowrap text-secondary hover:text-primary",
-                  t.id === tab && "border-accent font-medium text-primary",
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
-          </nav>
+          {/* Portfolio selector */}
+          <PortfolioSelector
+            portfolios={portfolios}
+            selected={selected}
+            onSelect={(pf) => setSelectedId(pf.id)}
+            onNew={() => setShowCreate(true)}
+          />
 
-          {/* Tab content */}
-          <div>
-            {tab === "holdings" && <HoldingsTab portfolioId={portfolioId} />}
-            {tab === "performance" && <PerformanceTab portfolioId={portfolioId} />}
-            {tab === "allocation" && <AllocationTab portfolioId={portfolioId} />}
-            {tab === "risk" && <RiskTab portfolioId={portfolioId} />}
-          </div>
+          {showCreate && <CreatePortfolioModal onClose={() => setShowCreate(false)} />}
+
+          {!selected ? (
+            <EmptyState
+              title="No portfolios"
+              description="Create a portfolio to track your holdings and performance."
+            />
+          ) : (
+            <>
+              {/* Tab nav */}
+              <nav
+                role="tablist"
+                aria-label="Portfolio sections"
+                className="-mx-1 flex overflow-x-auto border-b border-subtle"
+              >
+                {TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={t.id === tab}
+                    onClick={() => setTab(t.id)}
+                    className={cn(
+                      "-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 text-dense whitespace-nowrap text-secondary hover:text-primary",
+                      t.id === tab && "border-accent font-medium text-primary",
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Tab content */}
+              <div>
+                {tab === "holdings" && <HoldingsTab portfolioId={portfolioId} />}
+                {tab === "performance" && <PerformanceTab portfolioId={portfolioId} />}
+                {tab === "allocation" && <AllocationTab portfolioId={portfolioId} />}
+                {tab === "risk" && <RiskTab portfolioId={portfolioId} />}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

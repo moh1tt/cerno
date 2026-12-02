@@ -113,8 +113,8 @@ All routes:
 class Capability(StrEnum):
     ...
     OPTIONS_EXPIRATIONS = "options.expirations"
-    OPTIONS_CHAIN       = "options.chain"
-    OPTIONS_GREEKS      = "options.greeks"
+    OPTIONS_CHAIN = "options.chain"
+    OPTIONS_GREEKS = "options.greeks"
 ```
 
 ---

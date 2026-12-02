@@ -72,18 +72,21 @@ docker compose --profile llm up
 <td width="33%">
 
 ### Live markets
+
 Real-time quotes, bid/ask, volume, pre/post-market. Stream via Finnhub, Alpaca, Polygon, or demo replay.
 
 </td>
 <td width="33%">
 
 ### Deep fundamentals
+
 Point-in-time SEC XBRL financials — income statement, balance sheet, cash flow — with YoY changes, common-size ratios, and a full DCF model.
 
 </td>
 <td width="33%">
 
 ### News & sentiment
+
 Headlines from multiple providers scored on-device with a local NLP model. No text ever leaves your machine.
 
 </td>
@@ -92,18 +95,21 @@ Headlines from multiple providers scored on-device with a local NLP model. No te
 <td>
 
 ### Supply-chain graph
+
 Customer / supplier / competitor relationships extracted from 10-K filings. Visualise tier-1, tier-2, and tier-3 exposure in a live graph. Shock-simulator propagates a revenue drop through the network.
 
 </td>
 <td>
 
 ### Screener & factor backtester
+
 Filter 8 000+ stocks by any metric with a plain-text query. Measure factor IC, IC IR, and quantile portfolio CAGR / Sharpe in one click. `cerno notebook` launches Jupyter pre-wired to the local API.
 
 </td>
 <td>
 
 ### AI Copilot _(optional)_
+
 Tool-calling research assistant grounded in Cerno's own data — every number is cited. Runs privately with Ollama or via Anthropic / OpenAI-compatible cloud keys.
 
 </td>
@@ -112,18 +118,21 @@ Tool-calling research assistant grounded in Cerno's own data — every number is
 <td>
 
 ### Sector analytics
+
 Relative-rotation graphs, heatmaps, breadth indicators, macro overlays.
 
 </td>
 <td>
 
 ### Portfolio analytics
+
 Import a CSV of trades, track P&L, allocation, factor exposure, and hidden supply-chain dependencies.
 
 </td>
 <td>
 
 ### Alerts
+
 Rule-based alerts (price cross, factor threshold, news keyword) delivered via email, Slack, Telegram, Discord, or webhook.
 
 </td>
@@ -136,19 +145,19 @@ Rule-based alerts (price cross, factor threshold, news keyword) delivered via em
 
 Cerno works with **zero keys** out of the box — demo data + SEC EDGAR gives you fundamentals, filings, and the full supply-chain graph. Free-tier keys from the providers below unlock live prices, news, and macro data. Every key is optional; add them in **Settings › Providers** or in `.env`.
 
-| Provider | What it unlocks | Free tier | Signup |
-|---|---|---|---|
-| Finnhub | Live quotes, bars, news | 60 req/min | [finnhub.io](https://finnhub.io) |
-| Alpaca | Live + historical bars, streaming | Unlimited | [alpaca.markets](https://alpaca.markets) |
-| Financial Modeling Prep | Fundamentals, bars | 250 req/day | [financialmodelingprep.com](https://site.financialmodelingprep.com) |
-| Tiingo | Bars, news | 50 req/hour | [tiingo.com](https://tiingo.com) |
-| Polygon.io | Full-tick data | 5 req/min | [polygon.io](https://polygon.io) |
-| FRED | 800 k macro series | Unlimited | [fred.stlouisfed.org](https://fred.stlouisfed.org) |
-| Alpha Vantage | Bars, fundamentals | 25 req/day | [alphavantage.co](https://www.alphavantage.co) |
-| Marketaux | News | 100 req/day | [marketaux.com](https://www.marketaux.com) |
-| **Ollama** | Local AI Copilot | Free (your GPU/CPU) | [ollama.com](https://ollama.com) |
-| Anthropic | Cloud AI Copilot (Claude) | Pay-as-you-go | [anthropic.com](https://www.anthropic.com) |
-| OpenAI-compatible | Cloud AI Copilot | Varies | any compatible endpoint |
+| Provider                | What it unlocks                   | Free tier           | Signup                                                              |
+| ----------------------- | --------------------------------- | ------------------- | ------------------------------------------------------------------- |
+| Finnhub                 | Live quotes, bars, news           | 60 req/min          | [finnhub.io](https://finnhub.io)                                    |
+| Alpaca                  | Live + historical bars, streaming | Unlimited           | [alpaca.markets](https://alpaca.markets)                            |
+| Financial Modeling Prep | Fundamentals, bars                | 250 req/day         | [financialmodelingprep.com](https://site.financialmodelingprep.com) |
+| Tiingo                  | Bars, news                        | 50 req/hour         | [tiingo.com](https://tiingo.com)                                    |
+| Polygon.io              | Full-tick data                    | 5 req/min           | [polygon.io](https://polygon.io)                                    |
+| FRED                    | 800 k macro series                | Unlimited           | [fred.stlouisfed.org](https://fred.stlouisfed.org)                  |
+| Alpha Vantage           | Bars, fundamentals                | 25 req/day          | [alphavantage.co](https://www.alphavantage.co)                      |
+| Marketaux               | News                              | 100 req/day         | [marketaux.com](https://www.marketaux.com)                          |
+| **Ollama**              | Local AI Copilot                  | Free (your GPU/CPU) | [ollama.com](https://ollama.com)                                    |
+| Anthropic               | Cloud AI Copilot (Claude)         | Pay-as-you-go       | [anthropic.com](https://www.anthropic.com)                          |
+| OpenAI-compatible       | Cloud AI Copilot                  | Varies              | any compatible endpoint                                             |
 
 ```bash
 cp .env.example .env
@@ -183,11 +192,11 @@ Full architecture: [`docs/03-architecture.md`](docs/03-architecture.md)
 
 ## Requirements
 
-| Path | Requirements |
-|---|---|
-| Docker | Docker 24+ with Compose v2 |
-| Native | Python 3.12, Node 22, [uv](https://github.com/astral-sh/uv), pnpm |
-| Windows | PowerShell 5.1 or 7, WSL2 optional |
+| Path    | Requirements                                                      |
+| ------- | ----------------------------------------------------------------- |
+| Docker  | Docker 24+ with Compose v2                                        |
+| Native  | Python 3.12, Node 22, [uv](https://github.com/astral-sh/uv), pnpm |
+| Windows | PowerShell 5.1 or 7, WSL2 optional                                |
 
 Tested on Ubuntu 22/24, macOS 14+ (Apple Silicon + Intel), Windows 11.
 
@@ -197,13 +206,13 @@ Tested on Ubuntu 22/24, macOS 14+ (Apple Silicon + Intel), Windows 11.
 
 Cerno is built to be extended. The most common first contributions take under an hour:
 
-| Type | Effort | Where to start |
-|---|---|---|
-| New data provider | ~30 lines | [CONTRIBUTING.md](CONTRIBUTING.md) → "Writing a provider" |
-| New factor / formula | ~20 lines | [`docs/05-quant-methodology.md`](docs/05-quant-methodology.md) |
-| Graph edges (no code) | 5 min | [graph_edge issue form](.github/ISSUE_TEMPLATE/graph_edge.yml) |
-| UI polish / chart | Varies | [Good first issues](https://github.com/moh1tt/cerno/labels/good%20first%20issue) |
-| Translation | 1–2 hours | Copy `README.md` → `README.<lang>.md` and open a PR |
+| Type                  | Effort    | Where to start                                                                   |
+| --------------------- | --------- | -------------------------------------------------------------------------------- |
+| New data provider     | ~30 lines | [CONTRIBUTING.md](CONTRIBUTING.md) → "Writing a provider"                        |
+| New factor / formula  | ~20 lines | [`docs/05-quant-methodology.md`](docs/05-quant-methodology.md)                   |
+| Graph edges (no code) | 5 min     | [graph_edge issue form](.github/ISSUE_TEMPLATE/graph_edge.yml)                   |
+| UI polish / chart     | Varies    | [Good first issues](https://github.com/moh1tt/cerno/labels/good%20first%20issue) |
+| Translation           | 1–2 hours | Copy `README.md` → `README.<lang>.md` and open a PR                              |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide, including how to get a dev environment up in three commands and the definition of done for each change type.
 
@@ -232,10 +241,10 @@ Phase 3 (sector analytics, backtester, portfolio) is complete. Phase 4 adds plug
 
 ## License
 
-| Component | License |
-|---|---|
-| Application (`web/`, `src/cerno/`) | [AGPL-3.0-or-later](LICENSE) |
+| Component                            | License                               |
+| ------------------------------------ | ------------------------------------- |
+| Application (`web/`, `src/cerno/`)   | [AGPL-3.0-or-later](LICENSE)          |
 | Plugin SDK (`src/cerno/plugin_sdk/`) | [Apache-2.0](LICENSES/Apache-2.0.txt) |
-| Graph dataset (`data/graph/`) | [CC BY 4.0](data/graph/LICENSE) |
+| Graph dataset (`data/graph/`)        | [CC BY 4.0](data/graph/LICENSE)       |
 
 **Cerno is research software. Nothing it shows is investment advice.**

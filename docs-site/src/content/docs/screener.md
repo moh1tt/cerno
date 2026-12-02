@@ -98,6 +98,7 @@ Screens are saved automatically in browser local storage. Use the **Save** butto
 
 ```python
 from cerno.quant.screener import parse_query, run_screen
+
 # (requires the cerno DuckDB to be populated)
 chips = parse_query("pe_ttm < 15 AND quality_pct > 70")
 rows, total = run_screen(duck, chips, limit=100)
