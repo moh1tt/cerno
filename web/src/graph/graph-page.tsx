@@ -6,7 +6,6 @@ import { EmptyState, ErrorState, Skeleton, cn } from "@cerno/ui";
 import {
   type GraphEdge,
   type GraphNode,
-  useEgoGraph,
   useFullGraph,
   useGraphStats,
   useGraphTable,
@@ -92,54 +91,6 @@ function DirectionTabs({
         >
           {o.label}
         </button>
-      ))}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Quick stats strip for the selected node
-// ---------------------------------------------------------------------------
-
-function NodeStats({
-  data,
-  centerId,
-}: {
-  data: NonNullable<ReturnType<typeof useEgoGraph>["data"]>;
-  centerId: string;
-}) {
-  const suppliers = data.edges.filter((e) => e.dst === centerId && e.type === "SUPPLIES").length;
-  const customers = data.edges.filter((e) => e.src === centerId && e.type === "SUPPLIES").length;
-  const competes = data.edges.filter((e) => e.type === "COMPETES_WITH").length;
-  const partners = data.edges.filter((e) => e.type === "PARTNERS_WITH").length;
-  const total = data.nodes.length;
-
-  const stats = [
-    suppliers > 0 && { label: "Suppliers", count: suppliers, cls: "text-[#4ade80]" },
-    customers > 0 && { label: "Customers", count: customers, cls: "text-[#60a5fa]" },
-    competes > 0 && { label: "Competes", count: competes, cls: "text-[#f87171]" },
-    partners > 0 && { label: "Partners", count: partners, cls: "text-[#38bdf8]" },
-    total > 0 && { label: "Total links", count: total, cls: "text-secondary" },
-  ].filter(Boolean) as { label: string; count: number; cls: string }[];
-
-  if (!stats.length) return null;
-
-  return (
-    <div
-      className={cn(
-        "grid shrink-0 divide-x divide-subtle border-b border-subtle",
-        `grid-cols-${stats.length}`,
-      )}
-    >
-      {stats.map((s) => (
-        <div key={s.label} className="flex flex-col items-center gap-0.5 py-3">
-          <span className={cn("text-xl font-bold tabular-nums leading-none", s.cls)}>
-            {s.count}
-          </span>
-          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-tertiary">
-            {s.label}
-          </span>
-        </div>
       ))}
     </div>
   );
@@ -303,36 +254,14 @@ export function GraphPage() {
     setSelectedNode(null);
   }
 
-  if (statsQuery.error) {
-    return <ErrorState title="Graph unavailable" detail={String(statsQuery.error)} />;
-  }
-
-  if (noDataset) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 p-8">
-        <EmptyState
-          title="Graph not built yet"
-          description="Click Build graph to compose the supply-chain graph from your portfolio, watchlist, and screener tickers."
-        />
-        <button
-          onClick={() => composeGraph.mutate()}
-          disabled={composeGraph.isPending}
-          className="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {composeGraph.isPending ? "Building…" : "Build graph"}
-        </button>
-      </div>
-    );
-  }
-
   const allNodes = fullGraphQuery.data?.entities ?? [];
 
   return (
     <div className="flex h-full flex-col">
-      {/* ── Toolbar ── */}
+      {/* ── Toolbar — always rendered so the page h1 is reachable ── */}
       <div className="flex shrink-0 items-center gap-4 border-b border-subtle px-5 py-3">
         <div className="flex flex-1 items-center justify-center gap-3">
-          <span className="text-sm font-semibold text-primary">Supply Chain Graph</span>
+          <h1 className="text-sm font-semibold text-primary">Graph Explorer</h1>
           {stats && (
             <span className="rounded-md border border-subtle bg-surface-raised px-2 py-0.5 text-xs tabular-nums text-secondary">
               {stats.entities} entities · {stats.edges} edges
@@ -381,72 +310,92 @@ export function GraphPage() {
       </div>
 
       {/* ── Canvas + panels ── */}
-      <div className="flex min-h-0 flex-1">
-        {/* Full graph canvas — always fills remaining space */}
-        <div className="relative min-h-0 flex-1">
-          {fullGraphQuery.isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-canvas">
-              <Skeleton className="h-64 w-96 rounded-xl" />
+      {statsQuery.error ? (
+        <div className="flex flex-1 items-center justify-center p-8">
+          <ErrorState title="Graph unavailable" detail={String(statsQuery.error)} />
+        </div>
+      ) : noDataset ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+          <EmptyState
+            title="Graph not built yet"
+            description="Click Build graph to compose the supply-chain graph from your portfolio, watchlist, and screener tickers."
+          />
+          <button
+            onClick={() => composeGraph.mutate()}
+            disabled={composeGraph.isPending}
+            className="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {composeGraph.isPending ? "Building…" : "Build graph"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1">
+          {/* Full graph canvas — always fills remaining space */}
+          <div className="relative min-h-0 flex-1">
+            {fullGraphQuery.isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-canvas">
+                <Skeleton className="h-64 w-96 rounded-xl" />
+              </div>
+            )}
+            {fullGraphQuery.error && (
+              <div className="p-6">
+                <ErrorState title="Graph failed to load" detail={String(fullGraphQuery.error)} />
+              </div>
+            )}
+            {fullGraphQuery.data && (
+              <SupplyChainCanvas
+                data={fullGraphQuery.data}
+                selectedNodeId={selectedNode?.id ?? null}
+                onNodeClick={handleNodeClick}
+                onEdgeClick={handleEdgeClick}
+              />
+            )}
+          </div>
+
+          {/* Node detail panel */}
+          {selectedNode && (
+            <div
+              className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
+              style={{ width: panelWidth }}
+            >
+              {/* drag handle */}
+              <div
+                onMouseDown={onResizeMouseDown}
+                className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
+              />
+              <div className="flex-1 overflow-y-auto">
+                <NodePanel
+                  node={selectedNode}
+                  onClose={() => {
+                    setSelectedNode(null);
+                    setSelectedEdge(null);
+                  }}
+                />
+              </div>
             </div>
           )}
-          {fullGraphQuery.error && (
-            <div className="p-6">
-              <ErrorState title="Graph failed to load" detail={String(fullGraphQuery.error)} />
+
+          {/* Edge evidence panel (when edge clicked without a node selected) */}
+          {selectedEdge && !selectedNode && (
+            <div
+              className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
+              style={{ width: panelWidth }}
+            >
+              <div
+                onMouseDown={onResizeMouseDown}
+                className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
+              />
+              <div className="flex-1 overflow-y-auto">
+                <EvidencePanel
+                  edge={selectedEdge}
+                  nodes={allNodes}
+                  onClose={() => setSelectedEdge(null)}
+                />
+              </div>
             </div>
-          )}
-          {fullGraphQuery.data && (
-            <SupplyChainCanvas
-              data={fullGraphQuery.data}
-              selectedNodeId={selectedNode?.id ?? null}
-              onNodeClick={handleNodeClick}
-              onEdgeClick={handleEdgeClick}
-            />
           )}
         </div>
-
-        {/* Node detail panel */}
-        {selectedNode && (
-          <div
-            className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
-            style={{ width: panelWidth }}
-          >
-            {/* drag handle */}
-            <div
-              onMouseDown={onResizeMouseDown}
-              className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
-            />
-            <div className="flex-1 overflow-y-auto">
-              <NodePanel
-                node={selectedNode}
-                onClose={() => {
-                  setSelectedNode(null);
-                  setSelectedEdge(null);
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Edge evidence panel (when edge clicked without a node selected) */}
-        {selectedEdge && !selectedNode && (
-          <div
-            className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
-            style={{ width: panelWidth }}
-          >
-            <div
-              onMouseDown={onResizeMouseDown}
-              className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
-            />
-            <div className="flex-1 overflow-y-auto">
-              <EvidencePanel
-                edge={selectedEdge}
-                nodes={allNodes}
-                onClose={() => setSelectedEdge(null)}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

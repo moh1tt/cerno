@@ -45,8 +45,6 @@ function squarify(tiles: HeatmapTile[], W: number, H: number): TileRect[] {
   while (remaining.length > 0 && w > 1 && h > 1) {
     const isHorizontal = w >= h;
     const dim = isHorizontal ? w : h; // length along which tiles are laid out
-    const areaLeft = w * h;
-
     // Greedy row: keep adding tiles while the worst aspect ratio improves.
     // All areas are normalised to pixel-area (w×h) for consistent units.
     const row: HeatmapTile[] = [];
