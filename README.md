@@ -15,7 +15,7 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![License: Apache-2.0 (SDK)](https://img.shields.io/badge/SDK-Apache--2.0-blue)](LICENSES/Apache-2.0.txt)
 
-**[Live demo](https://cerno.fly.dev)** · **[Docs](https://moh1tt.github.io/cerno)** · **[Discord](https://discord.gg/cerno)**
+**[Live demo](https://cerno.fly.dev)** · **[Docs](https://moh1tt.github.io/cerno)** · **[Discord](https://discord.gg/8SVtaD3Ff)**
 
 [English](README.md) · [Español](README.es.md)
 
@@ -228,7 +228,7 @@ pnpm e2e         # Playwright on demo data
 ## Community
 
 - **[GitHub Discussions](https://github.com/moh1tt/cerno/discussions)** — Q&A, ideas, show & tell
-- **[Discord](https://discord.gg/cerno)** — `#help` · `#dev` · `#data` · `#showcase`
+- **[Discord](https://discord.gg/8SVtaD3Ff)** — `#help` · `#dev` · `#data` · `#showcase`
 - **[Good first issues](https://github.com/moh1tt/cerno/labels/good%20first%20issue)** — 30+ scoped tasks ready to pick up
 
 ---
