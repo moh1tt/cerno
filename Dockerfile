@@ -3,10 +3,10 @@
 #   docker compose up                      # recommended, see compose.yaml
 #   docker run -p 127.0.0.1:3000:3000 -v cerno:/data ghcr.io/moh1tt/cerno
 
-ARG PYTHON_IMAGE=python:3.12-slim-bookworm
+ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 
 # ── 1. Web: pnpm build of the SPA ────────────────────────────────────────────────────────
-FROM node:22-bookworm-slim AS web
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS web
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
 RUN corepack enable
 WORKDIR /src

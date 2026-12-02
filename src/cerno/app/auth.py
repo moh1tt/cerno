@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import hashlib
 import hmac
 import secrets
 
@@ -22,16 +21,12 @@ COOKIE_NAME = "cerno_session"
 OPEN_PATHS = frozenset({"/api/v1/health"})
 
 
-def _session_token(password: str, salt: bytes) -> str:
-    return hmac.new(salt, password.encode(), hashlib.sha256).hexdigest()
-
-
 class PasswordMiddleware:
     def __init__(self, app: ASGIApp, password: str) -> None:
         self.app = app
         self.password = password
-        # A fresh salt per process: restarting the server signs everyone out.
-        self.token = _session_token(password, secrets.token_bytes(32))
+        # A fresh random token per process: restarting the server signs everyone out.
+        self.token = secrets.token_hex(32)
 
     def _basic_ok(self, headers: Headers) -> bool:
         auth = headers.get("authorization", "")

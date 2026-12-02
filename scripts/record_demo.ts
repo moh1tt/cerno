@@ -22,8 +22,8 @@
  *   docs/assets/demo-copilot.gif   (1440×900, 8 s, copilot)
  */
 
-import { execSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
 
@@ -74,37 +74,44 @@ async function record(name: string, flow: (page: Page) => Promise<void>): Promis
   }
 
   // Find the recorded video
-  const files = execSync(`ls ${videoDir}/*.webm 2>/dev/null || true`, { encoding: "utf8" })
-    .trim()
-    .split("\n")
-    .filter(Boolean);
+  const webmFiles = readdirSync(videoDir)
+    .filter((f: string) => f.endsWith(".webm"))
+    .map((f: string) => join(videoDir, f));
 
-  if (!files.length) {
+  if (!webmFiles.length) {
     console.warn(`  ⚠ No video recorded for ${name}`);
     return;
   }
-  const webm = files[0]!;
+  const webm = webmFiles[0]!;
   const gif = join(ASSETS_DIR, `demo-${name}.gif`);
 
   if (hasGifski()) {
     // High-quality: webm → PNG frames → gifski
     const framesDir = join(videoDir, "frames");
     mkdirSync(framesDir, { recursive: true });
-    execSync(`ffmpeg -y -i "${webm}" -vf fps=24 "${framesDir}/frame%04d.png"`, {
+    spawnSync("ffmpeg", ["-y", "-i", webm, "-vf", "fps=24", join(framesDir, "frame%04d.png")], {
       stdio: "inherit",
     });
-    execSync(`gifski --fps 24 --quality 90 -o "${gif}" "${framesDir}"/*.png`, {
-      stdio: "inherit",
-    });
+    spawnSync(
+      "gifski",
+      ["--fps", "24", "--quality", "90", "-o", gif, ...readdirSync(framesDir).map((f: string) => join(framesDir, f))],
+      { stdio: "inherit" },
+    );
   } else if (hasFfmpeg()) {
     // Fallback: palette GIF via ffmpeg
     const palette = join(videoDir, "palette.png");
-    execSync(
-      `ffmpeg -y -i "${webm}" -vf "fps=15,scale=1440:-1:flags=lanczos,palettegen" "${palette}"`,
+    spawnSync(
+      "ffmpeg",
+      ["-y", "-i", webm, "-vf", "fps=15,scale=1440:-1:flags=lanczos,palettegen", palette],
       { stdio: "inherit" },
     );
-    execSync(
-      `ffmpeg -y -i "${webm}" -i "${palette}" -lavfi "fps=15,scale=1440:-1:flags=lanczos[x];[x][1:v]paletteuse" "${gif}"`,
+    spawnSync(
+      "ffmpeg",
+      [
+        "-y", "-i", webm, "-i", palette,
+        "-lavfi", "fps=15,scale=1440:-1:flags=lanczos[x];[x][1:v]paletteuse",
+        gif,
+      ],
       { stdio: "inherit" },
     );
   } else {
@@ -112,11 +119,10 @@ async function record(name: string, flow: (page: Page) => Promise<void>): Promis
     return;
   }
 
-  const sizeKb = Math.round(
-    parseInt(
-      execSync(`stat -c%s "${gif}" 2>/dev/null || stat -f%z "${gif}"`, { encoding: "utf8" }).trim(),
-    ) / 1024,
-  );
+  const statResult = spawnSync("stat", ["-c%s", gif], { encoding: "utf8" });
+  const statFallback = spawnSync("stat", ["-f%z", gif], { encoding: "utf8" });
+  const sizeStr = (statResult.stdout || statFallback.stdout || "0").trim();
+  const sizeKb = Math.round(parseInt(sizeStr) / 1024);
   console.log(`  ✓ ${gif} (${sizeKb} KB)`);
 }
 
