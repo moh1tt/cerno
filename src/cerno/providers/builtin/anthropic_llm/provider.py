@@ -70,9 +70,7 @@ class AnthropicProvider(Provider):
         # Anthropic separates system prompt from user messages
         system_parts = [m.content for m in req.messages if m.role == "system"]
         user_messages = [
-            {"role": m.role, "content": m.content}
-            for m in req.messages
-            if m.role != "system"
+            {"role": m.role, "content": m.content} for m in req.messages if m.role != "system"
         ]
         if not user_messages:
             raise ProviderError("At least one non-system message is required")
@@ -94,9 +92,7 @@ class AnthropicProvider(Provider):
             raise ProviderError(f"Anthropic API error: {exc}") from exc
 
         content_blocks = data.get("content", [])
-        text = "".join(
-            b.get("text", "") for b in content_blocks if b.get("type") == "text"
-        )
+        text = "".join(b.get("text", "") for b in content_blocks if b.get("type") == "text")
         usage = data.get("usage", {})
         return ChatResponse(
             content=text,

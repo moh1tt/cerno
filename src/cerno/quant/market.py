@@ -23,11 +23,11 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 PERIODS: dict[str, int] = {
-    "1d": 2,     # today vs yesterday
-    "1w": 6,     # 5 trading sessions
+    "1d": 2,  # today vs yesterday
+    "1w": 6,  # 5 trading sessions
     "1m": 22,
     "3m": 63,
-    "ytd": 0,    # handled specially
+    "ytd": 0,  # handled specially
     "1y": 252,
 }
 """Period label → trading sessions back (0 = use Jan-1 logic)."""
@@ -64,7 +64,7 @@ class MoverRow:
     price: float | None
     pct_chg: float | None
     volume: float | None
-    adv: float | None          # 20-day average daily volume
+    adv: float | None  # 20-day average daily volume
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +81,7 @@ class SectorPerfRow:
 
 @dataclass(frozen=True, slots=True)
 class RRGPoint:
-    week: date       # Monday of the week
+    week: date  # Monday of the week
     rs_ratio: float
     rs_momentum: float
 
@@ -199,7 +199,10 @@ def heatmap_tiles(duck: DuckDB, period: str = "1d") -> list[HeatmapTile]:
         ).fetchall()
     return [
         HeatmapTile(
-            ticker=r[0], name=r[1], sector=r[2], industry=r[3],
+            ticker=r[0],
+            name=r[1],
+            sector=r[2],
+            industry=r[3],
             price=float(r[4]) if r[4] is not None else None,
             pct_chg=float(r[5]) if r[5] is not None else None,
             mkt_cap=float(r[6]) if r[6] is not None else None,
@@ -213,9 +216,7 @@ def heatmap_tiles(duck: DuckDB, period: str = "1d") -> list[HeatmapTile]:
 # ---------------------------------------------------------------------------
 
 
-def top_movers(
-    duck: DuckDB, kind: str = "gainers", limit: int = 20
-) -> list[MoverRow]:
+def top_movers(duck: DuckDB, kind: str = "gainers", limit: int = 20) -> list[MoverRow]:
     """Top gainers, losers, or by unusual volume (SM-3).
 
     kind: 'gainers' | 'losers' | 'active'
@@ -249,7 +250,9 @@ def top_movers(
 
     result = [
         MoverRow(
-            ticker=r[0], name=r[1], sector=r[2],
+            ticker=r[0],
+            name=r[1],
+            sector=r[2],
             price=float(r[3]) if r[3] is not None else None,
             pct_chg=float(r[4]) if r[4] is not None else None,
             volume=float(r[5]) if r[5] is not None else None,
@@ -269,6 +272,7 @@ def top_movers(
             if r.volume and r.adv and r.adv > 0:
                 return r.volume / r.adv
             return 0.0
+
         result.sort(key=_vol_ratio, reverse=True)
     return result[:limit]
 
@@ -507,8 +511,7 @@ def compute_breadth(duck: DuckDB) -> None:
 
         # Retrieve previous ad_line for cumulative sum
         prev = cur.execute(
-            "SELECT ad_line FROM breadth_snapshot WHERE universe = 'all' "
-            "ORDER BY date DESC LIMIT 1"
+            "SELECT ad_line FROM breadth_snapshot WHERE universe = 'all' ORDER BY date DESC LIMIT 1"
         ).fetchone()
         prev_ad = float(prev[0]) if prev and prev[0] is not None else 0.0
         ad_line = prev_ad + net_adv
@@ -525,8 +528,16 @@ def compute_breadth(duck: DuckDB) -> None:
                  advances, declines, unchanged, ad_line, mcclellan_osc)
             VALUES (?, 'all', ?, ?, ?, ?, ?, ?, ?)
             """,
-            [today, pct_50, pct_200, advances, declines,
-             total - advances - declines, ad_line, mcclellan_osc],
+            [
+                today,
+                pct_50,
+                pct_200,
+                advances,
+                declines,
+                total - advances - declines,
+                ad_line,
+                mcclellan_osc,
+            ],
         )
     log.info("compute_breadth: stored snapshot for %s (%d securities)", today, total)
 

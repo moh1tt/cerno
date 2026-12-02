@@ -153,7 +153,7 @@ def _enrich_positions(
                 unrealized_pnl_pct=round(upnl_pct, 6) if upnl_pct is not None else None,
             )
         )
-    return sorted(out, key=lambda p: (p.market_value or 0), reverse=True)
+    return sorted(out, key=lambda p: p.market_value or 0, reverse=True)
 
 
 def _txn_date(t: Txn) -> date:
@@ -315,15 +315,17 @@ async def import_csv(
         for row in parsed:
             if row["kind"] not in _TXN_KINDS:
                 continue
-            sess.add(Txn(
-                portfolio_id=portfolio_id,
-                trade_date=datetime.combine(row["trade_date"], datetime.min.time()),
-                symbol=row["symbol"],
-                kind=row["kind"],
-                quantity=float(row["quantity"]),
-                price=float(row["price"]),
-                fees=float(row["fees"]),
-            ))
+            sess.add(
+                Txn(
+                    portfolio_id=portfolio_id,
+                    trade_date=datetime.combine(row["trade_date"], datetime.min.time()),
+                    symbol=row["symbol"],
+                    kind=row["kind"],
+                    quantity=float(row["quantity"]),
+                    price=float(row["price"]),
+                    fees=float(row["fees"]),
+                )
+            )
             imported += 1
         sess.commit()
     return Envelope(data={"imported": imported}, meta=Meta())

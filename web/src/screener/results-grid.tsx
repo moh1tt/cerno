@@ -98,8 +98,15 @@ function buildColumns(visibleCols: string[], fields: FieldMeta[]): ColumnDef<Scr
       enableSorting: true,
       cell: (info) => {
         const raw = info.getValue() as number | null | undefined;
-        if (isPercent && (colId.startsWith("pct_chg") || colId.endsWith("_margin") ||
-            colId === "roe" || colId === "roa" || colId === "fcf_yield" || colId === "div_yield")) {
+        if (
+          isPercent &&
+          (colId.startsWith("pct_chg") ||
+            colId.endsWith("_margin") ||
+            colId === "roe" ||
+            colId === "roa" ||
+            colId === "fcf_yield" ||
+            colId === "div_yield")
+        ) {
           return <DeltaBadge value={raw != null ? raw * 100 : null} kind="absolute" digits={2} />;
         }
         if (isScore) {
@@ -119,11 +126,19 @@ function buildColumns(visibleCols: string[], fields: FieldMeta[]): ColumnDef<Scr
 // --- Column chooser ---------------------------------------------------
 
 const DEFAULT_COLS = [
-  "ticker", "name", "sector",
-  "price", "pct_chg_1d", "pct_chg_1w",
-  "mkt_cap", "volume_ratio",
-  "cerno_score", "quality_pct", "momentum_pct",
-  "pe_ttm", "fcf_yield",
+  "ticker",
+  "name",
+  "sector",
+  "price",
+  "pct_chg_1d",
+  "pct_chg_1w",
+  "mkt_cap",
+  "volume_ratio",
+  "cerno_score",
+  "quality_pct",
+  "momentum_pct",
+  "pe_ttm",
+  "fcf_yield",
 ];
 
 interface ColumnChooserProps {
@@ -136,9 +151,7 @@ interface ColumnChooserProps {
 function ColumnChooser({ visible, fields, onChange, onClose }: ColumnChooserProps) {
   const toggle = (id: string) => {
     if (id === "ticker") return; // always visible
-    onChange(
-      visible.includes(id) ? visible.filter((c) => c !== id) : [...visible, id],
-    );
+    onChange(visible.includes(id) ? visible.filter((c) => c !== id) : [...visible, id]);
   };
 
   const categories = Array.from(new Set(fields.map((f) => f.category)));
@@ -147,11 +160,15 @@ function ColumnChooser({ visible, fields, onChange, onClose }: ColumnChooserProp
     <div className="absolute right-0 top-full z-50 mt-1 max-h-96 w-72 overflow-y-auto rounded-card border border-subtle bg-surface-2 p-3 shadow-lg">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-dense font-semibold text-primary">Column chooser</span>
-        <button onClick={onClose} className="text-tertiary hover:text-primary">×</button>
+        <button onClick={onClose} className="text-tertiary hover:text-primary">
+          ×
+        </button>
       </div>
       {categories.map((cat) => (
         <div key={cat} className="mb-3">
-          <p className="mb-1 text-micro font-semibold uppercase tracking-wide text-tertiary">{cat}</p>
+          <p className="mb-1 text-micro font-semibold uppercase tracking-wide text-tertiary">
+            {cat}
+          </p>
           <div className="flex flex-col gap-0.5">
             {fields
               .filter((f) => f.category === cat)
@@ -206,10 +223,7 @@ export function ResultsGrid({
 
   const sorting: SortingState = [{ id: sortBy, desc: sortDesc }];
 
-  const columns = useMemo(
-    () => buildColumns(visibleCols, fields),
-    [visibleCols, fields],
-  );
+  const columns = useMemo(() => buildColumns(visibleCols, fields), [visibleCols, fields]);
 
   const table = useReactTable({
     data: rows,
@@ -301,7 +315,8 @@ export function ResultsGrid({
                       style={{ width: header.getSize() }}
                       className={cn(
                         "px-3 py-2 text-left font-medium text-secondary",
-                        header.column.getCanSort() && "cursor-pointer select-none hover:text-primary",
+                        header.column.getCanSort() &&
+                          "cursor-pointer select-none hover:text-primary",
                         header.id === "ticker" && "sticky left-0 z-20 bg-surface-2",
                       )}
                       onClick={header.column.getToggleSortingHandler()}

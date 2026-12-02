@@ -92,8 +92,8 @@ export function LeadLagPanel({ ticker }: { ticker: string }) {
         </tbody>
       </table>
       <p className="p-2 text-xs text-tertiary">
-        Lead days: positive = peer moves before {ticker}; negative = {ticker} leads peer.
-        Divergence &gt;5% highlighted.
+        Lead days: positive = peer moves before {ticker}; negative = {ticker} leads peer. Divergence
+        &gt;5% highlighted.
       </p>
     </div>
   );

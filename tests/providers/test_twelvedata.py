@@ -101,6 +101,7 @@ def test_check_error_raises_auth_on_401_body() -> None:
 def test_check_error_raises_typed_exceptions(body: dict[str, Any], exc_type: type | None) -> None:
     if exc_type is None:
         from cerno.plugin_sdk import PlanRestrictedError
+
         exc_type = PlanRestrictedError
     with pytest.raises(exc_type):
         parse.check_error(body)
@@ -108,10 +109,22 @@ def test_check_error_raises_typed_exceptions(body: dict[str, Any], exc_type: typ
 
 def test_bars_parse_all_values_as_strings() -> None:
     rows = [
-        {"datetime": "2026-11-02", "open": "224.60", "high": "226.10",
-         "low": "223.60", "close": "225.10", "volume": "50000000"},
-        {"datetime": "2026-11-03", "open": "225.90", "high": "227.40",
-         "low": "224.90", "close": "226.40", "volume": "48000000"},
+        {
+            "datetime": "2026-11-02",
+            "open": "224.60",
+            "high": "226.10",
+            "low": "223.60",
+            "close": "225.10",
+            "volume": "50000000",
+        },
+        {
+            "datetime": "2026-11-03",
+            "open": "225.90",
+            "high": "227.40",
+            "low": "224.90",
+            "close": "226.40",
+            "volume": "48000000",
+        },
     ]
     bars = parse.bars(rows)
     assert len(bars) == 2
@@ -123,10 +136,22 @@ def test_bars_parse_all_values_as_strings() -> None:
 
 def test_bars_skips_rows_with_missing_ohlc() -> None:
     rows = [
-        {"datetime": "2026-11-02", "open": "224.60", "high": None,
-         "low": "223.60", "close": "225.10", "volume": "50000000"},
-        {"datetime": "2026-11-03", "open": "225.90", "high": "227.40",
-         "low": "224.90", "close": "226.40", "volume": "48000000"},
+        {
+            "datetime": "2026-11-02",
+            "open": "224.60",
+            "high": None,
+            "low": "223.60",
+            "close": "225.10",
+            "volume": "50000000",
+        },
+        {
+            "datetime": "2026-11-03",
+            "open": "225.90",
+            "high": "227.40",
+            "low": "224.90",
+            "close": "226.40",
+            "volume": "48000000",
+        },
     ]
     assert len(parse.bars(rows)) == 1
 
@@ -151,10 +176,20 @@ def test_quotes_handles_single_symbol_response() -> None:
 
 def test_quotes_handles_multi_symbol_response() -> None:
     body = {
-        "AAPL": {"symbol": "AAPL", "close": "231.40", "datetime": "2026-11-20 14:59:59",
-                 "exchange_timezone": "America/New_York", "status": "ok"},
-        "MSFT": {"symbol": "MSFT", "close": "452.10", "datetime": "2026-11-20 14:59:59",
-                 "exchange_timezone": "America/New_York", "status": "ok"},
+        "AAPL": {
+            "symbol": "AAPL",
+            "close": "231.40",
+            "datetime": "2026-11-20 14:59:59",
+            "exchange_timezone": "America/New_York",
+            "status": "ok",
+        },
+        "MSFT": {
+            "symbol": "MSFT",
+            "close": "452.10",
+            "datetime": "2026-11-20 14:59:59",
+            "exchange_timezone": "America/New_York",
+            "status": "ok",
+        },
     }
     result = parse.quotes(body, ["AAPL", "MSFT"])
     assert len(result) == 2
@@ -164,8 +199,13 @@ def test_quotes_handles_multi_symbol_response() -> None:
 
 def test_quotes_skips_error_symbols_in_batch() -> None:
     body = {
-        "AAPL": {"symbol": "AAPL", "close": "231.40", "datetime": "2026-11-20 14:59:59",
-                 "exchange_timezone": "America/New_York", "status": "ok"},
+        "AAPL": {
+            "symbol": "AAPL",
+            "close": "231.40",
+            "datetime": "2026-11-20 14:59:59",
+            "exchange_timezone": "America/New_York",
+            "status": "ok",
+        },
         "FAKE": {"status": "error", "code": 404, "message": "Symbol not found"},
     }
     result = parse.quotes(body, ["AAPL", "FAKE"])
@@ -179,10 +219,17 @@ def test_profile_returns_none_for_missing_fields() -> None:
 
 
 def test_search_respects_limit() -> None:
-    body = {"data": [
-        {"symbol": f"X{i}", "instrument_name": f"Company {i}", "instrument_type": "Common Stock"}
-        for i in range(10)
-    ], "status": "ok"}
+    body = {
+        "data": [
+            {
+                "symbol": f"X{i}",
+                "instrument_name": f"Company {i}",
+                "instrument_type": "Common Stock",
+            }
+            for i in range(10)
+        ],
+        "status": "ok",
+    }
     assert len(parse.search(body, 3)) == 3
 
 
@@ -221,8 +268,17 @@ async def test_empty_values_raises_not_found() -> None:
 
 @pytest.mark.asyncio
 async def test_symbol_is_uppercased_in_requests() -> None:
-    p, seen = make(ok({"symbol": "AAPL", "close": "231.40", "datetime": "2026-11-20",
-                       "exchange_timezone": "America/New_York", "status": "ok"}))
+    p, seen = make(
+        ok(
+            {
+                "symbol": "AAPL",
+                "close": "231.40",
+                "datetime": "2026-11-20",
+                "exchange_timezone": "America/New_York",
+                "status": "ok",
+            }
+        )
+    )
     result = await p.quotes_snapshot(QuotesRequest(symbols=["aapl"]))
     assert len(result) == 1
     assert seen[0].url.params["symbol"] == "AAPL"

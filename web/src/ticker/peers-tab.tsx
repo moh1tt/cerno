@@ -101,10 +101,22 @@ const COLS: readonly ColDef[] = [
   { id: "ps_ttm", label: "P/S", metric: "ps_ttm", format: times },
   { id: "ev_ebitda", label: "EV/EBITDA", metric: "ev_ebitda", format: times },
   { id: "div_yield", label: "Div Yield", metric: "dividend_yield_ttm", format: pct },
-  { id: "beta", label: "Beta", metric: "beta_2y", format: (v) => (v == null ? "—" : formatNumber(v, 2)) },
+  {
+    id: "beta",
+    label: "Beta",
+    metric: "beta_2y",
+    format: (v) => (v == null ? "—" : formatNumber(v, 2)),
+  },
 ] as const;
 
-const DEFAULT_COLS: Set<ColId> = new Set(["market_cap", "pe_ttm", "ps_ttm", "ev_ebitda", "div_yield", "beta"]);
+const DEFAULT_COLS: Set<ColId> = new Set([
+  "market_cap",
+  "pe_ttm",
+  "ps_ttm",
+  "ev_ebitda",
+  "div_yield",
+  "beta",
+]);
 
 // ---- Heat cell --------------------------------------------------------------------------
 
@@ -155,13 +167,7 @@ function PeerRowEl({
             className="py-1 pr-3 text-right whitespace-nowrap text-dense tnum"
             style={heatStyle(percentile)}
           >
-            <Tooltip
-              content={
-                def
-                  ? `${def.description} ${def.formula}`
-                  : col.label
-              }
-            >
+            <Tooltip content={def ? `${def.description} ${def.formula}` : col.label}>
               <span className="underline decoration-transparent underline-offset-4 hover:decoration-subtle hover:decoration-dotted">
                 {col.format(val)}
               </span>
@@ -248,7 +254,10 @@ function ColChooser({
       {open && (
         <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-card border border-subtle bg-surface p-2 shadow-lg">
           {COLS.map((col) => (
-            <label key={col.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-dense hover:bg-hover">
+            <label
+              key={col.id}
+              className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-dense hover:bg-hover"
+            >
               <input
                 type="checkbox"
                 checked={cols.has(col.id)}
@@ -293,7 +302,11 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
 
   if (query.isPending)
     return (
-      <div className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4" aria-busy="true" aria-label="Loading peers">
+      <div
+        className="flex flex-col gap-3 rounded-card border border-subtle bg-surface p-4"
+        aria-busy="true"
+        aria-label="Loading peers"
+      >
         <Skeleton className="h-5 w-64" />
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-row w-full" />
@@ -325,7 +338,10 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
   const handleExclude = (ticker: string) => {
     // If it was a user-added extra, remove it; otherwise add to exclude list
     if (prefs.extra.includes(ticker)) {
-      setExtra(symbol, prefs.extra.filter((t) => t !== ticker));
+      setExtra(
+        symbol,
+        prefs.extra.filter((t) => t !== ticker),
+      );
     } else {
       addExclude(symbol, ticker);
     }
@@ -341,7 +357,9 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
           { id: "tiingo", name: "Tiingo", note: "free key" },
           { id: "finnhub", name: "Finnhub", note: "free key" },
         ]}
-        onAddKey={(p) => void navigate({ to: "/setup", search: { step: "keys", provider: p ?? "tiingo" } })}
+        onAddKey={(p) =>
+          void navigate({ to: "/setup", search: { step: "keys", provider: p ?? "tiingo" } })
+        }
       />
     );
 
@@ -392,7 +410,12 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
         {showAdd && (
           <div className="flex flex-wrap items-center gap-3 rounded-card border border-subtle bg-hover/40 px-3 py-2">
             <span className="text-dense text-secondary">Add a peer:</span>
-            <AddPeerInput onAdd={(t) => { handleAdd(t); setShowAdd(false); }} />
+            <AddPeerInput
+              onAdd={(t) => {
+                handleAdd(t);
+                setShowAdd(false);
+              }}
+            />
           </div>
         )}
 
@@ -428,8 +451,12 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
               </caption>
               <thead>
                 <tr className="h-row border-b border-subtle text-left text-micro text-tertiary">
-                  <th scope="col" className="pr-3 font-normal">Symbol</th>
-                  <th scope="col" className="pr-3 font-normal">Name</th>
+                  <th scope="col" className="pr-3 font-normal">
+                    Symbol
+                  </th>
+                  <th scope="col" className="pr-3 font-normal">
+                    Name
+                  </th>
                   {COLS.filter((c) => cols.has(c.id)).map((col) => (
                     <th key={col.id} scope="col" className="pr-3 text-right font-normal">
                       {col.label}
@@ -440,12 +467,7 @@ export function PeersTab({ symbol, isFund }: { symbol: string; isFund: boolean }
               </thead>
               <tbody>
                 {data.peers.map((row) => (
-                  <PeerRowEl
-                    key={row.symbol}
-                    row={row}
-                    cols={cols}
-                    onExclude={handleExclude}
-                  />
+                  <PeerRowEl key={row.symbol} row={row} cols={cols} onExclude={handleExclude} />
                 ))}
               </tbody>
             </table>

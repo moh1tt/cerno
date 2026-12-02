@@ -362,9 +362,7 @@ class DemoProvider(Provider):
         targets = [req.expiration] if req.expiration else expirations
         result: list[OptionContract] = []
         for exp in targets:
-            result.extend(
-                _demo_chain(sym, spot, exp, today, req.option_type, req.min_oi, self.id)
-            )
+            result.extend(_demo_chain(sym, spot, exp, today, req.option_type, req.min_oi, self.id))
         return result
 
     async def calendar_earnings(self, req: DateRangeRequest) -> list[EarningsEvent]:
@@ -431,9 +429,7 @@ def _demo_expirations(today: date) -> list[date]:
 
         _, last_day = calendar.monthrange(y, m)
         fridays = [
-            date(y, m, day)
-            for day in range(1, last_day + 1)
-            if date(y, m, day).weekday() == 4
+            date(y, m, day) for day in range(1, last_day + 1) if date(y, m, day).weekday() == 4
         ]
         if len(fridays) >= 3:
             out.append(fridays[2])
@@ -457,7 +453,7 @@ def _demo_chain(
     half = _N_STRIKES // 2
     for i in range(-half, half + 1):
         strike = round(spot * (1 + i * _STRIKE_STEP_PCT), 2)
-        for is_call in ([True, False] if option_type == "both" else [option_type == "call"]):
+        for is_call in [True, False] if option_type == "both" else [option_type == "call"]:
             otype: Literal["call", "put"] = "call" if is_call else "put"
             iv = smile_iv(_SIGMA_ATM, spot, strike)
             g: BSGreeks | None = bs_greeks(spot, strike, tte, _RISK_FREE, iv, is_call)
@@ -477,26 +473,28 @@ def _demo_chain(
             cp = "C" if is_call else "P"
             strike_str = f"{int(strike * 1000):08d}"
             sym = f"O:{underlying}{exp_str}{cp}{strike_str}"
-            contracts.append(OptionContract(
-                symbol=sym,
-                underlying=underlying,
-                expiration=expiry,
-                strike=strike,
-                option_type=otype,
-                last=round(g.price, 2),
-                bid=bid,
-                ask=ask,
-                mid=mid,
-                volume=int(oi * 0.1),
-                open_interest=oi,
-                iv=round(iv, 4),
-                delta=round(g.delta, 4),
-                gamma=round(g.gamma, 6),
-                theta=round(g.theta, 4),
-                vega=round(g.vega, 4),
-                rho=round(g.rho, 4),
-                itm=itm,
-                fetched_at=now,
-                provider=provider_id,
-            ))
+            contracts.append(
+                OptionContract(
+                    symbol=sym,
+                    underlying=underlying,
+                    expiration=expiry,
+                    strike=strike,
+                    option_type=otype,
+                    last=round(g.price, 2),
+                    bid=bid,
+                    ask=ask,
+                    mid=mid,
+                    volume=int(oi * 0.1),
+                    open_interest=oi,
+                    iv=round(iv, 4),
+                    delta=round(g.delta, 4),
+                    gamma=round(g.gamma, 6),
+                    theta=round(g.theta, 4),
+                    vega=round(g.vega, 4),
+                    rho=round(g.rho, 4),
+                    itm=itm,
+                    fetched_at=now,
+                    provider=provider_id,
+                )
+            )
     return contracts

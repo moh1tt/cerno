@@ -33,9 +33,9 @@ MONTHLY_REBALANCE_DAYS = 21  # approximate trading-day interval
 @dataclass
 class QuantilePoint:
     date: str
-    returns: dict[int, float]      # quantile (1-5) -> daily return
-    spread: float                  # Q5 - Q1
-    cumulative: dict[int, float]   # quantile -> cumulative return from start
+    returns: dict[int, float]  # quantile (1-5) -> daily return
+    spread: float  # Q5 - Q1
+    cumulative: dict[int, float]  # quantile -> cumulative return from start
 
 
 @dataclass
@@ -51,8 +51,8 @@ class QuantileStats:
 @dataclass
 class TurnoverPoint:
     rebalance_date: str
-    turnover: float            # fraction 0-1
-    cost_bps: float            # estimated transaction cost in bps
+    turnover: float  # fraction 0-1
+    cost_bps: float  # estimated transaction cost in bps
 
 
 @dataclass
@@ -77,10 +77,10 @@ def _annualised_sharpe(returns: list[float], rf: float = 0.0) -> float:
     excess = [r - rf for r in returns]
     mean = sum(excess) / n
     var = sum((r - mean) ** 2 for r in excess) / max(n - 1, 1)
-    std = var ** 0.5
+    std = var**0.5
     if std == 0:
         return 0.0
-    return float(mean / std * (252 ** 0.5))
+    return float(mean / std * (252**0.5))
 
 
 def _cagr(cumulative_return: float, n_days: int) -> float:
@@ -203,8 +203,12 @@ def compute_quantiles(
         rebalance_dates = [d for d in rebalance_dates if d <= end_date]
     if len(rebalance_dates) < 2:
         return QuantileResult(
-            factor=factor, series=[], stats=[], turnover=[],
-            spread_sharpe=0.0, n_securities=0,
+            factor=factor,
+            series=[],
+            stats=[],
+            turnover=[],
+            spread_sharpe=0.0,
+            n_securities=0,
         )
 
     # Accumulate per-quantile raw returns, cumulative, turnover
@@ -248,18 +252,23 @@ def compute_quantiles(
                 q_returns[q] = 0.0
 
         # Turnover: fraction of holdings that changed since last rebalance
-        avg_turnover = sum(
-            len(set(holdings[q]) - prev_holdings[q]) / max(len(holdings[q]), 1)
-            for q in range(1, n_quantiles + 1)
-        ) / n_quantiles
+        avg_turnover = (
+            sum(
+                len(set(holdings[q]) - prev_holdings[q]) / max(len(holdings[q]), 1)
+                for q in range(1, n_quantiles + 1)
+            )
+            / n_quantiles
+        )
         for q in range(1, n_quantiles + 1):
             prev_holdings[q] = set(holdings[q])
         est_cost = avg_turnover * cost_one_way * 2 * 10000  # bps round-trip
-        turnover_points.append(TurnoverPoint(
-            rebalance_date=str(period_start),
-            turnover=round(avg_turnover, 4),
-            cost_bps=round(est_cost, 2),
-        ))
+        turnover_points.append(
+            TurnoverPoint(
+                rebalance_date=str(period_start),
+                turnover=round(avg_turnover, 4),
+                cost_bps=round(est_cost, 2),
+            )
+        )
 
         # Apply transaction costs to returns
         for q in range(1, n_quantiles + 1):
@@ -269,12 +278,14 @@ def compute_quantiles(
             q_returns[q] = net_return
 
         spread = q_returns[n_quantiles] - q_returns[1]
-        series.append(QuantilePoint(
-            date=str(period_end),
-            returns={q: round(q_returns[q], 6) for q in range(1, n_quantiles + 1)},
-            spread=round(spread, 6),
-            cumulative={q: round(cumulative[q], 6) for q in range(1, n_quantiles + 1)},
-        ))
+        series.append(
+            QuantilePoint(
+                date=str(period_end),
+                returns={q: round(q_returns[q], 6) for q in range(1, n_quantiles + 1)},
+                spread=round(spread, 6),
+                cumulative={q: round(cumulative[q], 6) for q in range(1, n_quantiles + 1)},
+            )
+        )
 
     # Compute stats
     stats: list[QuantileStats] = []
@@ -290,18 +301,20 @@ def compute_quantiles(
         if q_ret_list:
             mean_r = sum(q_ret_list) / len(q_ret_list)
             var_r = sum((r - mean_r) ** 2 for r in q_ret_list) / max(len(q_ret_list) - 1, 1)
-            ann_vol = (var_r ** 0.5) * (12 ** 0.5)  # monthly -> annual
+            ann_vol = (var_r**0.5) * (12**0.5)  # monthly -> annual
         else:
             ann_vol = 0.0
 
-        stats.append(QuantileStats(
-            quantile=q,
-            cagr=round(ann_ret, 4),
-            sharpe=round(sharpe, 4),
-            max_drawdown=round(mdd, 4),
-            annualised_vol=round(ann_vol, 4),
-            n_obs=len(q_ret_list),
-        ))
+        stats.append(
+            QuantileStats(
+                quantile=q,
+                cagr=round(ann_ret, 4),
+                sharpe=round(sharpe, 4),
+                max_drawdown=round(mdd, 4),
+                annualised_vol=round(ann_vol, 4),
+                n_obs=len(q_ret_list),
+            )
+        )
 
     spread_rets = [s.spread for s in series]
     spread_sharpe = _annualised_sharpe(spread_rets)

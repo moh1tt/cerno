@@ -180,9 +180,7 @@ export function DemoBanner() {
       <span className="truncate">
         {isHostedDemo ? (
           <>
-            <span className="hidden sm:inline">
-              Hosted read-only demo — prices are simulated.{" "}
-            </span>
+            <span className="hidden sm:inline">Hosted read-only demo — prices are simulated. </span>
             <span className="sm:hidden">Read-only demo. </span>
             <a
               href="https://github.com/moh1tt/cerno"

@@ -205,17 +205,19 @@ def _resolve_chips(req: ScreenRunRequest) -> list[FilterChip]:
 async def get_screener_fields() -> Envelope[FieldsOut]:
     """Return the full field catalog (SC-1)."""
     return Envelope(
-        data=FieldsOut(fields=[
-            FieldMetaOut(
-                id=f.id,
-                label=f.label,
-                description=f.description,
-                category=f.category,
-                unit=f.unit,
-                higher_is=f.higher_is,
-            )
-            for f in FIELDS.values()
-        ]),
+        data=FieldsOut(
+            fields=[
+                FieldMetaOut(
+                    id=f.id,
+                    label=f.label,
+                    description=f.description,
+                    category=f.category,
+                    unit=f.unit,
+                    higher_is=f.higher_is,
+                )
+                for f in FIELDS.values()
+            ]
+        ),
         meta=Meta(),
     )
 
@@ -271,15 +273,17 @@ async def run_screen_endpoint(
 async def get_screener_presets() -> Envelope[PresetsOut]:
     """Return built-in screen presets (SC-5)."""
     return Envelope(
-        data=PresetsOut(presets=[
-            PresetOut(
-                id=p.id,
-                name=p.name,
-                description=p.description,
-                query=p.query,
-                universe=p.universe,
-            )
-            for p in PRESETS
-        ]),
+        data=PresetsOut(
+            presets=[
+                PresetOut(
+                    id=p.id,
+                    name=p.name,
+                    description=p.description,
+                    query=p.query,
+                    universe=p.universe,
+                )
+                for p in PRESETS
+            ]
+        ),
         meta=Meta(),
     )

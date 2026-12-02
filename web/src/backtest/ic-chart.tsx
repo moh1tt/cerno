@@ -57,19 +57,13 @@ function HorizonBar({ horizon }: { horizon: ICHorizon }) {
             >
               {isPos ? (
                 <>
-                  <div
-                    className="w-full bg-up/60"
-                    style={{ height: `${h}px` }}
-                  />
+                  <div className="w-full bg-up/60" style={{ height: `${h}px` }} />
                   <div className="w-full" style={{ height: `${60 - h}px` }} />
                 </>
               ) : (
                 <>
                   <div className="w-full" style={{ height: `${60 - h}px` }} />
-                  <div
-                    className="w-full bg-down/60"
-                    style={{ height: `${h}px` }}
-                  />
+                  <div className="w-full bg-down/60" style={{ height: `${h}px` }} />
                 </>
               )}
             </div>

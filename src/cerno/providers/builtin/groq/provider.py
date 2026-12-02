@@ -56,7 +56,10 @@ class GroqProvider(Provider):
             resp = await self._client.get("/models")
             resp.raise_for_status()
             models = [m["id"] for m in resp.json().get("data", [])]
-            return Health(ok=True, message=f"{len(models)} model(s) available; using {self._cfg.default_model}")
+            return Health(
+                ok=True,
+                message=f"{len(models)} model(s) available; using {self._cfg.default_model}",
+            )
         except Exception as exc:
             return Health(ok=False, message=str(exc))
 

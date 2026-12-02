@@ -121,7 +121,9 @@ export function AlertRuleForm({ initial, onSubmit, onCancel, isPending }: AlertR
           className="mt-0.5 w-full rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
         >
           {ALERT_TYPES.map((t) => (
-            <option key={t.id} value={t.id}>{t.label}</option>
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
           ))}
         </select>
       </div>
@@ -166,7 +168,9 @@ export function AlertRuleForm({ initial, onSubmit, onCancel, isPending }: AlertR
             className="mt-0.5 w-full rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
           >
             {availableFields.map((f) => (
-              <option key={f} value={f}>{f}</option>
+              <option key={f} value={f}>
+                {f}
+              </option>
             ))}
           </select>
         </div>
@@ -178,7 +182,9 @@ export function AlertRuleForm({ initial, onSubmit, onCancel, isPending }: AlertR
             className="mt-0.5 w-full rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
           >
             {ALERT_OPS.map((o) => (
-              <option key={o} value={o}>{o}</option>
+              <option key={o} value={o}>
+                {o}
+              </option>
             ))}
           </select>
         </div>
@@ -207,7 +213,9 @@ export function AlertRuleForm({ initial, onSubmit, onCancel, isPending }: AlertR
           max={10080}
           className="mt-0.5 w-32 rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
         />
-        <p className="mt-0.5 text-micro text-tertiary">Minimum time between firings for the same rule.</p>
+        <p className="mt-0.5 text-micro text-tertiary">
+          Minimum time between firings for the same rule.
+        </p>
       </div>
 
       {/* Channels */}
@@ -275,7 +283,9 @@ function ChannelRow({ channel, onChange, onRemove, canRemove }: ChannelRowProps)
           className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary"
         >
           {CHANNEL_KINDS.map((k) => (
-            <option key={k.id} value={k.id}>{k.label}</option>
+            <option key={k.id} value={k.id}>
+              {k.label}
+            </option>
           ))}
         </select>
         {canRemove && (
@@ -332,16 +342,48 @@ function ChannelRow({ channel, onChange, onRemove, canRemove }: ChannelRowProps)
       ) : channel.kind === "smtp" ? (
         <div className="mt-1.5 flex flex-col gap-1.5">
           <div className="flex gap-2">
-            <input value={channel.host ?? ""} onChange={(e) => onChange({ host: e.target.value })} placeholder="SMTP host" className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
-            <input value={String(channel.port ?? "465")} onChange={(e) => onChange({ port: parseInt(e.target.value, 10) })} placeholder="Port" type="number" className="w-20 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
+            <input
+              value={channel.host ?? ""}
+              onChange={(e) => onChange({ host: e.target.value })}
+              placeholder="SMTP host"
+              className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
+            <input
+              value={String(channel.port ?? "465")}
+              onChange={(e) => onChange({ port: parseInt(e.target.value, 10) })}
+              placeholder="Port"
+              type="number"
+              className="w-20 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
           </div>
           <div className="flex gap-2">
-            <input value={channel.username ?? ""} onChange={(e) => onChange({ username: e.target.value })} placeholder="Username" className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
-            <input value={channel.password ?? ""} onChange={(e) => onChange({ password: e.target.value })} placeholder="Password" type="password" className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
+            <input
+              value={channel.username ?? ""}
+              onChange={(e) => onChange({ username: e.target.value })}
+              placeholder="Username"
+              className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
+            <input
+              value={channel.password ?? ""}
+              onChange={(e) => onChange({ password: e.target.value })}
+              placeholder="Password"
+              type="password"
+              className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
           </div>
           <div className="flex gap-2">
-            <input value={channel.from ?? ""} onChange={(e) => onChange({ from: e.target.value })} placeholder="From address" className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
-            <input value={channel.to ?? ""} onChange={(e) => onChange({ to: e.target.value })} placeholder="To address" className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand" />
+            <input
+              value={channel.from ?? ""}
+              onChange={(e) => onChange({ from: e.target.value })}
+              placeholder="From address"
+              className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
+            <input
+              value={channel.to ?? ""}
+              onChange={(e) => onChange({ to: e.target.value })}
+              placeholder="To address"
+              className="flex-1 rounded border border-subtle bg-surface px-2 py-1 text-micro text-primary focus:outline-none focus:ring-1 focus:ring-brand"
+            />
           </div>
         </div>
       ) : null}

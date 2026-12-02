@@ -136,11 +136,11 @@ def _parse_feed(xml_text: str, symbol: str) -> list[NewsItem]:
         for entry in root.findall(f"{{{_ATOM_NS}}}entry"):
             title_el = entry.find(f"{{{_ATOM_NS}}}title")
             link_el = entry.find(f"{{{_ATOM_NS}}}link")
-            updated_el = (
-                entry.find(f"{{{_ATOM_NS}}}updated") or entry.find(f"{{{_ATOM_NS}}}published")
+            updated_el = entry.find(f"{{{_ATOM_NS}}}updated") or entry.find(
+                f"{{{_ATOM_NS}}}published"
             )
-            summary_el = (
-                entry.find(f"{{{_ATOM_NS}}}summary") or entry.find(f"{{{_ATOM_NS}}}content")
+            summary_el = entry.find(f"{{{_ATOM_NS}}}summary") or entry.find(
+                f"{{{_ATOM_NS}}}content"
             )
 
             title = title_el.text if title_el is not None else ""

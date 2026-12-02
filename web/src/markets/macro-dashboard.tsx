@@ -39,8 +39,7 @@ interface MacroCardProps {
 
 function MacroCard({ label, value, prev, unit = "", decimals = 2 }: MacroCardProps) {
   const delta = value != null && prev != null ? value - prev : null;
-  const toneClass =
-    delta == null ? "" : delta > 0 ? "text-up" : delta < 0 ? "text-down" : "";
+  const toneClass = delta == null ? "" : delta > 0 ? "text-up" : delta < 0 ? "text-down" : "";
   return (
     <div className="rounded-card border border-subtle bg-surface-2 p-3">
       <p className="text-micro text-secondary">{label}</p>

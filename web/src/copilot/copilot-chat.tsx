@@ -167,7 +167,12 @@ export function CopilotChat({ pageContext = "" }: { pageContext?: string }) {
       {/* Message area */}
       <div className="flex-1 overflow-y-auto px-4 py-3">
         {turns.length === 0 ? (
-          <Suggestions onSelect={(s) => { setInput(s); inputRef.current?.focus(); }} />
+          <Suggestions
+            onSelect={(s) => {
+              setInput(s);
+              inputRef.current?.focus();
+            }}
+          />
         ) : (
           <div className="flex flex-col gap-4">
             {turns.map((t, i) => (

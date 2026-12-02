@@ -13,9 +13,7 @@ import { useShell } from "./store";
 
 const ETFS = ["SPY", "QQQ", "IWM"] as const;
 // VIXY is the iPath VIX short-term futures ETF — best free-tier VIX proxy
-const INDEX_SYMBOLS: { label: string; symbol: string }[] = [
-  { label: "VIX", symbol: "VIXY" },
-];
+const INDEX_SYMBOLS: { label: string; symbol: string }[] = [{ label: "VIX", symbol: "VIXY" }];
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-US", {

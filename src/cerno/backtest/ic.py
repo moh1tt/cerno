@@ -30,12 +30,12 @@ class ICPoint:
 
 @dataclass
 class ICHorizon:
-    horizon: int     # trading days
+    horizon: int  # trading days
     series: list[ICPoint]
     mean_ic: float
     std_ic: float
-    ic_ir: float     # mean / std
-    t_stat: float    # Newey-West adjusted
+    ic_ir: float  # mean / std
+    t_stat: float  # Newey-West adjusted
     n_obs: int
 
 
@@ -94,8 +94,7 @@ def _newey_west_tstat(series: list[float], lags: int = _NW_LAGS) -> float:
     nw_var = gamma0
     for lag in range(1, lags + 1):
         weight = 1 - lag / (lags + 1)
-        gamma_l = sum((series[i] - mean) * (series[i - lag] - mean)
-                      for i in range(lag, n)) / n
+        gamma_l = sum((series[i] - mean) * (series[i - lag] - mean) for i in range(lag, n)) / n
         nw_var += 2 * weight * gamma_l
     se = (nw_var / n) ** 0.5
     if se == 0:
@@ -207,9 +206,11 @@ def compute_ic(
             ic_series.append(ICPoint(date=str(d), ic=round(ic, 6)))
 
         if not ic_series:
-            result.horizons.append(ICHorizon(
-                horizon=h, series=[], mean_ic=0.0, std_ic=0.0, ic_ir=0.0, t_stat=0.0, n_obs=0
-            ))
+            result.horizons.append(
+                ICHorizon(
+                    horizon=h, series=[], mean_ic=0.0, std_ic=0.0, ic_ir=0.0, t_stat=0.0, n_obs=0
+                )
+            )
             continue
 
         ic_values = [p.ic for p in ic_series]
@@ -219,14 +220,16 @@ def compute_ic(
         ic_ir = mean_ic / std_ic if std_ic > 0 else 0.0
         t_stat = _newey_west_tstat(ic_values)
 
-        result.horizons.append(ICHorizon(
-            horizon=h,
-            series=ic_series,
-            mean_ic=round(mean_ic, 6),
-            std_ic=round(std_ic, 6),
-            ic_ir=round(ic_ir, 4),
-            t_stat=round(t_stat, 4),
-            n_obs=n,
-        ))
+        result.horizons.append(
+            ICHorizon(
+                horizon=h,
+                series=ic_series,
+                mean_ic=round(mean_ic, 6),
+                std_ic=round(std_ic, 6),
+                ic_ir=round(ic_ir, 4),
+                t_stat=round(t_stat, 4),
+                n_obs=n,
+            )
+        )
 
     return result

@@ -144,9 +144,7 @@ def compute_peer_set(
         subj_cap = subject.market_cap
         if subj_cap and subj_cap > 0:
             lo, hi = subj_cap / CAP_BAND, subj_cap * CAP_BAND
-            candidates = [
-                p for p in candidates if p.market_cap is None or lo <= p.market_cap <= hi
-            ]
+            candidates = [p for p in candidates if p.market_cap is None or lo <= p.market_cap <= hi]
 
         # Closest by market cap first, cap at MAX_AUTO
         candidates.sort(key=lambda p: _cap_distance(p, subject.market_cap))
@@ -154,9 +152,7 @@ def compute_peer_set(
 
     seen = {subject.symbol} | {p.symbol for p in auto_peers}
     extras = [
-        _stats_for(duck, f, name, False, as_of)
-        for f, name in extra_peers
-        if f.ticker not in seen
+        _stats_for(duck, f, name, False, as_of) for f, name in extra_peers if f.ticker not in seen
     ]
 
     return PeerSet(

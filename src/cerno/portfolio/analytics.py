@@ -84,8 +84,7 @@ def _portfolio_daily_values(
         return []
 
     min_txn_date = min(
-        t.trade_date.date() if hasattr(t.trade_date, "date") else t.trade_date
-        for t in txns
+        t.trade_date.date() if hasattr(t.trade_date, "date") else t.trade_date for t in txns
     )
     trading_dates = sorted(d for d in all_dates if d >= min_txn_date)
     if not trading_dates:
@@ -98,7 +97,7 @@ def _portfolio_daily_values(
 
     # Running positions (avg cost method, same as positions.py)
     holdings: dict[str, float] = {}  # symbol → quantity
-    cost: dict[str, float] = {}      # symbol → cost_basis
+    cost: dict[str, float] = {}  # symbol → cost_basis
 
     result: list[tuple[date, float]] = []
 
@@ -205,9 +204,7 @@ def compute_performance(
             "date": d.isoformat(),
             "portfolio": round((pf_val / pf_base) * 100, 4) if pf_base else None,
             "benchmark": (
-                round((bench_price / bench_base) * 100, 4)
-                if (bench_price and bench_base)
-                else None
+                round((bench_price / bench_base) * 100, 4) if (bench_price and bench_base) else None
             ),
         }
         series.append(point)
@@ -225,13 +222,13 @@ def compute_performance(
         pf_variance = (
             sum((r - pf_ret_mean) ** 2 for r in pf_returns) / len(pf_returns) if pf_returns else 0.0
         )
-        vol = pf_variance ** 0.5 * math.sqrt(_TRADING_DAYS)
+        vol = pf_variance**0.5 * math.sqrt(_TRADING_DAYS)
         mdd = _max_drawdown([v for _, v in pf_values])
         risk_free_daily = 0.05 / _TRADING_DAYS
         excess = [(r - risk_free_daily) for r in pf_returns]
         sharpe_num = sum(excess) / len(excess) if excess else 0.0
         sharpe_var = sum((r - sharpe_num) ** 2 for r in excess) / len(excess) if excess else 0.0
-        sharpe_den = sharpe_var ** 0.5
+        sharpe_den = sharpe_var**0.5
         sharpe = (
             (sharpe_num / sharpe_den) * math.sqrt(_TRADING_DAYS) if sharpe_den > 1e-10 else None
         )
@@ -490,14 +487,16 @@ def compute_factor_exposure(
             for f, v in factors_available.items():
                 if v is not None:
                     weighted[f] += w * float(v)
-        per_ticker.append({
-            "ticker": ticker,
-            "weight": round(w, 6),
-            **{
-                f: round(float(v), 2) if v is not None else None
-                for f, v in factors_available.items()
-            },
-        })
+        per_ticker.append(
+            {
+                "ticker": ticker,
+                "weight": round(w, 6),
+                **{
+                    f: round(float(v), 2) if v is not None else None
+                    for f, v in factors_available.items()
+                },
+            }
+        )
 
     return {
         "coverage": round(covered_mv / total_mv, 4) if total_mv > 0 else 0.0,

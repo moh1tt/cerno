@@ -18,13 +18,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "quantiles", label: "Quantile Returns" },
 ];
 
-function FactorPicker({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+function FactorPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { data: factors, isLoading } = useBacktestFactors();
 
   if (isLoading) {
@@ -71,7 +65,10 @@ export function BacktestPage() {
   const [costBps, setCostBps] = useState("10");
   const [runId, setRunId] = useState(0);
   const [submitted, setSubmitted] = useState<{
-    factor: string; startDate?: string; endDate?: string; costBps: number;
+    factor: string;
+    startDate?: string;
+    endDate?: string;
+    costBps: number;
   } | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("ic");
 
@@ -106,8 +103,8 @@ export function BacktestPage() {
       <div>
         <h1 className="text-section font-semibold text-primary">Factor Backtester</h1>
         <p className="mt-1 text-body text-secondary">
-          IC analysis (Spearman rank correlation, Newey-West t-stat) and quantile portfolio
-          returns. Research only — not investment advice.
+          IC analysis (Spearman rank correlation, Newey-West t-stat) and quantile portfolio returns.
+          Research only — not investment advice.
         </p>
       </div>
 
@@ -205,8 +202,8 @@ export function BacktestPage() {
           </div>
 
           {/* IC Decay tab */}
-          {activeTab === "ic" && (
-            data.ic.horizons.every((h) => h.n_obs === 0) ? (
+          {activeTab === "ic" &&
+            (data.ic.horizons.every((h) => h.n_obs === 0) ? (
               <EmptyState
                 title="No data for this range"
                 description={
@@ -217,13 +214,10 @@ export function BacktestPage() {
               />
             ) : (
               <ICChart ic={data.ic} />
-            )
-          )}
+            ))}
 
           {/* Quantile returns tab */}
-          {activeTab === "quantiles" && (
-            <QuantileChart quantiles={data.quantiles} />
-          )}
+          {activeTab === "quantiles" && <QuantileChart quantiles={data.quantiles} />}
         </div>
       )}
 

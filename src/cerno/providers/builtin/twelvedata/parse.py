@@ -71,14 +71,16 @@ def bars(values: list[dict[str, Any]]) -> list[Bar]:
         o, h, lo, c = (_num(row.get(k)) for k in ("open", "high", "low", "close"))
         if not isinstance(dt_str, str) or any(x is None for x in (o, h, lo, c)):
             continue
-        out.append(Bar(
-            ts=_ts_daily(dt_str),
-            open=float(o),  # type: ignore[arg-type]
-            high=float(h),  # type: ignore[arg-type]
-            low=float(lo),  # type: ignore[arg-type]
-            close=float(c),  # type: ignore[arg-type]
-            volume=_num(row.get("volume")) or 0.0,
-        ))
+        out.append(
+            Bar(
+                ts=_ts_daily(dt_str),
+                open=float(o),  # type: ignore[arg-type]
+                high=float(h),  # type: ignore[arg-type]
+                low=float(lo),  # type: ignore[arg-type]
+                close=float(c),  # type: ignore[arg-type]
+                volume=_num(row.get("volume")) or 0.0,
+            )
+        )
     return sorted(out, key=lambda b: b.ts)
 
 
@@ -90,14 +92,16 @@ def intraday(values: list[dict[str, Any]], exchange_tz: str | None) -> list[Bar]
         o, h, lo, c = (_num(row.get(k)) for k in ("open", "high", "low", "close"))
         if not isinstance(dt_str, str) or any(x is None for x in (o, h, lo, c)):
             continue
-        out.append(Bar(
-            ts=_ts_intraday(dt_str, exchange_tz),
-            open=float(o),  # type: ignore[arg-type]
-            high=float(h),  # type: ignore[arg-type]
-            low=float(lo),  # type: ignore[arg-type]
-            close=float(c),  # type: ignore[arg-type]
-            volume=_num(row.get("volume")) or 0.0,
-        ))
+        out.append(
+            Bar(
+                ts=_ts_intraday(dt_str, exchange_tz),
+                open=float(o),  # type: ignore[arg-type]
+                high=float(h),  # type: ignore[arg-type]
+                low=float(lo),  # type: ignore[arg-type]
+                close=float(c),  # type: ignore[arg-type]
+                volume=_num(row.get("volume")) or 0.0,
+            )
+        )
     return sorted(out, key=lambda b: b.ts)
 
 
@@ -167,12 +171,14 @@ def search(body: Any, limit: int) -> list[SecurityRef]:
         sym = row.get("symbol")
         if not sym:
             continue
-        out.append(SecurityRef(
-            symbol=str(sym).upper(),
-            name=row.get("instrument_name") or str(sym),
-            exchange=row.get("exchange") or None,
-            security_type=INSTRUMENT_TYPE.get(row.get("instrument_type") or ""),
-        ))
+        out.append(
+            SecurityRef(
+                symbol=str(sym).upper(),
+                name=row.get("instrument_name") or str(sym),
+                exchange=row.get("exchange") or None,
+                security_type=INSTRUMENT_TYPE.get(row.get("instrument_type") or ""),
+            )
+        )
         if len(out) >= limit:
             break
     return out

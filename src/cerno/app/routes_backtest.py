@@ -19,29 +19,29 @@ router = APIRouter(prefix="/api/v1/backtest", tags=["backtest"])
 # IDs must match what factors.compute_factors() writes to factor_score.factor.
 _ALL_FACTORS: list[dict[str, str]] = [
     # Composites (most data available — shown first)
-    {"id": "cerno_score",      "label": "Cerno Score",          "group": "Composite"},
-    {"id": "momentum",         "label": "Momentum Composite",   "group": "Composite"},
-    {"id": "low_vol",          "label": "Low Vol Composite",    "group": "Composite"},
-    {"id": "size",             "label": "Size Composite",       "group": "Composite"},
-    {"id": "value",            "label": "Value Composite",      "group": "Composite"},
-    {"id": "quality",          "label": "Quality Composite",    "group": "Composite"},
-    {"id": "growth",           "label": "Growth Composite",     "group": "Composite"},
+    {"id": "cerno_score", "label": "Cerno Score", "group": "Composite"},
+    {"id": "momentum", "label": "Momentum Composite", "group": "Composite"},
+    {"id": "low_vol", "label": "Low Vol Composite", "group": "Composite"},
+    {"id": "size", "label": "Size Composite", "group": "Composite"},
+    {"id": "value", "label": "Value Composite", "group": "Composite"},
+    {"id": "quality", "label": "Quality Composite", "group": "Composite"},
+    {"id": "growth", "label": "Growth Composite", "group": "Composite"},
     # Sub-metrics
-    {"id": "value_ey",         "label": "Earnings Yield",       "group": "Value"},
-    {"id": "value_fcf_yield",  "label": "FCF Yield",            "group": "Value"},
-    {"id": "value_bp",         "label": "Book-to-Price",        "group": "Value"},
-    {"id": "value_sales_ev",   "label": "Sales/EV",             "group": "Value"},
-    {"id": "quality_gp_assets","label": "Gross Profitability",  "group": "Quality"},
-    {"id": "quality_accruals", "label": "Accruals (-)",         "group": "Quality"},
-    {"id": "quality_leverage", "label": "Leverage (-)",         "group": "Quality"},
-    {"id": "growth_rev_yoy",   "label": "Revenue Growth YoY",  "group": "Growth"},
-    {"id": "growth_eps_yoy",   "label": "EPS Growth YoY",      "group": "Growth"},
-    {"id": "size_mkt_cap",     "label": "Size (Mkt Cap)",       "group": "Size"},
-    {"id": "low_vol_rvol",     "label": "Low Volatility (RVol)","group": "Low Vol"},
-    {"id": "low_vol_beta",     "label": "Low Beta",             "group": "Low Vol"},
-    {"id": "momentum_12_1",    "label": "12-1M Momentum",       "group": "Momentum"},
-    {"id": "momentum_6_1",     "label": "6-1M Momentum",        "group": "Momentum"},
-    {"id": "momentum_hi52w",   "label": "52W High Proximity",   "group": "Momentum"},
+    {"id": "value_ey", "label": "Earnings Yield", "group": "Value"},
+    {"id": "value_fcf_yield", "label": "FCF Yield", "group": "Value"},
+    {"id": "value_bp", "label": "Book-to-Price", "group": "Value"},
+    {"id": "value_sales_ev", "label": "Sales/EV", "group": "Value"},
+    {"id": "quality_gp_assets", "label": "Gross Profitability", "group": "Quality"},
+    {"id": "quality_accruals", "label": "Accruals (-)", "group": "Quality"},
+    {"id": "quality_leverage", "label": "Leverage (-)", "group": "Quality"},
+    {"id": "growth_rev_yoy", "label": "Revenue Growth YoY", "group": "Growth"},
+    {"id": "growth_eps_yoy", "label": "EPS Growth YoY", "group": "Growth"},
+    {"id": "size_mkt_cap", "label": "Size (Mkt Cap)", "group": "Size"},
+    {"id": "low_vol_rvol", "label": "Low Volatility (RVol)", "group": "Low Vol"},
+    {"id": "low_vol_beta", "label": "Low Beta", "group": "Low Vol"},
+    {"id": "momentum_12_1", "label": "12-1M Momentum", "group": "Momentum"},
+    {"id": "momentum_6_1", "label": "6-1M Momentum", "group": "Momentum"},
+    {"id": "momentum_hi52w", "label": "52W High Proximity", "group": "Momentum"},
 ]
 
 
@@ -78,7 +78,7 @@ class ICOut(BaseModel):
 
 class QuantilePointOut(BaseModel):
     date: str
-    returns: dict[str, float]   # quantile as string key
+    returns: dict[str, float]  # quantile as string key
     spread: float
     cumulative: dict[str, float]
 
@@ -160,22 +160,28 @@ async def run_backtest(
 
     # Check if factor_score data exists
     with storage.duck.cursor() as cur:
-        row = cur.execute(
-            "SELECT COUNT(*) FROM factor_score WHERE factor = ?", [factor]
-        ).fetchone()
+        row = cur.execute("SELECT COUNT(*) FROM factor_score WHERE factor = ?", [factor]).fetchone()
         has_data = bool(row and row[0] and row[0] > 0)
 
     if not has_data:
         missing.append(f"factor_score:{factor}")
         # Return empty result
-        empty_ic = ICOut(factor=factor, horizons=[
-            ICHorizonOut(horizon=h, series=[], mean_ic=0.0, std_ic=0.0,
-                         ic_ir=0.0, t_stat=0.0, n_obs=0)
-            for h in h_list
-        ])
+        empty_ic = ICOut(
+            factor=factor,
+            horizons=[
+                ICHorizonOut(
+                    horizon=h, series=[], mean_ic=0.0, std_ic=0.0, ic_ir=0.0, t_stat=0.0, n_obs=0
+                )
+                for h in h_list
+            ],
+        )
         empty_q = QuantileOut(
-            factor=factor, series=[], stats=[], turnover=[],
-            spread_sharpe=0.0, n_securities=0,
+            factor=factor,
+            series=[],
+            stats=[],
+            turnover=[],
+            spread_sharpe=0.0,
+            n_securities=0,
         )
         return Envelope(
             data=BacktestOut(ic=empty_ic, quantiles=empty_q, missing_capabilities=missing),

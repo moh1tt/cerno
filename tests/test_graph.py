@@ -57,18 +57,32 @@ def _make_edges() -> list[dict]:
     return [
         {
             "id": edge_id(_E2, _E1, "SUPPLIES"),
-            "src": _E2, "dst": _E1, "type": "SUPPLIES",
-            "weight": 0.5, "weight_kind": "rev_share_src", "confidence": 0.9,
-            "method": "disclosed", "valid_from": "2023-01-01", "valid_to": None,
-            "last_verified_at": "2024-01-01", "note": "Beta → Alpha supply link",
+            "src": _E2,
+            "dst": _E1,
+            "type": "SUPPLIES",
+            "weight": 0.5,
+            "weight_kind": "rev_share_src",
+            "confidence": 0.9,
+            "method": "disclosed",
+            "valid_from": "2023-01-01",
+            "valid_to": None,
+            "last_verified_at": "2024-01-01",
+            "note": "Beta → Alpha supply link",
             "evidence": [_EVIDENCE],
         },
         {
             "id": edge_id(_E1, _E2, "COMPETES_WITH"),
-            "src": _E1, "dst": _E2, "type": "COMPETES_WITH",
-            "weight": None, "weight_kind": None, "confidence": 0.75,
-            "method": "disclosed", "valid_from": "2023-01-01", "valid_to": None,
-            "last_verified_at": "2024-01-01", "note": None,
+            "src": _E1,
+            "dst": _E2,
+            "type": "COMPETES_WITH",
+            "weight": None,
+            "weight_kind": None,
+            "confidence": 0.75,
+            "method": "disclosed",
+            "valid_from": "2023-01-01",
+            "valid_to": None,
+            "last_verified_at": "2024-01-01",
+            "note": None,
             "evidence": [_COMPETES_EV],
         },
     ]
@@ -123,6 +137,7 @@ def graph_client(tmp_path: Path) -> Iterator[TestClient]:
     with TestClient(create_app(settings, serve_spa=False)) as tc:
         # ingest after the app starts so the DuckDB tables exist
         from cerno.graph.store import ingest_dataset as _ingest
+
         _ingest(tc.app.state.storage.duck, d)  # type: ignore[union-attr]
         yield tc
 
@@ -164,10 +179,17 @@ def test_load_dataset_unknown_entity(tmp_path: Path) -> None:
     _write_dataset(d)
     bad_edge = {
         "id": edge_id("cik:0000000099", _E1, "SUPPLIES"),
-        "src": "cik:0000000099", "dst": _E1, "type": "SUPPLIES",
-        "weight": None, "weight_kind": None, "confidence": 0.8,
-        "method": "disclosed", "valid_from": "2023-01-01", "valid_to": None,
-        "last_verified_at": "2024-01-01", "note": None,
+        "src": "cik:0000000099",
+        "dst": _E1,
+        "type": "SUPPLIES",
+        "weight": None,
+        "weight_kind": None,
+        "confidence": 0.8,
+        "method": "disclosed",
+        "valid_from": "2023-01-01",
+        "valid_to": None,
+        "last_verified_at": "2024-01-01",
+        "note": None,
         "evidence": [_EVIDENCE],
     }
     (d / "edges.jsonl").write_text(json.dumps(bad_edge) + "\n")
@@ -180,10 +202,17 @@ def test_load_dataset_self_loop(tmp_path: Path) -> None:
     _write_dataset(d)
     bad = {
         "id": edge_id(_E1, _E1, "SUPPLIES"),
-        "src": _E1, "dst": _E1, "type": "SUPPLIES",
-        "weight": None, "weight_kind": None, "confidence": 0.8,
-        "method": "disclosed", "valid_from": "2023-01-01", "valid_to": None,
-        "last_verified_at": "2024-01-01", "note": None,
+        "src": _E1,
+        "dst": _E1,
+        "type": "SUPPLIES",
+        "weight": None,
+        "weight_kind": None,
+        "confidence": 0.8,
+        "method": "disclosed",
+        "valid_from": "2023-01-01",
+        "valid_to": None,
+        "last_verified_at": "2024-01-01",
+        "note": None,
         "evidence": [_EVIDENCE],
     }
     (d / "edges.jsonl").write_text(json.dumps(bad) + "\n")

@@ -215,7 +215,10 @@ function ImpliedMoveBadge({ symbol }: { symbol: string }) {
   const { data: im } = useImpliedMove(symbol);
   if (!im) return null;
   const pct = (im.implied_move_pct * 100).toFixed(1);
-  const expFmt = new Date(im.expiry).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const expFmt = new Date(im.expiry).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
   return (
     <section className="rounded-card border border-subtle bg-surface p-4">
       <h2 className="mb-2 text-body font-semibold text-primary">Implied move</h2>
@@ -224,7 +227,8 @@ function ImpliedMoveBadge({ symbol }: { symbol: string }) {
         <span className="text-dense text-secondary">by {expFmt}</span>
       </div>
       <div className="mt-1 text-micro text-tertiary">
-        ATM straddle ${im.straddle_mid.toFixed(2)} · range ${im.one_sigma_low.toFixed(2)}–${im.one_sigma_high.toFixed(2)}
+        ATM straddle ${im.straddle_mid.toFixed(2)} · range ${im.one_sigma_low.toFixed(2)}–$
+        {im.one_sigma_high.toFixed(2)}
       </div>
     </section>
   );
@@ -235,9 +239,7 @@ function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] 
   const addKey = (provider?: string) =>
     void navigate({ to: "/setup", search: provider ? { step: "keys", provider } : {} });
   const newsQuery = useTickerNews(symbol, { limit: 3 });
-  const hasNews =
-    !missing.includes("news.headlines") &&
-    (newsQuery.data?.items?.length ?? 0) > 0;
+  const hasNews = !missing.includes("news.headlines") && (newsQuery.data?.items?.length ?? 0) > 0;
 
   return (
     <aside aria-label="Signals" className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
@@ -248,7 +250,9 @@ function Rail({ symbol, missing }: { symbol: string; missing: readonly string[] 
             <button
               type="button"
               className="text-micro text-accent hover:underline"
-              onClick={() => void navigate({ to: "/t/$symbol", params: { symbol }, search: { tab: "news" } })}
+              onClick={() =>
+                void navigate({ to: "/t/$symbol", params: { symbol }, search: { tab: "news" } })
+              }
             >
               All news
             </button>

@@ -7,7 +7,6 @@ import datetime as dt
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -26,7 +25,6 @@ from cerno.core.paths import DataDir
 from cerno.core.settings import Settings
 from cerno.storage import Storage, open_storage
 from cerno.storage.models import AlertEvent, AlertRule
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -49,7 +47,9 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
         yield tc
 
 
-def _seed_screen_row(storage: Storage, ticker: str, price: float, cerno_score: float = 50.0) -> None:
+def _seed_screen_row(
+    storage: Storage, ticker: str, price: float, cerno_score: float = 50.0
+) -> None:
     """Insert a minimal screen_row row for engine tests."""
     sql = """
         INSERT OR REPLACE INTO screen_row (
@@ -79,12 +79,20 @@ def _seed_screen_row(storage: Storage, ticker: str, price: float, cerno_score: f
         )
     """
     with storage.duck.cursor() as cur:
-        cur.execute(sql, [
-            f"I_{ticker}", f"S_{ticker}", ticker, f"{ticker} Inc", "technology", "software",
-            price,
-            cerno_score,
-            cerno_score,
-        ])
+        cur.execute(
+            sql,
+            [
+                f"I_{ticker}",
+                f"S_{ticker}",
+                ticker,
+                f"{ticker} Inc",
+                "technology",
+                "software",
+                price,
+                cerno_score,
+                cerno_score,
+            ],
+        )
 
 
 def _make_rule(storage: Storage, **kwargs: Any) -> AlertRule:
@@ -143,6 +151,7 @@ def test_cooldown_never_fired() -> None:
 
 def test_cooldown_too_recent() -> None:
     from datetime import UTC, timedelta
+
     rule = AlertRule(
         name="x",
         cooldown_minutes=60,
@@ -153,6 +162,7 @@ def test_cooldown_too_recent() -> None:
 
 def test_cooldown_elapsed() -> None:
     from datetime import UTC, timedelta
+
     rule = AlertRule(
         name="x",
         cooldown_minutes=60,
@@ -228,6 +238,7 @@ def test_evaluate_all_fires_event(storage: Storage) -> None:
 
 def test_evaluate_all_respects_cooldown(storage: Storage) -> None:
     from datetime import UTC, timedelta
+
     _seed_screen_row(storage, "AAPL", price=190.0)
     rule = _make_rule(storage, definition={"field": "price", "op": ">=", "threshold": 150.0})
     # Set last_fired_at to 5 min ago (within 60-min cooldown)
@@ -270,6 +281,7 @@ def test_evaluate_all_cerno_score_field(storage: Storage) -> None:
 
 def test_in_app_notifier_noop() -> None:
     import asyncio
+
     n = InAppNotifier()
     rule = AlertRule(name="x", alert_type="price_cross")
     event = AlertEvent(rule_id=1, ticker="AAPL", payload={})
@@ -283,13 +295,17 @@ def test_build_notifiers_in_app() -> None:
 
 
 def test_build_notifiers_discord() -> None:
-    notifiers = build_notifiers([{"kind": "discord_webhook", "url": "https://discord.example.com/webhook"}])
+    notifiers = build_notifiers(
+        [{"kind": "discord_webhook", "url": "https://discord.example.com/webhook"}]
+    )
     assert len(notifiers) == 1
     assert isinstance(notifiers[0], DiscordWebhookNotifier)
 
 
 def test_build_notifiers_slack() -> None:
-    notifiers = build_notifiers([{"kind": "slack_webhook", "url": "https://hooks.slack.com/webhook"}])
+    notifiers = build_notifiers(
+        [{"kind": "slack_webhook", "url": "https://hooks.slack.com/webhook"}]
+    )
     assert len(notifiers) == 1
     assert isinstance(notifiers[0], SlackWebhookNotifier)
 
@@ -483,8 +499,7 @@ def test_api_inbox_mark_read(client: TestClient) -> None:
     rule_id = create_resp.json()["data"]["id"]
 
     # Directly insert an event via the app's storage
-    from cerno.app.main import create_app as _ca
-    from cerno.core.settings import Settings as _S
+
     # Re-use the client's storage via settings path not available here;
     # instead check the read-all endpoint on empty inbox.
     resp = client.post("/api/v1/alerts/inbox/read-all")

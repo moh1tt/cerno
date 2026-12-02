@@ -37,17 +37,24 @@ def ingest_dataset(duck: DuckDB, dataset_dir: Path) -> tuple[int, int]:
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             [
                 (
-                    e.id, e.src, e.dst, e.type, e.weight, e.weight_kind,
-                    e.confidence, e.method, e.valid_from, e.valid_to,
-                    e.last_verified_at, e.note,
+                    e.id,
+                    e.src,
+                    e.dst,
+                    e.type,
+                    e.weight,
+                    e.weight_kind,
+                    e.confidence,
+                    e.method,
+                    e.valid_from,
+                    e.valid_to,
+                    e.last_verified_at,
+                    e.note,
                 )
                 for e in edges
             ],
         )
         evidence_rows = [
-            (e.id, ev.url, ev.quote, ev.form, ev.filed)
-            for e in edges
-            for ev in e.evidence
+            (e.id, ev.url, ev.quote, ev.form, ev.filed) for e in edges for ev in e.evidence
         ]
         cur.executemany(
             "INSERT INTO graph_evidence (edge_id, url, quote, form, filed) VALUES (?, ?, ?, ?, ?)",
@@ -105,7 +112,7 @@ class EgoGraphOut:
 class TableRowOut:
     entity: GraphNodeOut
     type: str
-    direction: str    # "upstream" | "downstream" | "peer"
+    direction: str  # "upstream" | "downstream" | "peer"
     weight: float | None
     confidence: float
     method: str
@@ -218,9 +225,16 @@ def get_ego_graph(
         neighbor_ids.add(dst if src == center_id else src)
         edges.append(
             GraphEdgeOut(
-                id=eid, src=src, dst=dst, type=etype, weight=weight,
-                weight_kind=wk, confidence=conf, method=method,
-                valid_from=str(vf), note=note,
+                id=eid,
+                src=src,
+                dst=dst,
+                type=etype,
+                weight=weight,
+                weight_kind=wk,
+                confidence=conf,
+                method=method,
+                valid_from=str(vf),
+                note=note,
                 evidence=evidence_map.get(eid, []),
             )
         )
@@ -273,7 +287,9 @@ def get_table(
 
     result: list[TableRowOut] = []
     for row in rows:
-        _eid, src, _dst, etype, weight, conf, method, note, nid, nname, nkind, nticker, ncountry = row  # noqa: E501
+        _eid, src, _dst, etype, weight, conf, method, note, nid, nname, nkind, nticker, ncountry = (
+            row
+        )
         direction = "downstream" if src == center_id else "upstream"
         if etype in ("COMPETES_WITH", "PARTNERS_WITH"):
             direction = "peer"
@@ -345,9 +361,16 @@ def get_full_graph(duck: DuckDB) -> FullGraphOut:
 
     edges = [
         GraphEdgeOut(
-            id=r[0], src=r[1], dst=r[2], type=r[3], weight=r[4],
-            weight_kind=r[5], confidence=float(r[6]), method=r[7],
-            valid_from=str(r[8]), note=r[9],
+            id=r[0],
+            src=r[1],
+            dst=r[2],
+            type=r[3],
+            weight=r[4],
+            weight_kind=r[5],
+            confidence=float(r[6]),
+            method=r[7],
+            valid_from=str(r[8]),
+            note=r[9],
             evidence=evidence_map.get(r[0], []),
         )
         for r in edge_rows
@@ -359,6 +382,7 @@ def get_full_graph(duck: DuckDB) -> FullGraphOut:
 # Sankey data (RG-2)
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class SankeyNode:
     id: str
@@ -368,9 +392,9 @@ class SankeyNode:
 
 @dataclass
 class SankeyLink:
-    source: str    # entity id
-    target: str    # entity id
-    value: float   # normalized weight (0-1)
+    source: str  # entity id
+    target: str  # entity id
+    value: float  # normalized weight (0-1)
     type: str
 
 
@@ -415,12 +439,14 @@ def get_sankey_data(duck: DuckDB, ticker_or_id: str) -> SankeyData | None:
             nodes_map[src] = SankeyNode(id=src, name=src_name, kind=src_kind)
         if dst not in nodes_map:
             nodes_map[dst] = SankeyNode(id=dst, name=dst_name, kind=dst_kind)
-        links.append(SankeyLink(
-            source=src,
-            target=dst,
-            value=float(weight) if weight is not None else 0.1,
-            type=etype,
-        ))
+        links.append(
+            SankeyLink(
+                source=src,
+                target=dst,
+                value=float(weight) if weight is not None else 0.1,
+                type=etype,
+            )
+        )
 
     return SankeyData(
         center=center,
@@ -433,13 +459,14 @@ def get_sankey_data(duck: DuckDB, ticker_or_id: str) -> SankeyData | None:
 # Concentration risk flags (RG-8)
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class ConcentrationFlag:
-    kind: str       # "single_customer" | "single_supplier" | "geo_concentration"
-    severity: str   # "high" | "medium"
+    kind: str  # "single_customer" | "single_supplier" | "geo_concentration"
+    severity: str  # "high" | "medium"
     entity_id: str | None
     entity_name: str | None
-    metric: str     # human-readable description of the finding
+    metric: str  # human-readable description of the finding
 
 
 def get_concentration_flags(duck: DuckDB, ticker_or_id: str) -> list[ConcentrationFlag]:
@@ -464,13 +491,15 @@ def get_concentration_flags(duck: DuckDB, ticker_or_id: str) -> list[Concentrati
 
     for dst_id, dst_name, weight in customer_rows:
         if weight is not None and float(weight) >= 0.25:
-            flags.append(ConcentrationFlag(
-                kind="single_customer",
-                severity="high" if float(weight) >= 0.4 else "medium",
-                entity_id=dst_id,
-                entity_name=dst_name,
-                metric=f"{dst_name} accounts for {float(weight)*100:.0f}% of revenue",
-            ))
+            flags.append(
+                ConcentrationFlag(
+                    kind="single_customer",
+                    severity="high" if float(weight) >= 0.4 else "medium",
+                    entity_id=dst_id,
+                    entity_name=dst_name,
+                    metric=f"{dst_name} accounts for {float(weight) * 100:.0f}% of revenue",
+                )
+            )
 
     # 2. Single-source supplier (only 1 SUPPLIES edge where center is destination)
     with duck.cursor() as cur:
@@ -484,13 +513,15 @@ def get_concentration_flags(duck: DuckDB, ticker_or_id: str) -> list[Concentrati
         row = cur.fetchone()
 
     if row and row[0] == 1 and row[1] is not None:
-        flags.append(ConcentrationFlag(
-            kind="single_supplier",
-            severity="high",
-            entity_id=row[2],
-            entity_name=row[1],
-            metric=f"{row[1]} is the sole disclosed supplier",
-        ))
+        flags.append(
+            ConcentrationFlag(
+                kind="single_supplier",
+                severity="high",
+                entity_id=row[2],
+                entity_name=row[1],
+                metric=f"{row[1]} is the sole disclosed supplier",
+            )
+        )
 
     # 3. Geographic concentration: >40% of tier-1 suppliers from one country
     with duck.cursor() as cur:
@@ -510,13 +541,15 @@ def get_concentration_flags(duck: DuckDB, ticker_or_id: str) -> list[Concentrati
     total_suppliers = sum(r[1] for r in geo_rows)
     for country, cnt in geo_rows:
         if total_suppliers > 1 and cnt / total_suppliers >= 0.4:
-            flags.append(ConcentrationFlag(
-                kind="geo_concentration",
-                severity="high" if cnt / total_suppliers >= 0.6 else "medium",
-                entity_id=None,
-                entity_name=None,
-                metric=f"{cnt}/{total_suppliers} tier-1 suppliers are in {country}",
-            ))
+            flags.append(
+                ConcentrationFlag(
+                    kind="geo_concentration",
+                    severity="high" if cnt / total_suppliers >= 0.6 else "medium",
+                    entity_id=None,
+                    entity_name=None,
+                    metric=f"{cnt}/{total_suppliers} tier-1 suppliers are in {country}",
+                )
+            )
 
     return flags
 
@@ -525,15 +558,16 @@ def get_concentration_flags(duck: DuckDB, ticker_or_id: str) -> list[Concentrati
 # Lead-lag monitor (RG-7)
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class LeadLagRow:
     peer_id: str
     ticker: str | None
     name: str
-    relation: str            # edge type
-    lead_days: int           # positive = peer leads center, negative = center leads peer
-    correlation: float       # rolling 60-day correlation at best lag
-    divergence_pct: float    # (peer_30d - center_30d) × 100
+    relation: str  # edge type
+    lead_days: int  # positive = peer leads center, negative = center leads peer
+    correlation: float  # rolling 60-day correlation at best lag
+    divergence_pct: float  # (peer_30d - center_30d) × 100
 
 
 def get_lead_lag(duck: DuckDB, ticker_or_id: str, window_days: int = 60) -> list[LeadLagRow]:
@@ -576,6 +610,7 @@ def get_lead_lag(duck: DuckDB, ticker_or_id: str, window_days: int = 60) -> list
         price_rows = cur.fetchall()
 
     from collections import defaultdict
+
     prices: dict[str, list[tuple[str, float]]] = defaultdict(list)
     for ticker, date, close in price_rows:
         prices[ticker].append((str(date), float(close)))
@@ -636,15 +671,17 @@ def get_lead_lag(duck: DuckDB, ticker_or_id: str, window_days: int = 60) -> list
         lead_days, corr = _best_lag(center_rets, peer_rets)
         peer_30d = _recent_30d_return(prices.get(nticker, []))
         divergence = (peer_30d - center_30d) * 100
-        results.append(LeadLagRow(
-            peer_id=nid,
-            ticker=nticker,
-            name=nname,
-            relation=etype,
-            lead_days=lead_days,
-            correlation=round(corr, 3),
-            divergence_pct=round(divergence, 2),
-        ))
+        results.append(
+            LeadLagRow(
+                peer_id=nid,
+                ticker=nticker,
+                name=nname,
+                relation=etype,
+                lead_days=lead_days,
+                correlation=round(corr, 3),
+                divergence_pct=round(divergence, 2),
+            )
+        )
 
     results.sort(key=lambda r: abs(r.divergence_pct), reverse=True)
     return results

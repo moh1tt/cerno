@@ -32,12 +32,12 @@ router = APIRouter(prefix="/api/v1", tags=["factors"])
 _COMPOSITE_IDS = [*list(_COMPOSITE_SUBS), "cerno_score"]
 
 _COMPOSITE_META = {
-    "momentum":    FACTOR_MOMENTUM,
-    "low_vol":     FACTOR_LOW_VOL,
-    "size":        FACTOR_SIZE,
-    "value":       FACTOR_VALUE,
-    "quality":     FACTOR_QUALITY,
-    "growth":      FACTOR_GROWTH,
+    "momentum": FACTOR_MOMENTUM,
+    "low_vol": FACTOR_LOW_VOL,
+    "size": FACTOR_SIZE,
+    "value": FACTOR_VALUE,
+    "quality": FACTOR_QUALITY,
+    "growth": FACTOR_GROWTH,
     "cerno_score": CERNO_SCORE,
 }
 
@@ -80,22 +80,26 @@ def _build_page(as_of: date | None, scores: list[FactorScore]) -> FactorPageOut:
         for sub_id in subs:
             m = METRICS.get(sub_id)
             s = score_map.get(sub_id)
-            sub_outs.append(SubMetricOut(
-                id=sub_id,
-                label=m.label if m else sub_id,
-                formula=m.formula if m else None,
-                value=s.raw if s else None,
-                z=s.z if s else None,
-                pct_universe=s.pct_universe if s else None,
-            ))
-        factors.append(FactorOut(
-            id=factor_id,
-            label=meta.label if meta else factor_id,
-            description=meta.formula if meta else "",
-            z=composite.z if composite else None,
-            pct_universe=composite.pct_universe if composite else None,
-            sub_metrics=sub_outs,
-        ))
+            sub_outs.append(
+                SubMetricOut(
+                    id=sub_id,
+                    label=m.label if m else sub_id,
+                    formula=m.formula if m else None,
+                    value=s.raw if s else None,
+                    z=s.z if s else None,
+                    pct_universe=s.pct_universe if s else None,
+                )
+            )
+        factors.append(
+            FactorOut(
+                id=factor_id,
+                label=meta.label if meta else factor_id,
+                description=meta.formula if meta else "",
+                z=composite.z if composite else None,
+                pct_universe=composite.pct_universe if composite else None,
+                sub_metrics=sub_outs,
+            )
+        )
 
     return FactorPageOut(as_of=as_of, cerno_score=cerno_val, factors=factors)
 

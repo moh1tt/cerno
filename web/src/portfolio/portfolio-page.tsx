@@ -37,10 +37,7 @@ function CreatePortfolioModal({ onClose }: { onClose: () => void }) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    create.mutate(
-      { name: name.trim(), base_currency: "USD" },
-      { onSuccess: onClose },
-    );
+    create.mutate({ name: name.trim(), base_currency: "USD" }, { onSuccess: onClose });
   }
 
   return (
@@ -62,9 +59,7 @@ function CreatePortfolioModal({ onClose }: { onClose: () => void }) {
               className="rounded-md border border-border bg-input px-3 py-1.5 text-sm text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
-          {create.error && (
-            <p className="text-sm text-down">{String(create.error)}</p>
-          )}
+          {create.error && <p className="text-sm text-down">{String(create.error)}</p>}
           <div className="flex justify-end gap-2">
             <button
               type="button"

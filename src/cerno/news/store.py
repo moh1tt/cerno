@@ -126,9 +126,15 @@ def save_news_items(
                     "published_at, ingested_at, simhash) "
                     "VALUES (?, 'news', ?, ?, ?, ?, ?, ?, ?, ?)",
                     [
-                        doc_id, provider, item.url, item.title, body_path,
+                        doc_id,
+                        provider,
+                        item.url,
+                        item.title,
+                        body_path,
                         item.summary[:2000] if item.summary else None,
-                        item.published_at, now, fp,
+                        item.published_at,
+                        now,
+                        fp,
                     ],
                 )
                 affected = cur.rowcount
@@ -168,9 +174,14 @@ def save_social_posts(
                     "published_at, ingested_at, simhash) "
                     "VALUES (?, 'social', ?, ?, ?, NULL, ?, ?, ?, ?)",
                     [
-                        doc_id, provider, post.url or "", post.text[:200],
+                        doc_id,
+                        provider,
+                        post.url or "",
+                        post.text[:200],
                         post.text[:2000],
-                        post.created_at, now, fp,
+                        post.created_at,
+                        now,
+                        fp,
                     ],
                 )
                 affected = cur.rowcount
@@ -280,7 +291,9 @@ def recent_for_symbols(
         "FROM document d "
         "JOIN doc_symbol ds ON ds.doc_id = d.id "
         "LEFT JOIN doc_enrich e ON e.doc_id = d.id "
-        "WHERE ds.symbol IN (" + placeholders + ")"
+        "WHERE ds.symbol IN ("
+        + placeholders
+        + ")"
         + (" AND d.published_at > ?" if since else "")
         + " ORDER BY d.published_at DESC LIMIT ?"
     )

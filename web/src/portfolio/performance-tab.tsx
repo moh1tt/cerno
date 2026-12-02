@@ -106,10 +106,7 @@ export function PerformanceTab({ portfolioId }: { portfolioId: number }) {
     { label: "Max drawdown", value: pct(s.max_drawdown) },
     {
       label: "Sharpe",
-      value:
-        s.sharpe != null
-          ? (s.sharpe as number).toFixed(2)
-          : "—",
+      value: s.sharpe != null ? (s.sharpe as number).toFixed(2) : "—",
     },
     { label: "Bench return (SPY)", value: pct(s.bench_return) },
     { label: "Alpha vs SPY", value: pct(s.alpha) },

@@ -170,7 +170,10 @@ export function FilterBuilder({ chips, fields, onChipsChange, className }: Filte
   const [textError, setTextError] = useState(false);
 
   const fieldIds = useMemo(() => new Set(fields.map((f) => f.id)), [fields]);
-  const fieldLabelMap = useMemo(() => Object.fromEntries(fields.map((f) => [f.id, f.label])), [fields]);
+  const fieldLabelMap = useMemo(
+    () => Object.fromEntries(fields.map((f) => [f.id, f.label])),
+    [fields],
+  );
 
   // Keep rawText in sync when chips change externally (e.g. preset selection)
   const prevChipsRef = useRef(chips);
@@ -256,7 +259,7 @@ export function FilterBuilder({ chips, fields, onChipsChange, className }: Filte
             value={rawText}
             onChange={(e) => handleTextChange(e.target.value)}
             rows={2}
-            placeholder='e.g. quality_pct > 70 AND ev_ebitda < 15'
+            placeholder="e.g. quality_pct > 70 AND ev_ebitda < 15"
             className={cn(
               "w-full resize-none rounded-card border bg-surface px-3 py-2 font-mono text-dense text-primary",
               "focus:outline-none focus:ring-1 focus:ring-brand",

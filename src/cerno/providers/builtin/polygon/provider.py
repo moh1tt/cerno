@@ -245,28 +245,30 @@ class PolygonProvider(Provider):
             bid = last_quote.get("bid")
             ask = last_quote.get("ask")
             mid = ((bid or 0) + (ask or 0)) / 2 if bid is not None and ask is not None else None
-            contracts.append(OptionContract(
-                symbol=det.get("ticker", ""),
-                underlying=req.underlying.upper(),
-                expiration=exp,
-                strike=float(det.get("strike_price", 0)),
-                option_type=otype,
-                last=day.get("close"),
-                bid=bid,
-                ask=ask,
-                mid=mid,
-                volume=day.get("volume"),
-                open_interest=r.get("open_interest"),
-                iv=r.get("implied_volatility"),
-                delta=greeks.get("delta"),
-                gamma=greeks.get("gamma"),
-                theta=greeks.get("theta"),
-                vega=greeks.get("vega"),
-                rho=greeks.get("rho"),
-                itm=r.get("in_the_money"),
-                fetched_at=now,
-                provider=self.id,
-            ))
+            contracts.append(
+                OptionContract(
+                    symbol=det.get("ticker", ""),
+                    underlying=req.underlying.upper(),
+                    expiration=exp,
+                    strike=float(det.get("strike_price", 0)),
+                    option_type=otype,
+                    last=day.get("close"),
+                    bid=bid,
+                    ask=ask,
+                    mid=mid,
+                    volume=day.get("volume"),
+                    open_interest=r.get("open_interest"),
+                    iv=r.get("implied_volatility"),
+                    delta=greeks.get("delta"),
+                    gamma=greeks.get("gamma"),
+                    theta=greeks.get("theta"),
+                    vega=greeks.get("vega"),
+                    rho=greeks.get("rho"),
+                    itm=r.get("in_the_money"),
+                    fetched_at=now,
+                    provider=self.id,
+                )
+            )
             if req.min_oi and (contracts[-1].open_interest or 0) < req.min_oi:
                 contracts.pop()
         return contracts

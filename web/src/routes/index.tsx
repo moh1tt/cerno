@@ -29,7 +29,11 @@ function IndexTile({ symbol }: { symbol: string }) {
   if (!quote) return null;
   return (
     <div className="rounded-lg border border-subtle bg-surface-raised px-4 py-2.5">
-      <Link to="/t/$symbol" params={{ symbol }} className="text-micro font-semibold text-secondary hover:text-accent">
+      <Link
+        to="/t/$symbol"
+        params={{ symbol }}
+        className="text-micro font-semibold text-secondary hover:text-accent"
+      >
         {symbol}
       </Link>
       <div className="mt-0.5 text-section font-bold tabular-nums">{formatNumber(quote.last)}</div>
@@ -185,7 +189,10 @@ function formatReportDate(dateString: string): string {
 
 function EarningsSection({ symbols }: { symbols: string[] }) {
   const today = useMemo(() => dateStr(new Date()), []);
-  const nextWeek = useMemo(() => dateStr(new Date(new Date().setDate(new Date().getDate() + 7))), []);
+  const nextWeek = useMemo(
+    () => dateStr(new Date(new Date().setDate(new Date().getDate() + 7))),
+    [],
+  );
   const { data, isLoading } = useEarningsCalendar(today, nextWeek, symbols);
 
   if (isLoading) {

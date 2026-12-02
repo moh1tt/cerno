@@ -79,9 +79,7 @@ async def get_ticker_news(
     layer: ProviderLayer = request.app.state.providers
     sym = symbol.strip().upper()
 
-    docs = await asyncio.to_thread(
-        recent_for_symbol, storage.duck, sym, limit=limit, since=since
-    )
+    docs = await asyncio.to_thread(recent_for_symbol, storage.duck, sym, limit=limit, since=since)
     return Envelope(
         data=NewsFeedOut(items=[_out(d) for d in docs], total=len(docs)),
         meta=Meta(missing_capabilities=layer.router.missing(NEEDS)),
@@ -109,9 +107,7 @@ async def get_news_feed(
     storage: Storage = request.app.state.storage
     layer: ProviderLayer = request.app.state.providers
 
-    sym_list = [s.strip().upper() for s in (symbols or "").split(",") if s.strip()][
-        :MAX_SYMBOLS
-    ]
+    sym_list = [s.strip().upper() for s in (symbols or "").split(",") if s.strip()][:MAX_SYMBOLS]
 
     docs = await asyncio.to_thread(
         recent_for_symbols, storage.duck, sym_list, limit=limit, since=since

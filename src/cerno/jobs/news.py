@@ -44,8 +44,7 @@ async def fetch_news(
 
     # Batch symbols into groups for providers that support multi-symbol requests
     batches = [
-        watched[i : i + MAX_SYMBOLS_PER_CALL]
-        for i in range(0, len(watched), MAX_SYMBOLS_PER_CALL)
+        watched[i : i + MAX_SYMBOLS_PER_CALL] for i in range(0, len(watched), MAX_SYMBOLS_PER_CALL)
     ]
 
     fetched = stored = 0

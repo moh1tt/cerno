@@ -13,8 +13,8 @@ from cerno.storage import Storage
 
 log = logging.getLogger(__name__)
 
-_BACKFILL_YEARS = 5       # only backfill the most recent N years of bar history
-_THROTTLE_SECS = 0.05    # sleep between dates to avoid pegging all CPU cores
+_BACKFILL_YEARS = 5  # only backfill the most recent N years of bar history
+_THROTTLE_SECS = 0.05  # sleep between dates to avoid pegging all CPU cores
 
 
 async def compute_factor_scores(storage: Storage) -> int:
@@ -57,7 +57,9 @@ async def backfill_factor_scores(
     total = len(missing)
     log.info(
         "Backfilling factor scores: %d dates missing (last %d years, since %s)",
-        total, _BACKFILL_YEARS, cutoff,
+        total,
+        _BACKFILL_YEARS,
+        cutoff,
     )
 
     for i, as_of in enumerate(missing):

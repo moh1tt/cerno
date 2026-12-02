@@ -44,20 +44,20 @@ function squarify(tiles: HeatmapTile[], W: number, H: number): TileRect[] {
 
   while (remaining.length > 0 && w > 1 && h > 1) {
     const isHorizontal = w >= h;
-    const dim = isHorizontal ? w : h;      // length along which tiles are laid out
+    const dim = isHorizontal ? w : h; // length along which tiles are laid out
     const areaLeft = w * h;
 
     // Greedy row: keep adding tiles while the worst aspect ratio improves.
     // All areas are normalised to pixel-area (w×h) for consistent units.
     const row: HeatmapTile[] = [];
-    let rowWeight = 0;   // sum of mkt_cap for tiles in this row
+    let rowWeight = 0; // sum of mkt_cap for tiles in this row
     let bestAspect = Infinity;
 
     for (const tile of remaining) {
       const weight = tile.mkt_cap ?? 1;
       const newRowWeight = rowWeight + weight;
       // Thickness of the row strip if we include this tile
-      const rowThick = (newRowWeight / total) * (W * H) / dim;
+      const rowThick = ((newRowWeight / total) * (W * H)) / dim;
       // Length this tile occupies along dim
       const tileLen = (weight / newRowWeight) * dim;
       const aspect = Math.max(rowThick / (tileLen || 1), (tileLen || 1) / (rowThick || 1));
@@ -135,21 +135,21 @@ function HoverTooltip({ tile, x, y, containerW }: TooltipState) {
         <span className="font-mono text-dense font-bold text-primary">{tile.ticker}</span>
         {tile.pct_chg != null && (
           <span className={`text-micro font-semibold ${isUp ? "text-up" : "text-down"}`}>
-            {tile.pct_chg >= 0 ? "+" : ""}{(tile.pct_chg * 100).toFixed(2)}%
+            {tile.pct_chg >= 0 ? "+" : ""}
+            {(tile.pct_chg * 100).toFixed(2)}%
           </span>
         )}
       </div>
       <p className="mt-0.5 text-micro text-secondary leading-tight">{tile.name}</p>
       {(tile.sector || tile.industry) && (
-        <p className="mt-1 text-micro text-tertiary">{tile.sector}{tile.industry ? ` · ${tile.industry}` : ""}</p>
+        <p className="mt-1 text-micro text-tertiary">
+          {tile.sector}
+          {tile.industry ? ` · ${tile.industry}` : ""}
+        </p>
       )}
       <div className="mt-1.5 flex gap-3 text-micro tabular-nums">
-        {tile.price != null && (
-          <span className="text-secondary">${tile.price.toFixed(2)}</span>
-        )}
-        {tile.mkt_cap != null && (
-          <span className="text-tertiary">{fmtMktCap(tile.mkt_cap)}</span>
-        )}
+        {tile.price != null && <span className="text-secondary">${tile.price.toFixed(2)}</span>}
+        {tile.mkt_cap != null && <span className="text-tertiary">{fmtMktCap(tile.mkt_cap)}</span>}
       </div>
     </div>
   );
@@ -178,9 +178,7 @@ export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
   // second pass re-squarifies only those tiles so they fill the entire canvas.
   const { rects, omitted } = useMemo(() => {
     const firstPass = squarify(sorted, W, H);
-    const keep = new Set(
-      firstPass.filter((r) => r.w >= 28 && r.h >= 18).map((r) => r.tile.ticker),
-    );
+    const keep = new Set(firstPass.filter((r) => r.w >= 28 && r.h >= 18).map((r) => r.tile.ticker));
     const visibleTiles = sorted.filter((t) => keep.has(t.ticker));
     return {
       rects: squarify(visibleTiles, W, H),
@@ -216,69 +214,75 @@ export function Heatmap({ tiles, period, onPeriodChange }: HeatmapProps) {
       <div ref={containerRef} className="relative w-full">
         {tooltip && <HoverTooltip {...tooltip} />}
         <div className="overflow-hidden rounded-card border border-subtle">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="w-full"
-          style={{ aspectRatio: `${W}/${H}` }}
-          aria-label="Market heatmap"
-          onMouseLeave={() => setTooltip(null)}
-        >
-          {rects.map(({ tile, x, y, w, h }) => {
-            const color = tile.pct_chg;
-            const isUp = (color ?? 0) >= 0;
-            const fill = color == null
-              ? "#2a2a2a"
-              : (color ?? 0) > 0.03 ? "#166534"
-              : (color ?? 0) > 0.01 ? "#14532d"
-              : (color ?? 0) > 0 ? "#052e16"
-              : (color ?? 0) > -0.01 ? "#450a0a"
-              : (color ?? 0) > -0.03 ? "#7f1d1d"
-              : "#991b1b";
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="w-full"
+            style={{ aspectRatio: `${W}/${H}` }}
+            aria-label="Market heatmap"
+            onMouseLeave={() => setTooltip(null)}
+          >
+            {rects.map(({ tile, x, y, w, h }) => {
+              const color = tile.pct_chg;
+              const isUp = (color ?? 0) >= 0;
+              const fill =
+                color == null
+                  ? "#2a2a2a"
+                  : (color ?? 0) > 0.03
+                    ? "#166534"
+                    : (color ?? 0) > 0.01
+                      ? "#14532d"
+                      : (color ?? 0) > 0
+                        ? "#052e16"
+                        : (color ?? 0) > -0.01
+                          ? "#450a0a"
+                          : (color ?? 0) > -0.03
+                            ? "#7f1d1d"
+                            : "#991b1b";
 
-            return (
-              <g
-                key={tile.ticker}
-                onMouseMove={(e) => handleMouseMove(tile, e)}
-                style={{ cursor: "default" }}
-              >
-                <rect
-                  x={x + 0.5}
-                  y={y + 0.5}
-                  width={Math.max(0, w - 1)}
-                  height={Math.max(0, h - 1)}
-                  fill={fill}
-                  rx={2}
-                />
-                {w > 30 && h > 20 && (
-                  <text
-                    x={x + w / 2}
-                    y={y + h / 2 - (h > 36 ? 6 : 0)}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize={Math.min(14, Math.max(8, w / 6))}
-                    fill="white"
-                    fontWeight="600"
-                  >
-                    {tile.ticker}
-                  </text>
-                )}
-                {w > 40 && h > 36 && tile.pct_chg != null && (
-                  <text
-                    x={x + w / 2}
-                    y={y + h / 2 + 10}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize={Math.min(11, Math.max(7, w / 8))}
-                    fill={isUp ? "#86efac" : "#fca5a5"}
-                  >
-                    {tile.pct_chg >= 0 ? "+" : ""}
-                    {(tile.pct_chg * 100).toFixed(2)}%
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+              return (
+                <g
+                  key={tile.ticker}
+                  onMouseMove={(e) => handleMouseMove(tile, e)}
+                  style={{ cursor: "default" }}
+                >
+                  <rect
+                    x={x + 0.5}
+                    y={y + 0.5}
+                    width={Math.max(0, w - 1)}
+                    height={Math.max(0, h - 1)}
+                    fill={fill}
+                    rx={2}
+                  />
+                  {w > 30 && h > 20 && (
+                    <text
+                      x={x + w / 2}
+                      y={y + h / 2 - (h > 36 ? 6 : 0)}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize={Math.min(14, Math.max(8, w / 6))}
+                      fill="white"
+                      fontWeight="600"
+                    >
+                      {tile.ticker}
+                    </text>
+                  )}
+                  {w > 40 && h > 36 && tile.pct_chg != null && (
+                    <text
+                      x={x + w / 2}
+                      y={y + h / 2 + 10}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize={Math.min(11, Math.max(7, w / 8))}
+                      fill={isUp ? "#86efac" : "#fca5a5"}
+                    >
+                      {tile.pct_chg >= 0 ? "+" : ""}
+                      {(tile.pct_chg * 100).toFixed(2)}%
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
         </div>
       </div>
       {(omitted > 0 || tiles.length > 200) && (

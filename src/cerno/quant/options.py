@@ -34,8 +34,8 @@ class BSGreeks:
     price: float
     delta: float
     gamma: float
-    theta: float    # per calendar day
-    vega: float     # per 1% move in vol
+    theta: float  # per calendar day
+    vega: float  # per 1% move in vol
     rho: float
 
 
@@ -123,13 +123,14 @@ def implied_vol(
 # Implied move (OP-50)
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True, slots=True)
 class ImpliedMoveResult:
     straddle_mid: float
     spot: float
-    implied_move_pct: float     # straddle_mid / spot
-    one_sigma_low: float        # spot * (1 - implied_move_pct)
-    one_sigma_high: float       # spot * (1 + implied_move_pct)
+    implied_move_pct: float  # straddle_mid / spot
+    one_sigma_low: float  # spot * (1 - implied_move_pct)
+    one_sigma_high: float  # spot * (1 + implied_move_pct)
 
 
 def implied_move(
@@ -158,6 +159,7 @@ def implied_move(
 # ---------------------------------------------------------------------------
 # Demo smile generator  (OP-45)
 # ---------------------------------------------------------------------------
+
 
 def smile_iv(sigma_atm: float, spot: float, strike: float) -> float:
     """Simple quadratic smile: sigma(K) = sigma_atm + 0.1 * |ln(K/S)|."""

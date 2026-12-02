@@ -190,7 +190,9 @@ def build_notifiers(channels: list[dict[str, Any]]) -> list[NotifierPlugin]:
             elif kind == "telegram":
                 result.append(TelegramNotifier(bot_token=ch["bot_token"], chat_id=ch["chat_id"]))
             elif kind == "ntfy":
-                result.append(NtfyNotifier(topic=ch["topic"], server=ch.get("server", "https://ntfy.sh")))
+                result.append(
+                    NtfyNotifier(topic=ch["topic"], server=ch.get("server", "https://ntfy.sh"))
+                )
             else:
                 log.warning("Unknown notifier kind: %r", kind)
         except (KeyError, ValueError):

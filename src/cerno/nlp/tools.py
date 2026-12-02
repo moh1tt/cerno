@@ -123,12 +123,7 @@ TOOLS: dict[str, dict[str, Any]] = {
     },
 }
 
-TOOLS_JSON = str(
-    [
-        {"name": name, **spec}
-        for name, spec in TOOLS.items()
-    ]
-)
+TOOLS_JSON = str([{"name": name, **spec} for name, spec in TOOLS.items()])
 
 
 # ---------------------------------------------------------------------------
@@ -136,9 +131,7 @@ TOOLS_JSON = str(
 # ---------------------------------------------------------------------------
 
 
-async def execute_tool(
-    name: str, args: dict[str, Any], ctx: CopilotContext
-) -> dict[str, Any]:
+async def execute_tool(name: str, args: dict[str, Any], ctx: CopilotContext) -> dict[str, Any]:
     """Dispatch a tool call and return a JSON-serialisable result."""
     duck = ctx.storage.duck
 
@@ -276,9 +269,7 @@ async def _get_factor_scores(symbol: str, duck: Any) -> dict[str, Any]:
     }
 
 
-async def _search_news(
-    symbol: str, query: str, limit: int, duck: Any
-) -> dict[str, Any]:
+async def _search_news(symbol: str, query: str, limit: int, duck: Any) -> dict[str, Any]:
     limit = max(1, min(10, limit))
     sym = symbol.strip().upper()
     with duck.cursor() as cur:
@@ -323,9 +314,7 @@ async def _search_news(
     return {"symbol": sym or None, "query": query or None, "items": items}
 
 
-async def _get_graph_neighbors(
-    symbol: str, direction: str, duck: Any
-) -> dict[str, Any]:
+async def _get_graph_neighbors(symbol: str, direction: str, duck: Any) -> dict[str, Any]:
     from cerno.graph.store import get_ego_graph
 
     result = await asyncio.to_thread(get_ego_graph, duck, symbol, None, direction)

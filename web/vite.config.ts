@@ -22,6 +22,8 @@ export default defineConfig({
       "/ws": { target: "ws://127.0.0.1:8000", ws: true },
     },
   },
+  // vite preview (used by E2E CI) must not proxy — there is no backend running.
+  preview: { proxy: {} },
   build: { outDir: "dist", sourcemap: true },
   test: {
     environment: "jsdom",

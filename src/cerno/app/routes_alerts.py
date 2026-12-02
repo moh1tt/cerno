@@ -250,9 +250,7 @@ def mark_alert_read(request: Request, event_id: int) -> Envelope[AlertEventOut]:
 def mark_all_alerts_read(request: Request) -> Envelope[dict[str, int]]:
     storage = _get_storage(request)
     with storage.sessions() as session:
-        count: int = (
-            session.query(AlertEvent).filter_by(read=False).update({"read": True})
-        )
+        count: int = session.query(AlertEvent).filter_by(read=False).update({"read": True})
         session.commit()
     return Envelope(data={"marked_read": count}, meta=Meta())
 
@@ -302,6 +300,8 @@ async def test_notification_channel(request: Request, body: ChannelConfig) -> En
 
     try:
         await test_channel(body.model_dump())
-        return Envelope(data=TestResult(ok=True, message="Test notification sent successfully."), meta=Meta())
+        return Envelope(
+            data=TestResult(ok=True, message="Test notification sent successfully."), meta=Meta()
+        )
     except Exception as exc:
         return Envelope(data=TestResult(ok=False, message=str(exc)), meta=Meta())

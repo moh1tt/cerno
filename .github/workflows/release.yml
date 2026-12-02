@@ -8,8 +8,8 @@ on:
 
 permissions:
   contents: read
-  packages: write     # push to GHCR
-  id-token: write     # PyPI trusted publishing + cosign keyless signing
+  packages: write # push to GHCR
+  id-token: write # PyPI trusted publishing + cosign keyless signing
 
 env:
   REGISTRY: ghcr.io

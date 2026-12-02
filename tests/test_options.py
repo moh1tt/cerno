@@ -8,12 +8,18 @@ from datetime import date
 
 import pytest
 
-from cerno.quant.options import BSGreeks, ImpliedMoveResult, bs_greeks, implied_move, implied_vol, smile_iv, tte_years
-
+from cerno.quant.options import (
+    bs_greeks,
+    implied_move,
+    implied_vol,
+    smile_iv,
+    tte_years,
+)
 
 # ---------------------------------------------------------------------------
 # Black-Scholes
 # ---------------------------------------------------------------------------
+
 
 class TestBsGreeks:
     def test_atm_call_price_positive(self) -> None:
@@ -27,7 +33,7 @@ class TestBsGreeks:
         assert 0.5 < g.delta < 0.6  # call delta slightly above 0.5 for positive r
 
     def test_put_call_parity(self) -> None:
-        S, K, T, r, sigma = 100.0, 100.0, 0.5, 0.045, 0.25
+        S, K, T, r, sigma = 100.0, 100.0, 0.5, 0.045, 0.25  # noqa: N806
         call = bs_greeks(S, K, T, r, sigma, call=True)
         put = bs_greeks(S, K, T, r, sigma, call=False)
         assert call is not None and put is not None
@@ -81,7 +87,7 @@ class TestBsGreeks:
 
 class TestImpliedVol:
     def test_round_trip(self) -> None:
-        S, K, T, r, sigma = 100.0, 100.0, 0.5, 0.045, 0.25
+        S, K, T, r, sigma = 100.0, 100.0, 0.5, 0.045, 0.25  # noqa: N806
         g = bs_greeks(S, K, T, r, sigma, call=True)
         assert g is not None
         recovered = implied_vol(g.price, S, K, T, r, call=True)
@@ -110,6 +116,7 @@ class TestTteYears:
 # Implied move  (methodology OP-50)
 # ---------------------------------------------------------------------------
 
+
 class TestImpliedMove:
     def test_basic(self) -> None:
         # straddle_mid = 5 + 4.8 = 9.8 / 2 (each side) = but formula is call_mid + put_mid
@@ -137,6 +144,7 @@ class TestImpliedMove:
 # ---------------------------------------------------------------------------
 # Smile  (demo dataset)
 # ---------------------------------------------------------------------------
+
 
 class TestSmileIv:
     def test_atm_is_sigma_atm(self) -> None:

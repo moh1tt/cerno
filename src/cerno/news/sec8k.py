@@ -29,7 +29,10 @@ _ITEMS: dict[str, tuple[str, str]] = {
     "5.01": ("control_change", "Changes in control of registrant"),
     "5.02": ("executive_change", "Departure/appointment of directors or officers"),
     "5.03": ("charter_change", "Amendments to articles of incorporation"),
-    "5.04": ("employee_benefit_plan", "Temporary suspension of trading under employee benefit plans"),  # noqa: E501
+    "5.04": (
+        "employee_benefit_plan",
+        "Temporary suspension of trading under employee benefit plans",
+    ),
     "5.05": ("amendment_code_ethics", "Amendments to the registrant's code of ethics"),
     "5.06": ("shell_company", "Change in shell company status"),
     "5.07": ("shareholder_vote", "Submission of matters to shareholder vote"),

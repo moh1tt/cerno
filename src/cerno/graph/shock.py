@@ -19,10 +19,10 @@ class ShockResult:
     ticker: str | None
     name: str
     tier: int
-    exposure: float          # path exposure (product of weights × confidences)
-    implied_impact: float    # shock_pct × exposure
-    actual_return: float | None   # observed recent return (None if no price data)
-    priced_in: bool | None   # True if |actual_return| ≥ 50% of |implied_impact|
+    exposure: float  # path exposure (product of weights × confidences)
+    implied_impact: float  # shock_pct × exposure
+    actual_return: float | None  # observed recent return (None if no price data)
+    priced_in: bool | None  # True if |actual_return| ≥ 50% of |implied_impact|
 
 
 def simulate_shock(
@@ -60,9 +60,7 @@ def simulate_shock(
             f"SELECT id, name, ticker FROM graph_entity WHERE id IN ({placeholders})",  # noqa: S608
             node_ids,
         )
-        entity_map: dict[str, tuple[str, str | None]] = {
-            r[0]: (r[1], r[2]) for r in cur.fetchall()
-        }
+        entity_map: dict[str, tuple[str, str | None]] = {r[0]: (r[1], r[2]) for r in cur.fetchall()}
 
     # Load recent returns from bar_1d if available
     tickers_with_data: set[str] = set()
@@ -111,16 +109,18 @@ def simulate_shock(
         priced_in: bool | None = None
         if actual is not None and implied != 0:
             priced_in = abs(actual) >= 0.5 * abs(implied)
-        results.append(ShockResult(
-            node_id=node_id,
-            ticker=ticker,
-            name=name,
-            tier=er.tier,
-            exposure=er.exposure,
-            implied_impact=implied,
-            actual_return=actual,
-            priced_in=priced_in,
-        ))
+        results.append(
+            ShockResult(
+                node_id=node_id,
+                ticker=ticker,
+                name=name,
+                tier=er.tier,
+                exposure=er.exposure,
+                implied_impact=implied,
+                actual_return=actual,
+                priced_in=priced_in,
+            )
+        )
 
     results.sort(key=lambda r: abs(r.implied_impact), reverse=True)
     return results

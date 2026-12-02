@@ -42,9 +42,7 @@ export function EvidencePanel({ edge, nodes, onClose }: Props) {
       {/* Meta */}
       <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-border px-4 py-3 text-xs">
         <span className="text-secondary">Confidence</span>
-        <span className="tabular-nums text-primary">
-          {(edge.confidence * 100).toFixed(0)} %
-        </span>
+        <span className="tabular-nums text-primary">{(edge.confidence * 100).toFixed(0)} %</span>
         <span className="text-secondary">Method</span>
         <span className="text-primary">{edge.method.replace(/_/g, " ")}</span>
         {edge.weight != null && (

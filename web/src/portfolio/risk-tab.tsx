@@ -13,13 +13,7 @@ function num(v: number | null | undefined, d = 2): string {
   return v.toFixed(d);
 }
 
-function CorrelationMatrix({
-  symbols,
-  matrix,
-}: {
-  symbols: string[];
-  matrix: number[][];
-}) {
+function CorrelationMatrix({ symbols, matrix }: { symbols: string[]; matrix: number[][] }) {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-medium text-primary">Return correlation</h3>

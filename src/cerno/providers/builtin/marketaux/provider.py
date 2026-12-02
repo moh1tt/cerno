@@ -85,9 +85,9 @@ class MarketauxProvider(Provider):
         if req.since:
             params["published_after"] = req.since.strftime("%Y-%m-%dT%H:%M")
         else:
-            params["published_after"] = (
-                self.ctx.clock.now() - NEWS_LOOKBACK
-            ).strftime("%Y-%m-%dT%H:%M")
+            params["published_after"] = (self.ctx.clock.now() - NEWS_LOOKBACK).strftime(
+                "%Y-%m-%dT%H:%M"
+            )
 
         raw = await self._api.get_json("news/all", params)
         items = _parse(raw)
@@ -112,9 +112,7 @@ def _parse(raw: Any) -> list[NewsItem]:
             if published_at.tzinfo is None:
                 published_at = published_at.replace(tzinfo=UTC)
 
-            symbols = [
-                e["symbol"] for e in (art.get("entities") or []) if e.get("symbol")
-            ]
+            symbols = [e["symbol"] for e in (art.get("entities") or []) if e.get("symbol")]
             # Aggregate entity-level sentiment (mean of scores)
             sentiments = [
                 float(e["sentiment_score"])

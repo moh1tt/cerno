@@ -48,9 +48,7 @@ function fmtIv(v: number | null | undefined): string {
 }
 
 function dteFmt(expiration: string): string {
-  const dte = Math.ceil(
-    (new Date(expiration).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-  );
+  const dte = Math.ceil((new Date(expiration).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   return dte === 0 ? "today" : dte === 1 ? "1d" : `${dte}d`;
 }
 
@@ -105,21 +103,11 @@ function ChainCell({ c, itm }: { c: OptionContract | undefined; itm: boolean }) 
       >
         {fmtIv(c?.iv)}
       </td>
-      <td className="tnum px-2 py-1.5 text-right text-dense">
-        {fmtGreek(c?.delta, 3)}
-      </td>
-      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">
-        {fmtPrice(c?.bid)}
-      </td>
-      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">
-        {fmtPrice(c?.ask)}
-      </td>
-      <td className="tnum px-2 py-1.5 text-right text-dense">
-        {fmtPrice(c?.last)}
-      </td>
-      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">
-        {fmtVol(c?.volume)}
-      </td>
+      <td className="tnum px-2 py-1.5 text-right text-dense">{fmtGreek(c?.delta, 3)}</td>
+      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">{fmtPrice(c?.bid)}</td>
+      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">{fmtPrice(c?.ask)}</td>
+      <td className="tnum px-2 py-1.5 text-right text-dense">{fmtPrice(c?.last)}</td>
+      <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">{fmtVol(c?.volume)}</td>
       <td className="tnum px-2 py-1.5 text-right text-dense text-secondary">
         {fmtVol(c?.open_interest)}
       </td>
@@ -170,13 +158,7 @@ function ChainRow({
 // Chain table (OP-21)
 // ---------------------------------------------------------------------------
 
-function ChainTable({
-  contracts,
-  spot,
-}: {
-  contracts: OptionContract[];
-  spot: number | null;
-}) {
+function ChainTable({ contracts, spot }: { contracts: OptionContract[]; spot: number | null }) {
   const { calls, puts, strikes } = useMemo(() => {
     const callMap = new Map<number, OptionContract>();
     const putMap = new Map<number, OptionContract>();
@@ -210,9 +192,7 @@ function ChainTable({
                 {h}
               </th>
             ))}
-            <th className="px-3 py-2 text-center text-dense font-medium text-tertiary">
-              Strike
-            </th>
+            <th className="px-3 py-2 text-center text-dense font-medium text-tertiary">Strike</th>
             {CHAIN_COLS.map((h) => (
               <th
                 key={`p-${h}`}
@@ -264,7 +244,12 @@ function IVSurfaceChart({ symbol }: { symbol: string }) {
   if (isLoading) return <Skeleton className="h-48 w-full" />;
   if (isError || !result) return <ErrorState title="IV surface unavailable" />;
   if (!result.data || result.data.cells.length === 0) {
-    return <EmptyState title="No surface data" description="Insufficient chain data to build the IV surface." />;
+    return (
+      <EmptyState
+        title="No surface data"
+        description="Insufficient chain data to build the IV surface."
+      />
+    );
   }
 
   const { cells, spot } = result.data;
@@ -298,12 +283,21 @@ function IVSurfaceChart({ symbol }: { symbol: string }) {
             {strikes.map((strike) => {
               const isAtm = spot != null && Math.abs(strike / spot - 1) < 0.025;
               return (
-                <tr key={strike} className={cn("border-t border-subtle", isAtm && "bg-surface-alt")}>
-                  <td className={cn("tnum py-1 pr-2 font-medium", isAtm ? "text-accent" : "text-secondary")}>
+                <tr
+                  key={strike}
+                  className={cn("border-t border-subtle", isAtm && "bg-surface-alt")}
+                >
+                  <td
+                    className={cn(
+                      "tnum py-1 pr-2 font-medium",
+                      isAtm ? "text-accent" : "text-secondary",
+                    )}
+                  >
                     {formatNumber(strike, 0)}
                   </td>
                   {expirations.map((exp) => {
-                    const iv = ivByKey.get(`${exp}:${strike}:call`) ?? ivByKey.get(`${exp}:${strike}:put`);
+                    const iv =
+                      ivByKey.get(`${exp}:${strike}:call`) ?? ivByKey.get(`${exp}:${strike}:put`);
                     const pct = iv != null ? iv * 100 : null;
                     return (
                       <td key={exp} className="tnum px-1 py-1 text-right">
@@ -311,7 +305,11 @@ function IVSurfaceChart({ symbol }: { symbol: string }) {
                           <span
                             className={cn(
                               "rounded px-1 py-0.5 text-dense",
-                              pct > 60 ? "bg-down/15 text-down" : pct > 35 ? "bg-warning/15 text-warning" : "bg-up/15 text-up",
+                              pct > 60
+                                ? "bg-down/15 text-down"
+                                : pct > 35
+                                  ? "bg-warning/15 text-warning"
+                                  : "bg-up/15 text-up",
                             )}
                           >
                             {pct.toFixed(0)}%
@@ -401,19 +399,13 @@ export function OptionsTab({ symbol }: { symbol: string }) {
           ))}
         </div>
       ) : (
-        <ExpirationsBar
-          expirations={expirations}
-          selected={activeExp}
-          onSelect={setSelectedExp}
-        />
+        <ExpirationsBar expirations={expirations} selected={activeExp} onSelect={setSelectedExp} />
       )}
 
       {/* Provider / freshness */}
       {contracts.length > 0 && contracts[0]?.fetched_at && (
         <div className="flex justify-end">
-          <FreshnessBadge
-            freshness={{ kind: "asof", at: new Date(contracts[0].fetched_at) }}
-          />
+          <FreshnessBadge freshness={{ kind: "asof", at: new Date(contracts[0].fetched_at) }} />
         </div>
       )}
 
@@ -421,7 +413,10 @@ export function OptionsTab({ symbol }: { symbol: string }) {
       {chainQuery.isLoading && activeExp ? (
         <ChainSkeleton />
       ) : !activeExp ? (
-        <EmptyState title="No expirations" description="No options expirations found for this symbol." />
+        <EmptyState
+          title="No expirations"
+          description="No options expirations found for this symbol."
+        />
       ) : (
         <ChainTable contracts={contracts} spot={spot} />
       )}

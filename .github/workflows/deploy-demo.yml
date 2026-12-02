@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: deploy-demo
-  cancel-in-progress: false   # never cancel a deploy mid-flight
+  cancel-in-progress: false # never cancel a deploy mid-flight
 
 jobs:
   deploy:
@@ -21,7 +21,7 @@ jobs:
       name: demo
       url: https://cerno-demo.fly.dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - run: flyctl deploy --remote-only
         env:

@@ -16,14 +16,14 @@ import type { EgoGraph, FullGraph, GraphEdge, GraphNode } from "../lib/api/use-g
 const CANVAS_BG = "#11141c";
 
 const EDGE_COLOR: Record<string, string> = {
-  SUPPLIES: "#4ade80",        // bright green
-  COMPETES_WITH: "#f87171",   // red
-  PARTNERS_WITH: "#38bdf8",   // sky
-  OWNS: "#fbbf24",            // amber
-  INVESTS_IN: "#a78bfa",      // violet
-  LICENSES_FROM: "#f472b6",   // pink
-  OPERATES_IN: "#22d3ee",     // cyan
-  BELONGS_TO_THEME: "#c084fc",// purple
+  SUPPLIES: "#4ade80", // bright green
+  COMPETES_WITH: "#f87171", // red
+  PARTNERS_WITH: "#38bdf8", // sky
+  OWNS: "#fbbf24", // amber
+  INVESTS_IN: "#a78bfa", // violet
+  LICENSES_FROM: "#f472b6", // pink
+  OPERATES_IN: "#22d3ee", // cyan
+  BELONGS_TO_THEME: "#c084fc", // purple
 };
 
 const EDGE_LEGEND: Record<string, string> = {
@@ -38,10 +38,10 @@ const EDGE_LEGEND: Record<string, string> = {
 };
 
 // Node colors on dark canvas
-const NODE_ISSUER = "#60a5fa";    // blue-400
-const NODE_PRIVATE = "#6b7280";   // gray-500
-const NODE_SELECTED = "#818cf8";  // indigo-400
-const NODE_CENTER = "#818cf8";    // same as selected for ego center
+const NODE_ISSUER = "#60a5fa"; // blue-400
+const NODE_PRIVATE = "#6b7280"; // gray-500
+const NODE_SELECTED = "#818cf8"; // indigo-400
+const NODE_CENTER = "#818cf8"; // same as selected for ego center
 
 function edgeLabel(edge: GraphEdge): string {
   const base = EDGE_LEGEND[edge.type] ?? edge.type.replace(/_/g, " ").toLowerCase();
@@ -105,7 +105,10 @@ function GraphLegend({ types }: { types: string[] }) {
       <div className="flex flex-col gap-1.5">
         {present.map(([type, label]) => (
           <div key={type} className="flex items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: EDGE_COLOR[type] }} />
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: EDGE_COLOR[type] }}
+            />
             <span className="text-[11px] font-medium text-white/70">{label}</span>
           </div>
         ))}
@@ -139,9 +142,21 @@ function NodeTooltip({ t }: { t: TooltipState }) {
       )}
       <p className="text-xs font-medium text-white/90 leading-snug">{t.name}</p>
       <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-white/50">
-        <span>{t.degree} connection{t.degree !== 1 ? "s" : ""}</span>
-        {t.country && <><span>·</span><span>{t.country}</span></>}
-        {t.kind === "private" && <><span>·</span><span>private</span></>}
+        <span>
+          {t.degree} connection{t.degree !== 1 ? "s" : ""}
+        </span>
+        {t.country && (
+          <>
+            <span>·</span>
+            <span>{t.country}</span>
+          </>
+        )}
+        {t.kind === "private" && (
+          <>
+            <span>·</span>
+            <span>private</span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -209,7 +224,15 @@ export function EgoGraphCanvas({ data, onEdgeClick }: EgoProps) {
     renderer.on("enterNode", ({ node, event }) => {
       const n = nodeById[node];
       if (!n) return;
-      setTooltip({ ticker: n.ticker ?? "", name: n.name, kind: n.kind, country: n.country, degree: graph.degree(node), x: event.x, y: event.y });
+      setTooltip({
+        ticker: n.ticker ?? "",
+        name: n.name,
+        kind: n.kind,
+        country: n.country,
+        degree: graph.degree(node),
+        x: event.x,
+        y: event.y,
+      });
     });
     renderer.on("leaveNode", () => setTooltip(null));
     renderer.on("clickEdge", ({ edge }) => {
@@ -217,7 +240,10 @@ export function EgoGraphCanvas({ data, onEdgeClick }: EgoProps) {
       if (e) onEdgeClick(e);
     });
 
-    return () => { renderer.kill(); setTooltip(null); };
+    return () => {
+      renderer.kill();
+      setTooltip(null);
+    };
   }, [data, onEdgeClick]);
 
   return (
@@ -240,7 +266,12 @@ type FullCanvasProps = {
   onEdgeClick: (edge: GraphEdge) => void;
 };
 
-export function FullGraphCanvas({ data, selectedNodeId, onNodeClick, onEdgeClick }: FullCanvasProps) {
+export function FullGraphCanvas({
+  data,
+  selectedNodeId,
+  onNodeClick,
+  onEdgeClick,
+}: FullCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<Graph | null>(null);
   const rendererRef = useRef<Sigma | null>(null);
@@ -297,7 +328,15 @@ export function FullGraphCanvas({ data, selectedNodeId, onNodeClick, onEdgeClick
     renderer.on("enterNode", ({ node, event }) => {
       const n = nodeById[node];
       if (!n) return;
-      setTooltip({ ticker: n.ticker ?? "", name: n.name, kind: n.kind, country: n.country, degree: graph.degree(node), x: event.x, y: event.y });
+      setTooltip({
+        ticker: n.ticker ?? "",
+        name: n.name,
+        kind: n.kind,
+        country: n.country,
+        degree: graph.degree(node),
+        x: event.x,
+        y: event.y,
+      });
     });
     renderer.on("leaveNode", () => setTooltip(null));
     renderer.on("clickNode", ({ node }) => {
@@ -315,7 +354,7 @@ export function FullGraphCanvas({ data, selectedNodeId, onNodeClick, onEdgeClick
       rendererRef.current = null;
       setTooltip(null);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
   // Update selection highlight without re-running layout.

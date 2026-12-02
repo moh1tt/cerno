@@ -47,18 +47,20 @@ function RuleCard({
             <span
               className={cn(
                 "shrink-0 rounded-full px-1.5 py-0.5 text-micro font-medium",
-                rule.enabled
-                  ? "bg-up/15 text-up"
-                  : "bg-surface-2 text-tertiary",
+                rule.enabled ? "bg-up/15 text-up" : "bg-surface-2 text-tertiary",
               )}
             >
               {rule.enabled ? "Active" : "Paused"}
             </span>
           </div>
           <p className="mt-0.5 text-micro text-secondary">
-            <span className="font-mono">{rule.scope_kind === "ticker" ? rule.scope_value : rule.scope_kind}</span>
+            <span className="font-mono">
+              {rule.scope_kind === "ticker" ? rule.scope_value : rule.scope_kind}
+            </span>
             {" · "}
-            <span className="font-mono">{rule.field} {rule.op} {rule.threshold}</span>
+            <span className="font-mono">
+              {rule.field} {rule.op} {rule.threshold}
+            </span>
             {" · "}
             cooldown {rule.cooldown_minutes}m
           </p>
@@ -162,7 +164,9 @@ function RulesTab() {
       {/* Rule list */}
       {rulesQuery.isPending ? (
         <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16 w-full rounded-card" />)}
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-card" />
+          ))}
         </div>
       ) : rulesQuery.isError ? (
         <ErrorState detail="Could not load alert rules." />
@@ -177,7 +181,10 @@ function RulesTab() {
             <RuleCard
               key={rule.id}
               rule={rule}
-              onEdit={() => { setEditingRule(rule); setShowForm(false); }}
+              onEdit={() => {
+                setEditingRule(rule);
+                setShowForm(false);
+              }}
               onToggle={() => toggleMutation.mutate(rule.id)}
               onDelete={() => deleteMutation.mutate(rule.id)}
             />
@@ -224,7 +231,9 @@ function InboxTab() {
 
       {inboxQuery.isPending ? (
         <div className="flex flex-col gap-2">
-          {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-14 w-full rounded-card" />)}
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-card" />
+          ))}
         </div>
       ) : inboxQuery.isError ? (
         <ErrorState detail="Could not load alert inbox." />
@@ -240,22 +249,21 @@ function InboxTab() {
               key={event.id}
               className={cn(
                 "flex items-start gap-3 rounded-card border p-3 transition-colors",
-                event.read
-                  ? "border-subtle bg-surface"
-                  : "border-brand/30 bg-brand/5",
+                event.read ? "border-subtle bg-surface" : "border-brand/30 bg-brand/5",
               )}
             >
               <div className="mt-0.5 shrink-0">
-                {!event.read && (
-                  <span className="inline-block h-2 w-2 rounded-full bg-brand" />
-                )}
+                {!event.read && <span className="inline-block h-2 w-2 rounded-full bg-brand" />}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-dense text-primary">{event.message}</p>
                 <p className="mt-0.5 text-micro text-tertiary">
                   {new Date(event.fired_at).toLocaleString()}
                   {event.ticker && (
-                    <> · <span className="font-semibold">{event.ticker}</span></>
+                    <>
+                      {" "}
+                      · <span className="font-semibold">{event.ticker}</span>
+                    </>
                   )}
                 </p>
               </div>
@@ -297,16 +305,12 @@ export function AlertsPage() {
             onClick={() => setTab(t)}
             className={cn(
               "flex items-center gap-1.5 rounded px-3 py-1.5 text-dense font-medium transition-colors",
-              tab === t
-                ? "bg-brand text-on-brand"
-                : "text-secondary hover:text-primary",
+              tab === t ? "bg-brand text-on-brand" : "text-secondary hover:text-primary",
             )}
           >
             {t === "rules" ? "Rules" : "Inbox"}
             {t === "inbox" && unread > 0 && (
-              <span className="rounded-full bg-on-brand/20 px-1 text-micro">
-                {unread}
-              </span>
+              <span className="rounded-full bg-on-brand/20 px-1 text-micro">{unread}</span>
             )}
           </button>
         ))}

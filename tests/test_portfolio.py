@@ -17,8 +17,7 @@ from cerno.core.settings import Settings
 from cerno.portfolio.csv_import import parse_csv
 from cerno.portfolio.positions import compute_positions
 from cerno.storage import Storage, open_storage
-from cerno.storage.models import Portfolio, Txn
-
+from cerno.storage.models import Txn
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -59,7 +58,14 @@ def _seed_txn(
 ) -> int:
     r = client.post(
         f"/api/v1/portfolios/{portfolio_id}/transactions",
-        json={"symbol": symbol, "kind": kind, "quantity": quantity, "price": price, "fees": fees, "trade_date": trade_date},
+        json={
+            "symbol": symbol,
+            "kind": kind,
+            "quantity": quantity,
+            "price": price,
+            "fees": fees,
+            "trade_date": trade_date,
+        },
     )
     assert r.status_code == 201
     return r.json()["data"]["id"]
@@ -78,7 +84,15 @@ class TestComputePositions:
         assert result.total_realized_pnl == 0.0
 
     def test_buy(self, storage: Storage) -> None:
-        t = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="AAPL", kind="buy", quantity=10.0, price=150.0, fees=1.0)
+        t = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="AAPL",
+            kind="buy",
+            quantity=10.0,
+            price=150.0,
+            fees=1.0,
+        )
         result = compute_positions([t])
         assert "AAPL" in result.positions
         pos = result.positions["AAPL"]
@@ -87,8 +101,24 @@ class TestComputePositions:
         assert pos.avg_cost == pytest.approx(150.1)
 
     def test_sell_realizes_pnl(self, storage: Storage) -> None:
-        buy = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="MSFT", kind="buy", quantity=10.0, price=100.0, fees=0.0)
-        sell = Txn(portfolio_id=1, trade_date=date(2024, 2, 1), symbol="MSFT", kind="sell", quantity=5.0, price=120.0, fees=0.0)
+        buy = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="MSFT",
+            kind="buy",
+            quantity=10.0,
+            price=100.0,
+            fees=0.0,
+        )
+        sell = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 2, 1),
+            symbol="MSFT",
+            kind="sell",
+            quantity=5.0,
+            price=120.0,
+            fees=0.0,
+        )
         result = compute_positions([buy, sell])
         pos = result.positions["MSFT"]
         assert pos.quantity == pytest.approx(5.0)
@@ -96,23 +126,71 @@ class TestComputePositions:
         assert result.total_realized_pnl == pytest.approx(100.0)
 
     def test_full_sell_closes_position(self) -> None:
-        buy = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="TSLA", kind="buy", quantity=5.0, price=200.0, fees=0.0)
-        sell = Txn(portfolio_id=1, trade_date=date(2024, 2, 1), symbol="TSLA", kind="sell", quantity=5.0, price=250.0, fees=0.0)
+        buy = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="TSLA",
+            kind="buy",
+            quantity=5.0,
+            price=200.0,
+            fees=0.0,
+        )
+        sell = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 2, 1),
+            symbol="TSLA",
+            kind="sell",
+            quantity=5.0,
+            price=250.0,
+            fees=0.0,
+        )
         result = compute_positions([buy, sell])
         assert "TSLA" not in result.positions
         assert "TSLA" in result.closed
 
     def test_dividend(self) -> None:
-        buy = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="JNJ", kind="buy", quantity=100.0, price=100.0, fees=0.0)
-        div = Txn(portfolio_id=1, trade_date=date(2024, 3, 1), symbol="JNJ", kind="dividend", quantity=100.0, price=1.5, fees=0.0)
+        buy = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="JNJ",
+            kind="buy",
+            quantity=100.0,
+            price=100.0,
+            fees=0.0,
+        )
+        div = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 3, 1),
+            symbol="JNJ",
+            kind="dividend",
+            quantity=100.0,
+            price=1.5,
+            fees=0.0,
+        )
         result = compute_positions([buy, div])
         assert result.positions["JNJ"].dividends == pytest.approx(150.0)
         assert result.total_dividends == pytest.approx(150.0)
         assert result.cash_balance == pytest.approx(150.0)
 
     def test_split(self) -> None:
-        buy = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="NVDA", kind="buy", quantity=10.0, price=800.0, fees=0.0)
-        split = Txn(portfolio_id=1, trade_date=date(2024, 6, 1), symbol="NVDA", kind="split", quantity=10.0, price=0.0, fees=0.0)
+        buy = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="NVDA",
+            kind="buy",
+            quantity=10.0,
+            price=800.0,
+            fees=0.0,
+        )
+        split = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 6, 1),
+            symbol="NVDA",
+            kind="split",
+            quantity=10.0,
+            price=0.0,
+            fees=0.0,
+        )
         result = compute_positions([buy, split])
         pos = result.positions["NVDA"]
         assert pos.quantity == pytest.approx(100.0)
@@ -120,14 +198,38 @@ class TestComputePositions:
         assert pos.avg_cost == pytest.approx(80.0)
 
     def test_cash_deposit(self) -> None:
-        t = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="CASH", kind="cash", quantity=1.0, price=10000.0, fees=0.0)
+        t = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="CASH",
+            kind="cash",
+            quantity=1.0,
+            price=10000.0,
+            fees=0.0,
+        )
         result = compute_positions([t])
         assert result.cash_balance == pytest.approx(10000.0)
         assert result.positions == {}
 
     def test_avg_cost_multiple_buys(self) -> None:
-        b1 = Txn(portfolio_id=1, trade_date=date(2024, 1, 1), symbol="SPY", kind="buy", quantity=10.0, price=400.0, fees=0.0)
-        b2 = Txn(portfolio_id=1, trade_date=date(2024, 2, 1), symbol="SPY", kind="buy", quantity=10.0, price=420.0, fees=0.0)
+        b1 = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 1, 1),
+            symbol="SPY",
+            kind="buy",
+            quantity=10.0,
+            price=400.0,
+            fees=0.0,
+        )
+        b2 = Txn(
+            portfolio_id=1,
+            trade_date=date(2024, 2, 1),
+            symbol="SPY",
+            kind="buy",
+            quantity=10.0,
+            price=420.0,
+            fees=0.0,
+        )
         result = compute_positions([b1, b2])
         pos = result.positions["SPY"]
         assert pos.quantity == pytest.approx(20.0)
@@ -161,13 +263,18 @@ class TestParseCsv:
             assert rows[0]["trade_date"] == expected
 
     def test_generic_kind_normalisation(self) -> None:
-        for raw, expected in [("bought", "buy"), ("sold", "sell"), ("div", "dividend"), ("deposit", "cash")]:
+        for raw, expected in [
+            ("bought", "buy"),
+            ("sold", "sell"),
+            ("div", "dividend"),
+            ("deposit", "cash"),
+        ]:
             csv = f"date,symbol,action,quantity,price\n2024-01-01,AAPL,{raw},1,100\n"
             rows = parse_csv(csv.encode())
             assert rows[0]["kind"] == expected
 
     def test_generic_number_cleaning(self) -> None:
-        csv = "date,symbol,quantity,price,fees\n2024-01-01,AAPL,\"1,000\",\"$1,500.00\",\"(2.00)\"\n"
+        csv = 'date,symbol,quantity,price,fees\n2024-01-01,AAPL,"1,000","$1,500.00","(2.00)"\n'
         rows = parse_csv(csv.encode())
         assert rows[0]["quantity"] == pytest.approx(1000.0)
         assert rows[0]["price"] == pytest.approx(1500.0)
@@ -210,10 +317,7 @@ class TestParseCsv:
         assert rows[0]["symbol"] == "MSFT"
 
     def test_schwab_preset(self) -> None:
-        csv = (
-            "Date,Symbol,Action,Quantity,Price,Fees & Comm\n"
-            "01/15/2024,NVDA,Buy,5,800.00,0.65\n"
-        )
+        csv = "Date,Symbol,Action,Quantity,Price,Fees & Comm\n01/15/2024,NVDA,Buy,5,800.00,0.65\n"
         rows = parse_csv(csv.encode(), preset="schwab")
         assert len(rows) == 1
         assert rows[0]["symbol"] == "NVDA"
@@ -319,7 +423,13 @@ class TestTransactionCRUD:
         pid = _seed_portfolio(client)
         r = client.post(
             f"/api/v1/portfolios/{pid}/transactions",
-            json={"symbol": "aapl", "kind": "buy", "quantity": 5, "price": 150, "trade_date": "2024-01-01"},
+            json={
+                "symbol": "aapl",
+                "kind": "buy",
+                "quantity": 5,
+                "price": 150,
+                "trade_date": "2024-01-01",
+            },
         )
         assert r.json()["data"]["symbol"] == "AAPL"
 
@@ -327,7 +437,13 @@ class TestTransactionCRUD:
         pid = _seed_portfolio(client)
         r = client.post(
             f"/api/v1/portfolios/{pid}/transactions",
-            json={"symbol": "AAPL", "kind": "unknown", "quantity": 5, "price": 150, "trade_date": "2024-01-01"},
+            json={
+                "symbol": "AAPL",
+                "kind": "unknown",
+                "quantity": 5,
+                "price": 150,
+                "trade_date": "2024-01-01",
+            },
         )
         assert r.status_code == 422
 
@@ -354,7 +470,11 @@ class TestTransactionCRUD:
 class TestImportCSV:
     def test_import_generic(self, client: TestClient) -> None:
         pid = _seed_portfolio(client)
-        csv_content = "date,symbol,action,quantity,price,fees\n2024-01-15,AAPL,buy,10,150.00,1.00\n2024-01-20,MSFT,buy,5,300.00,0.50\n"
+        csv_content = (
+            "date,symbol,action,quantity,price,fees\n"
+            "2024-01-15,AAPL,buy,10,150.00,1.00\n"
+            "2024-01-20,MSFT,buy,5,300.00,0.50\n"
+        )
         r = client.post(
             f"/api/v1/portfolios/{pid}/import",
             files={"file": ("trades.csv", io.BytesIO(csv_content.encode()), "text/csv")},

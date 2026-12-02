@@ -54,56 +54,59 @@ function MoversTab() {
       </div>
       {query.isPending && <Skeleton className="h-64 w-full rounded-card" />}
       {query.isError && <ErrorState detail="Could not load movers." />}
-      {query.isSuccess && (() => {
-        const movers = query.data.data.movers;
-        if (!movers.length) {
-          return <EmptyState title="No movers" description="Price data syncs after market close." />;
-        }
-        return (
-          <div className="overflow-x-auto rounded-card border border-subtle">
-            <table className="w-full text-left text-dense">
-              <thead className="border-b border-subtle bg-surface-2">
-                <tr>
-                  <th className="px-3 py-2 font-medium text-secondary">Ticker</th>
-                  <th className="px-3 py-2 font-medium text-secondary">Name</th>
-                  <th className="px-3 py-2 font-medium text-secondary">Sector</th>
-                  <th className="px-3 py-2 text-right font-medium text-secondary">Price</th>
-                  <th className="px-3 py-2 text-right font-medium text-secondary">Chg%</th>
-                  {kind === "active" && (
-                    <th className="px-3 py-2 text-right font-medium text-secondary">Vol ratio</th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {movers.map((m) => (
-                  <tr key={m.ticker} className="border-t border-subtle hover:bg-surface-2">
-                    <td className="px-3 py-2 font-mono font-semibold text-primary">{m.ticker}</td>
-                    <td className="max-w-[12rem] truncate px-3 py-2 text-secondary">{m.name}</td>
-                    <td className="px-3 py-2 text-tertiary">{m.sector ?? "—"}</td>
-                    <td className="tnum px-3 py-2 text-right text-secondary">
-                      {m.price != null ? `$${m.price.toFixed(2)}` : "—"}
-                    </td>
-                    <td
-                      className={`tnum px-3 py-2 text-right font-medium ${
-                        (m.pct_chg ?? 0) >= 0 ? "text-up" : "text-down"
-                      }`}
-                    >
-                      {m.pct_chg != null
-                        ? `${m.pct_chg >= 0 ? "+" : ""}${(m.pct_chg * 100).toFixed(2)}%`
-                        : "—"}
-                    </td>
+      {query.isSuccess &&
+        (() => {
+          const movers = query.data.data.movers;
+          if (!movers.length) {
+            return (
+              <EmptyState title="No movers" description="Price data syncs after market close." />
+            );
+          }
+          return (
+            <div className="overflow-x-auto rounded-card border border-subtle">
+              <table className="w-full text-left text-dense">
+                <thead className="border-b border-subtle bg-surface-2">
+                  <tr>
+                    <th className="px-3 py-2 font-medium text-secondary">Ticker</th>
+                    <th className="px-3 py-2 font-medium text-secondary">Name</th>
+                    <th className="px-3 py-2 font-medium text-secondary">Sector</th>
+                    <th className="px-3 py-2 text-right font-medium text-secondary">Price</th>
+                    <th className="px-3 py-2 text-right font-medium text-secondary">Chg%</th>
                     {kind === "active" && (
-                      <td className="tnum px-3 py-2 text-right text-secondary">
-                        {m.volume_ratio != null ? `${m.volume_ratio.toFixed(1)}×` : "—"}
-                      </td>
+                      <th className="px-3 py-2 text-right font-medium text-secondary">Vol ratio</th>
                     )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-      })()}
+                </thead>
+                <tbody>
+                  {movers.map((m) => (
+                    <tr key={m.ticker} className="border-t border-subtle hover:bg-surface-2">
+                      <td className="px-3 py-2 font-mono font-semibold text-primary">{m.ticker}</td>
+                      <td className="max-w-[12rem] truncate px-3 py-2 text-secondary">{m.name}</td>
+                      <td className="px-3 py-2 text-tertiary">{m.sector ?? "—"}</td>
+                      <td className="tnum px-3 py-2 text-right text-secondary">
+                        {m.price != null ? `$${m.price.toFixed(2)}` : "—"}
+                      </td>
+                      <td
+                        className={`tnum px-3 py-2 text-right font-medium ${
+                          (m.pct_chg ?? 0) >= 0 ? "text-up" : "text-down"
+                        }`}
+                      >
+                        {m.pct_chg != null
+                          ? `${m.pct_chg >= 0 ? "+" : ""}${(m.pct_chg * 100).toFixed(2)}%`
+                          : "—"}
+                      </td>
+                      {kind === "active" && (
+                        <td className="tnum px-3 py-2 text-right text-secondary">
+                          {m.volume_ratio != null ? `${m.volume_ratio.toFixed(1)}×` : "—"}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
     </div>
   );
 }
@@ -181,9 +184,7 @@ export function MarketsPage() {
         <>
           {breadthQuery.isPending && <BreadthPanelSkeleton />}
           {breadthQuery.isError && <ErrorState detail="Could not load breadth data." />}
-          {breadthQuery.isSuccess && (
-            <BreadthPanel data={breadthQuery.data.data} />
-          )}
+          {breadthQuery.isSuccess && <BreadthPanel data={breadthQuery.data.data} />}
         </>
       )}
 
@@ -192,9 +193,7 @@ export function MarketsPage() {
         <>
           {factorQuery.isPending && <FactorMonitorSkeleton />}
           {factorQuery.isError && <ErrorState detail="Could not load factor return data." />}
-          {factorQuery.isSuccess && (
-            <FactorMonitor series={factorQuery.data.data.series} />
-          )}
+          {factorQuery.isSuccess && <FactorMonitor series={factorQuery.data.data.series} />}
         </>
       )}
     </div>

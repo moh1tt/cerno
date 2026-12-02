@@ -4,23 +4,8 @@
  * configurable columns, multi-list sidebar, add/remove symbols, CSV paste import.
  */
 import { Link } from "@tanstack/react-router";
-import {
-  ChevronRight,
-  Columns3,
-  FileUp,
-  List,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
-import {
-  type KeyboardEvent,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { ChevronRight, Columns3, FileUp, List, Pencil, Plus, Trash2, X } from "lucide-react";
+import { type KeyboardEvent, useCallback, useMemo, useRef, useState } from "react";
 
 import {
   Button,
@@ -140,7 +125,15 @@ const COLUMNS = {
 
 type ColumnId = keyof typeof COLUMNS;
 
-const ALL_COLUMN_IDS: ColumnId[] = ["price", "change_pct", "change", "volume", "high", "low", "prev_close"];
+const ALL_COLUMN_IDS: ColumnId[] = [
+  "price",
+  "change_pct",
+  "change",
+  "volume",
+  "high",
+  "low",
+  "prev_close",
+];
 const DEFAULT_COLUMNS: ColumnId[] = ["price", "change_pct", "change", "volume"];
 const COLUMN_LABELS: Record<ColumnId, string> = {
   price: "Price",
@@ -182,9 +175,7 @@ function ColChooser({
                   className="accent-accent"
                   checked={active.includes(id)}
                   onChange={(e) =>
-                    onChange(
-                      e.target.checked ? [...active, id] : active.filter((c) => c !== id),
-                    )
+                    onChange(e.target.checked ? [...active, id] : active.filter((c) => c !== id))
                   }
                 />
                 {COLUMN_LABELS[id]}
@@ -440,13 +431,10 @@ export function WatchlistsPage() {
     [activeList, addList, addSymbol],
   );
 
-  const handleRename = useCallback(
-    (id: string) => {
-      setRenamingId(id);
-      setTimeout(() => renameRef.current?.focus(), 20);
-    },
-    [],
-  );
+  const handleRename = useCallback((id: string) => {
+    setRenamingId(id);
+    setTimeout(() => renameRef.current?.focus(), 20);
+  }, []);
 
   const symbolCol = col.display({
     id: "symbol",
@@ -480,100 +468,97 @@ export function WatchlistsPage() {
         <h1 className="text-section font-semibold text-primary">Watchlists</h1>
       </div>
       <div className="flex min-h-0 flex-1 overflow-hidden">
-      <ListSidebar
-        lists={lists}
-        activeId={activeId}
-        onSelect={setActiveId}
-        onAdd={handleAdd}
-        onRemove={(id) => {
-          removeList(id);
-          if (activeId === id) setActiveId(lists.find((l) => l.id !== id)?.id ?? null);
-        }}
-        onRename={handleRename}
-      />
+        <ListSidebar
+          lists={lists}
+          activeId={activeId}
+          onSelect={setActiveId}
+          onAdd={handleAdd}
+          onRemove={(id) => {
+            removeList(id);
+            if (activeId === id) setActiveId(lists.find((l) => l.id !== id)?.id ?? null);
+          }}
+          onRename={handleRename}
+        />
 
-      {/* Main table area */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {activeList ? (
-          <>
-            {/* Toolbar */}
-            <div className="flex items-center gap-2 border-b border-subtle px-4 py-2">
-              {renamingId === activeList.id ? (
-                <input
-                  ref={renameRef}
-                  defaultValue={activeList.name}
-                  className="rounded border border-accent bg-transparent px-2 py-0.5 text-body font-semibold outline-none"
-                  onBlur={(e) => {
-                    renameList(activeList.id, e.target.value);
-                    setRenamingId(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === "Escape") {
-                      renameList(activeList.id, (e.target as HTMLInputElement).value);
+        {/* Main table area */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {activeList ? (
+            <>
+              {/* Toolbar */}
+              <div className="flex items-center gap-2 border-b border-subtle px-4 py-2">
+                {renamingId === activeList.id ? (
+                  <input
+                    ref={renameRef}
+                    defaultValue={activeList.name}
+                    className="rounded border border-accent bg-transparent px-2 py-0.5 text-body font-semibold outline-none"
+                    onBlur={(e) => {
+                      renameList(activeList.id, e.target.value);
                       setRenamingId(null);
-                    }
-                  }}
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === "Escape") {
+                        renameList(activeList.id, (e.target as HTMLInputElement).value);
+                        setRenamingId(null);
+                      }
+                    }}
+                  />
+                ) : (
+                  <h1 className="text-body font-semibold">{activeList.name}</h1>
+                )}
+                <span className="text-micro text-tertiary">
+                  {activeList.symbols.length} symbol{activeList.symbols.length === 1 ? "" : "s"}
+                </span>
+                <div className="ml-auto flex items-center gap-1">
+                  <Button size="sm" variant="ghost" onClick={() => setShowImport(true)}>
+                    <FileUp className="size-3.5" />
+                    Import
+                  </Button>
+                  <ColChooser active={activeCols} onChange={setActiveCols} />
+                </div>
+              </div>
+
+              {/* Table */}
+              {rows.length === 0 ? (
+                <EmptyState
+                  title="No symbols yet"
+                  description="Add tickers below or use Import to paste a list."
                 />
               ) : (
-                <h1 className="text-body font-semibold">{activeList.name}</h1>
+                <DataTable
+                  label={activeList.name}
+                  columns={columns}
+                  data={rows}
+                  getRowId={(r) => r.symbol}
+                  onRowOpen={(r) => {
+                    window.location.href = `/t/${r.symbol}`;
+                  }}
+                  stickyFirstColumn
+                  className="flex-1"
+                />
               )}
-              <span className="text-micro text-tertiary">
-                {activeList.symbols.length} symbol{activeList.symbols.length === 1 ? "" : "s"}
-              </span>
-              <div className="ml-auto flex items-center gap-1">
-                <Button size="sm" variant="ghost" onClick={() => setShowImport(true)}>
-                  <FileUp className="size-3.5" />
-                  Import
-                </Button>
-                <ColChooser active={activeCols} onChange={setActiveCols} />
-              </div>
-            </div>
 
-            {/* Table */}
-            {rows.length === 0 ? (
-              <EmptyState
-                title="No symbols yet"
-                description="Add tickers below or use Import to paste a list."
-              />
-            ) : (
-              <DataTable
-                label={activeList.name}
-                columns={columns}
-                data={rows}
-                getRowId={(r) => r.symbol}
-                onRowOpen={(r) => {
-                  window.location.href = `/t/${r.symbol}`;
+              <AddSymbolInput
+                onAdd={(sym) => {
+                  if (activeList) addSymbol(activeList.id, sym);
                 }}
-                stickyFirstColumn
-                className="flex-1"
               />
-            )}
-
-            <AddSymbolInput
-              onAdd={(sym) => {
-                if (activeList) addSymbol(activeList.id, sym);
-              }}
+            </>
+          ) : (
+            <EmptyState
+              title="No watchlists"
+              description="Create a list to start tracking symbols with live quotes."
+              action={
+                <Button size="sm" onClick={handleAdd}>
+                  <Plus className="size-3.5" />
+                  New watchlist
+                </Button>
+              }
             />
-          </>
-        ) : (
-          <EmptyState
-            title="No watchlists"
-            description="Create a list to start tracking symbols with live quotes."
-            action={
-              <Button size="sm" onClick={handleAdd}>
-                <Plus className="size-3.5" />
-                New watchlist
-              </Button>
-            }
-          />
-        )}
+          )}
+        </div>
       </div>
 
-      </div>
-
-      {showImport && (
-        <ImportDialog onImport={handleImport} onClose={() => setShowImport(false)} />
-      )}
+      {showImport && <ImportDialog onImport={handleImport} onClose={() => setShowImport(false)} />}
     </div>
   );
 }

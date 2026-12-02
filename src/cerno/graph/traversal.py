@@ -32,7 +32,7 @@ class _Edge(NamedTuple):
     src: str
     dst: str
     type: str
-    weight: float | None      # None → treat as 1.0 for path arithmetic
+    weight: float | None  # None → treat as 1.0 for path arithmetic
     confidence: float
 
 
@@ -56,9 +56,7 @@ class _PathState:
 def _load_edges(duck: DuckDB) -> dict[str, list[_Edge]]:
     """Load all edges into an adjacency list keyed by src AND dst (undirected walk)."""
     with duck.cursor() as cur:
-        cur.execute(
-            "SELECT id, src, dst, type, weight, confidence FROM graph_edge"
-        )
+        cur.execute("SELECT id, src, dst, type, weight, confidence FROM graph_edge")
         rows = cur.fetchall()
 
     adj: dict[str, list[_Edge]] = defaultdict(list)
@@ -155,13 +153,15 @@ def precompute_all_exposures(duck: DuckDB) -> int:
     for center_id in entity_ids:
         rows = compute_exposure_for_entity(adj, center_id)
         for r in rows:
-            all_rows.append((
-                center_id,
-                r.node_id,
-                r.tier,
-                r.exposure,
-                json.dumps(r.best_path),
-            ))
+            all_rows.append(
+                (
+                    center_id,
+                    r.node_id,
+                    r.tier,
+                    r.exposure,
+                    json.dumps(r.best_path),
+                )
+            )
 
     with duck.cursor() as cur:
         cur.execute("DELETE FROM exposure_precomputed")

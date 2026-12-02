@@ -53,53 +53,84 @@ _FA = FieldCategory.FACTOR
 _SE = FieldCategory.SENTIMENT
 _ME = FieldCategory.META
 
-FIELDS: dict[str, FieldMeta] = {f.id: f for f in [
-    # --- Price / returns ---
-    _f("price", "Price", "Latest close price (USD).", _P, "USD", "neutral"),
-    _f("pct_chg_1d", "1D %", "1-day price return.", _P, "%", "neutral"),
-    _f("pct_chg_1w", "1W %", "5-session price return.", _P, "%", "neutral"),
-    _f("pct_chg_1m", "1M %", "21-session price return.", _P, "%", "neutral"),
-    _f("pct_chg_3m", "3M %", "63-session price return.", _P, "%", "neutral"),
-    _f("pct_chg_ytd", "YTD %", "Year-to-date price return.", _P, "%", "neutral"),
-    _f("pct_chg_1y", "1Y %", "252-session price return.", _P, "%", "neutral"),
-    # --- Volume ---
-    _f("volume", "Volume", "Last session's traded volume.", _V, "", "neutral"),
-    _f("avg_vol_20d", "Avg Vol 20D", "20-day average daily volume.", _V, "", "neutral"),
-    _f("volume_ratio", "Vol Ratio", "Volume / 20-day average.", _V, "x", "neutral"),
-    # --- Market cap ---
-    _f("mkt_cap", "Market Cap", "Market capitalisation (USD).", _ME, "USD", "neutral"),
-    # --- Technicals ---
-    _f("rsi_14", "RSI 14", "14-period RSI (0-100).", _T, "", "neutral"),
-    _f("beta", "Beta", "2-year weekly beta vs SPY.", _T, "", "neutral"),
-    # --- Fundamentals ---
-    _f("revenue_ttm", "Revenue TTM", "Trailing 12-month revenue (USD).", _FU, "USD", "better"),
-    _f("gross_margin", "Gross Margin", "Gross profit / revenue (TTM).", _FU, "%", "better"),
-    _f("operating_margin", "Op. Margin", "Operating income / revenue (TTM).", _FU, "%", "better"),
-    _f("net_margin", "Net Margin", "Net income / revenue (TTM).", _FU, "%", "better"),
-    _f("roe", "ROE", "Net income / total equity (TTM).", _FU, "%", "better"),
-    _f("roa", "ROA", "Net income / total assets (TTM).", _FU, "%", "better"),
-    _f("debt_equity", "Debt/Equity", "(Short + long-term debt) / equity.", _FU, "x", "worse"),
-    _f("quick_ratio", "Quick Ratio", "(Current assets - inventory) / CL.", _FU, "x", "better"),
-    # --- Valuation ---
-    _f("pe_ttm", "P/E TTM", "Price / TTM EPS.", _VA, "x", "worse"),
-    _f("ev_ebitda", "EV/EBITDA", "Enterprise value / EBITDA (TTM).", _VA, "x", "worse"),
-    _f("ps_ttm", "P/S TTM", "Market cap / TTM revenue.", _VA, "x", "worse"),
-    _f("pb", "P/B", "Market cap / book value.", _VA, "x", "worse"),
-    _f("fcf_yield", "FCF Yield", "Free cash flow / market cap (TTM).", _VA, "%", "better"),
-    _f("div_yield", "Div. Yield", "Dividends / market cap (TTM).", _VA, "%", "neutral"),
-    # --- Factor percentiles ---
-    _f("momentum_pct", "Momentum %ile", "Momentum factor percentile.", _FA, "score", "better"),
-    _f("low_vol_pct", "Low-Vol %ile", "Low-volatility factor percentile.", _FA, "score", "better"),
-    _f("size_pct", "Size %ile", "Size factor percentile (small = high).", _FA, "score", "better"),
-    _f("value_pct", "Value %ile", "Value factor percentile.", _FA, "score", "better"),
-    _f("quality_pct", "Quality %ile", "Quality factor percentile.", _FA, "score", "better"),
-    _f("growth_pct", "Growth %ile", "Growth factor percentile.", _FA, "score", "better"),
-    _f("cerno_score", "Cerno Score", "Composite 0-100 Cerno score.", _FA, "score", "better"),
-    # --- Sentiment ---
-    _f("sentiment_score", "Sentiment", "News sentiment mean (-1..1, 30 days).", _SE, "", "better"),
-    _f("buzz_z", "Buzz Z", "News volume z-score vs 90-day mean.", _SE, "", "neutral"),
-    _f("surprise_z", "Surprise Z", "Sentiment surprise z-score.", _SE, "", "better"),
-]}
+FIELDS: dict[str, FieldMeta] = {
+    f.id: f
+    for f in [
+        # --- Price / returns ---
+        _f("price", "Price", "Latest close price (USD).", _P, "USD", "neutral"),
+        _f("pct_chg_1d", "1D %", "1-day price return.", _P, "%", "neutral"),
+        _f("pct_chg_1w", "1W %", "5-session price return.", _P, "%", "neutral"),
+        _f("pct_chg_1m", "1M %", "21-session price return.", _P, "%", "neutral"),
+        _f("pct_chg_3m", "3M %", "63-session price return.", _P, "%", "neutral"),
+        _f("pct_chg_ytd", "YTD %", "Year-to-date price return.", _P, "%", "neutral"),
+        _f("pct_chg_1y", "1Y %", "252-session price return.", _P, "%", "neutral"),
+        # --- Volume ---
+        _f("volume", "Volume", "Last session's traded volume.", _V, "", "neutral"),
+        _f("avg_vol_20d", "Avg Vol 20D", "20-day average daily volume.", _V, "", "neutral"),
+        _f("volume_ratio", "Vol Ratio", "Volume / 20-day average.", _V, "x", "neutral"),
+        # --- Market cap ---
+        _f("mkt_cap", "Market Cap", "Market capitalisation (USD).", _ME, "USD", "neutral"),
+        # --- Technicals ---
+        _f("rsi_14", "RSI 14", "14-period RSI (0-100).", _T, "", "neutral"),
+        _f("beta", "Beta", "2-year weekly beta vs SPY.", _T, "", "neutral"),
+        # --- Fundamentals ---
+        _f("revenue_ttm", "Revenue TTM", "Trailing 12-month revenue (USD).", _FU, "USD", "better"),
+        _f("gross_margin", "Gross Margin", "Gross profit / revenue (TTM).", _FU, "%", "better"),
+        _f(
+            "operating_margin",
+            "Op. Margin",
+            "Operating income / revenue (TTM).",
+            _FU,
+            "%",
+            "better",
+        ),
+        _f("net_margin", "Net Margin", "Net income / revenue (TTM).", _FU, "%", "better"),
+        _f("roe", "ROE", "Net income / total equity (TTM).", _FU, "%", "better"),
+        _f("roa", "ROA", "Net income / total assets (TTM).", _FU, "%", "better"),
+        _f("debt_equity", "Debt/Equity", "(Short + long-term debt) / equity.", _FU, "x", "worse"),
+        _f("quick_ratio", "Quick Ratio", "(Current assets - inventory) / CL.", _FU, "x", "better"),
+        # --- Valuation ---
+        _f("pe_ttm", "P/E TTM", "Price / TTM EPS.", _VA, "x", "worse"),
+        _f("ev_ebitda", "EV/EBITDA", "Enterprise value / EBITDA (TTM).", _VA, "x", "worse"),
+        _f("ps_ttm", "P/S TTM", "Market cap / TTM revenue.", _VA, "x", "worse"),
+        _f("pb", "P/B", "Market cap / book value.", _VA, "x", "worse"),
+        _f("fcf_yield", "FCF Yield", "Free cash flow / market cap (TTM).", _VA, "%", "better"),
+        _f("div_yield", "Div. Yield", "Dividends / market cap (TTM).", _VA, "%", "neutral"),
+        # --- Factor percentiles ---
+        _f("momentum_pct", "Momentum %ile", "Momentum factor percentile.", _FA, "score", "better"),
+        _f(
+            "low_vol_pct",
+            "Low-Vol %ile",
+            "Low-volatility factor percentile.",
+            _FA,
+            "score",
+            "better",
+        ),
+        _f(
+            "size_pct",
+            "Size %ile",
+            "Size factor percentile (small = high).",
+            _FA,
+            "score",
+            "better",
+        ),
+        _f("value_pct", "Value %ile", "Value factor percentile.", _FA, "score", "better"),
+        _f("quality_pct", "Quality %ile", "Quality factor percentile.", _FA, "score", "better"),
+        _f("growth_pct", "Growth %ile", "Growth factor percentile.", _FA, "score", "better"),
+        _f("cerno_score", "Cerno Score", "Composite 0-100 Cerno score.", _FA, "score", "better"),
+        # --- Sentiment ---
+        _f(
+            "sentiment_score",
+            "Sentiment",
+            "News sentiment mean (-1..1, 30 days).",
+            _SE,
+            "",
+            "better",
+        ),
+        _f("buzz_z", "Buzz Z", "News volume z-score vs 90-day mean.", _SE, "", "neutral"),
+        _f("surprise_z", "Surprise Z", "Sentiment surprise z-score.", _SE, "", "better"),
+    ]
+}
 
 # Fields allowed in filter expressions (exclude display-only meta fields like `name`)
 _SAFE_FIELDS: frozenset[str] = frozenset(FIELDS)
@@ -134,10 +165,10 @@ class ParseError(ValueError):
 
 _TOK = re.compile(
     r"\s*(?:"
-    r"(>=|<=|!=|[=<>])"       # operators (longest first)
+    r"(>=|<=|!=|[=<>])"  # operators (longest first)
     r"|([A-Za-z_][A-Za-z0-9_]*)"  # identifiers / keywords
-    r"|(-?[0-9]+(?:\.[0-9]*)?)"   # numbers
-    r"|\(()\)?"                # parens (not used but accepted)
+    r"|(-?[0-9]+(?:\.[0-9]*)?)"  # numbers
+    r"|\(()\)?"  # parens (not used but accepted)
     r")\s*",
     re.ASCII,
 )
@@ -551,6 +582,7 @@ def refresh_screen_table(duck: DuckDB) -> int:
 # Run screen (SC-2 / SC-3 / SC-4)
 # ---------------------------------------------------------------------------
 
+
 @dataclass(slots=True)
 class ScreenRow:
     ticker: str
@@ -597,16 +629,47 @@ class ScreenRow:
 
 
 _ROW_COLS = [
-    "ticker", "name", "sector", "industry",
-    "price", "pct_chg_1d", "pct_chg_1w", "pct_chg_1m", "pct_chg_3m", "pct_chg_ytd", "pct_chg_1y",
-    "volume", "avg_vol_20d", "volume_ratio", "mkt_cap",
-    "rsi_14", "beta",
-    "revenue_ttm", "gross_margin", "operating_margin", "net_margin",
-    "roe", "roa", "debt_equity", "quick_ratio",
-    "pe_ttm", "ev_ebitda", "ps_ttm", "pb", "fcf_yield", "div_yield",
-    "momentum_pct", "low_vol_pct", "size_pct", "value_pct",
-    "quality_pct", "growth_pct", "cerno_score",
-    "sentiment_score", "buzz_z", "surprise_z",
+    "ticker",
+    "name",
+    "sector",
+    "industry",
+    "price",
+    "pct_chg_1d",
+    "pct_chg_1w",
+    "pct_chg_1m",
+    "pct_chg_3m",
+    "pct_chg_ytd",
+    "pct_chg_1y",
+    "volume",
+    "avg_vol_20d",
+    "volume_ratio",
+    "mkt_cap",
+    "rsi_14",
+    "beta",
+    "revenue_ttm",
+    "gross_margin",
+    "operating_margin",
+    "net_margin",
+    "roe",
+    "roa",
+    "debt_equity",
+    "quick_ratio",
+    "pe_ttm",
+    "ev_ebitda",
+    "ps_ttm",
+    "pb",
+    "fcf_yield",
+    "div_yield",
+    "momentum_pct",
+    "low_vol_pct",
+    "size_pct",
+    "value_pct",
+    "quality_pct",
+    "growth_pct",
+    "cerno_score",
+    "sentiment_score",
+    "buzz_z",
+    "surprise_z",
 ]
 _ROW_COLS_SET: frozenset[str] = frozenset(_ROW_COLS)
 
@@ -652,9 +715,7 @@ def run_screen(
 
     sel_cols = ", ".join(f"sr.{c}" for c in _ROW_COLS)
 
-    count_sql = (
-        f"SELECT COUNT(*) FROM screen_row sr {uni_join_sql} {full_where}"  # noqa: S608
-    )
+    count_sql = f"SELECT COUNT(*) FROM screen_row sr {uni_join_sql} {full_where}"  # noqa: S608
     query_sql = (
         f"SELECT {sel_cols} FROM screen_row sr {uni_join_sql} {full_where}"  # noqa: S608
         f" ORDER BY sr.{sort_col} {direction}"
@@ -673,6 +734,7 @@ def run_screen(
 # ---------------------------------------------------------------------------
 # Presets (SC-5)
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True, slots=True)
 class Preset:
@@ -732,9 +794,7 @@ def screen_coverage(duck: DuckDB) -> tuple[int, int]:
 def refreshed_at(duck: DuckDB) -> datetime | None:
     """Return the most recent refresh timestamp from screen_row."""
     with duck.cursor() as cur:
-        row = cur.execute(
-            "SELECT MAX(refreshed_at) FROM screen_row"
-        ).fetchone()
+        row = cur.execute("SELECT MAX(refreshed_at) FROM screen_row").fetchone()
     if row and row[0] is not None:
         ts: datetime = row[0]
         return ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts

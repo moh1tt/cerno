@@ -72,11 +72,7 @@ export function useEgoGraph(
   });
 }
 
-export function useGraphTable(
-  tickerOrId: string,
-  sortBy = "confidence",
-  sortDesc = true,
-) {
+export function useGraphTable(tickerOrId: string, sortBy = "confidence", sortDesc = true) {
   return useQuery({
     queryKey: ["graph", "table", tickerOrId, sortBy, sortDesc],
     queryFn: async () => {
@@ -109,11 +105,7 @@ export function useGraphExposure(tickerOrId: string) {
   });
 }
 
-export function useSimulateShock(
-  tickerOrId: string,
-  shockPct: number,
-  lookbackDays = 5,
-) {
+export function useSimulateShock(tickerOrId: string, shockPct: number, lookbackDays = 5) {
   return useQuery({
     queryKey: ["graph", "shock", tickerOrId, shockPct, lookbackDays],
     queryFn: async () => {

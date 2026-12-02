@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { type UseQueryResult } from "@tanstack/react-query";
 
-import {
-  CapabilityGate,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-  type GateProvider,
-  cn,
-} from "@cerno/ui";
+import { CapabilityGate, EmptyState, ErrorState, Skeleton, type GateProvider, cn } from "@cerno/ui";
 
 import type { NewsFeed, NewsItem } from "../lib/api/use-news";
 import { StoryCard } from "./story-card";

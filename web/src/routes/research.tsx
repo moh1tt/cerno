@@ -23,9 +23,7 @@ function ResearchPage() {
   const [activeList, setActiveList] = useState<string | null>(null);
 
   const filteredSymbols =
-    activeList == null
-      ? allSymbols
-      : (lists.find((l) => l.id === activeList)?.symbols ?? []);
+    activeList == null ? allSymbols : (lists.find((l) => l.id === activeList)?.symbols ?? []);
 
   const feedQuery = useNewsFeed(filteredSymbols, { limit: 150 });
   const caps = useCapabilities();

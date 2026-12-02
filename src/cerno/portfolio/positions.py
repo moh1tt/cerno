@@ -32,8 +32,8 @@ class Position:
 @dataclass
 class LedgerResult:
     positions: dict[str, Position]  # symbol → Position (open only)
-    closed: dict[str, Position]     # symbol → closed position (realized P&L only)
-    cash_balance: float             # net cash deposited / withdrawn
+    closed: dict[str, Position]  # symbol → closed position (realized P&L only)
+    cash_balance: float  # net cash deposited / withdrawn
     total_realized_pnl: float
     total_dividends: float
     first_date: datetime | None
@@ -44,9 +44,13 @@ def compute_positions(txns: Sequence[Txn]) -> LedgerResult:
     """Compute open positions and realized P&L from an ordered transaction list."""
     if not txns:
         return LedgerResult(
-            positions={}, closed={}, cash_balance=0.0,
-            total_realized_pnl=0.0, total_dividends=0.0,
-            first_date=None, last_date=None,
+            positions={},
+            closed={},
+            cash_balance=0.0,
+            total_realized_pnl=0.0,
+            total_dividends=0.0,
+            first_date=None,
+            last_date=None,
         )
 
     all_positions: dict[str, Position] = {}

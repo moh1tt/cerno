@@ -21,11 +21,18 @@ ParsedRow = dict[str, Any]
 # ---------------------------------------------------------------------------
 
 _KIND_MAP = {
-    "buy": "buy", "bought": "buy", "purchase": "buy",
-    "sell": "sell", "sold": "sell",
-    "div": "dividend", "dividend": "dividend", "reinvestment": "dividend",
+    "buy": "buy",
+    "bought": "buy",
+    "purchase": "buy",
+    "sell": "sell",
+    "sold": "sell",
+    "div": "dividend",
+    "dividend": "dividend",
+    "reinvestment": "dividend",
     "split": "split",
-    "deposit": "cash", "withdrawal": "cash", "cash": "cash",
+    "deposit": "cash",
+    "withdrawal": "cash",
+    "cash": "cash",
 }
 
 
@@ -52,12 +59,12 @@ def _clean_num(raw: str) -> float:
 
 # Column aliases for the generic preset.
 _FIELD_ALIASES: dict[str, list[str]] = {
-    "symbol":     ["symbol", "ticker", "security"],
-    "kind":       ["action", "type", "transaction type", "trans type", "kind"],
+    "symbol": ["symbol", "ticker", "security"],
+    "kind": ["action", "type", "transaction type", "trans type", "kind"],
     "trade_date": ["date", "trade date", "settlement date", "run date"],
-    "quantity":   ["quantity", "shares", "qty", "units"],
-    "price":      ["price", "unit price", "execution price", "trade price"],
-    "fees":       ["fees", "commission", "fee"],
+    "quantity": ["quantity", "shares", "qty", "units"],
+    "price": ["price", "unit price", "execution price", "trade price"],
+    "fees": ["fees", "commission", "fee"],
 }
 
 
@@ -106,16 +113,23 @@ def _parse_generic(reader: csv.DictReader[str]) -> list[ParsedRow]:
         except ValueError:
             fees = 0.0
         kind = _norm_kind(get("kind", "buy"))
-        rows.append({
-            "symbol": symbol, "kind": kind, "trade_date": trade_date,
-            "quantity": abs(qty), "price": abs(price), "fees": abs(fees),
-        })
+        rows.append(
+            {
+                "symbol": symbol,
+                "kind": kind,
+                "trade_date": trade_date,
+                "quantity": abs(qty),
+                "price": abs(price),
+                "fees": abs(fees),
+            }
+        )
     return rows
 
 
 # ---------------------------------------------------------------------------
 # Fidelity preset
 # ---------------------------------------------------------------------------
+
 
 def _parse_fidelity(reader: csv.DictReader[str]) -> list[ParsedRow]:
     rows: list[ParsedRow] = []
@@ -142,16 +156,23 @@ def _parse_fidelity(reader: csv.DictReader[str]) -> list[ParsedRow]:
             fees = abs(_clean_num(raw.get("Commission ($)") or raw.get("Commission") or "0"))
         except ValueError:
             fees = 0.0
-        rows.append({
-            "symbol": symbol, "kind": kind, "trade_date": trade_date,
-            "quantity": qty, "price": price, "fees": fees,
-        })
+        rows.append(
+            {
+                "symbol": symbol,
+                "kind": kind,
+                "trade_date": trade_date,
+                "quantity": qty,
+                "price": price,
+                "fees": fees,
+            }
+        )
     return rows
 
 
 # ---------------------------------------------------------------------------
 # Schwab preset
 # ---------------------------------------------------------------------------
+
 
 def _parse_schwab(reader: csv.DictReader[str]) -> list[ParsedRow]:
     rows: list[ParsedRow] = []
@@ -178,16 +199,23 @@ def _parse_schwab(reader: csv.DictReader[str]) -> list[ParsedRow]:
             fees = abs(_clean_num(raw.get("Fees & Comm") or raw.get("Commission") or "0"))
         except ValueError:
             fees = 0.0
-        rows.append({
-            "symbol": symbol, "kind": kind, "trade_date": trade_date,
-            "quantity": qty, "price": price, "fees": fees,
-        })
+        rows.append(
+            {
+                "symbol": symbol,
+                "kind": kind,
+                "trade_date": trade_date,
+                "quantity": qty,
+                "price": price,
+                "fees": fees,
+            }
+        )
     return rows
 
 
 # ---------------------------------------------------------------------------
 # IBKR preset
 # ---------------------------------------------------------------------------
+
 
 def _parse_ibkr(reader: csv.DictReader[str]) -> list[ParsedRow]:
     rows: list[ParsedRow] = []
@@ -218,10 +246,16 @@ def _parse_ibkr(reader: csv.DictReader[str]) -> list[ParsedRow]:
             fees = abs(_clean_num(raw.get("Comm/Fee") or raw.get("Commission") or "0"))
         except ValueError:
             fees = 0.0
-        rows.append({
-            "symbol": symbol, "kind": kind, "trade_date": trade_date,
-            "quantity": qty, "price": price, "fees": fees,
-        })
+        rows.append(
+            {
+                "symbol": symbol,
+                "kind": kind,
+                "trade_date": trade_date,
+                "quantity": qty,
+                "price": price,
+                "fees": fees,
+            }
+        )
     return rows
 
 

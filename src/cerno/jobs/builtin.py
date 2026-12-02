@@ -19,6 +19,7 @@ from cerno.jobs import (
     factor,
     filings,
     fundamentals,
+    graph_compose,
     identify,
     intraday,
     market,
@@ -27,7 +28,6 @@ from cerno.jobs import (
 )
 from cerno.jobs import (
     graph as graph_job,
-    graph_compose,
 )
 from cerno.jobs.tracker import JobDefinition, JobHandle, JobInfo, JobState, JobTracker
 from cerno.jobs.universe import (
@@ -919,7 +919,8 @@ def backfill_factors(storage: Storage) -> JobDefinition:
         async for done, total, as_of in factor.backfill_factor_scores(storage):
             total_rows += 0  # rows counted inside generator; we just track progress
             await handle.progress(
-                done, total,
+                done,
+                total,
                 message=f"Computing {as_of} ({done}/{total} dates)",
             )
         # Re-tally by running today's scores one more time and returning summary

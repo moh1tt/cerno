@@ -47,12 +47,8 @@ export function ConcentrationPanel({ ticker }: { ticker: string }) {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold">
-                  {KIND_LABEL[f.kind] ?? f.kind}
-                </p>
-                {f.entity_name && (
-                  <p className="mt-0.5 text-sm opacity-80">{f.entity_name}</p>
-                )}
+                <p className="text-sm font-semibold">{KIND_LABEL[f.kind] ?? f.kind}</p>
+                {f.entity_name && <p className="mt-0.5 text-sm opacity-80">{f.entity_name}</p>}
                 <p className="mt-1 text-xs opacity-70">{f.metric}</p>
               </div>
               <span

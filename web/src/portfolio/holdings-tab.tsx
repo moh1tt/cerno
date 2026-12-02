@@ -4,7 +4,12 @@ import { useState } from "react";
 
 import { DeltaBadge, EmptyState, ErrorState, Skeleton, cn } from "@cerno/ui";
 
-import { type PositionRow, type TxnIn, useAddTransaction, usePositions } from "../lib/api/use-portfolio";
+import {
+  type PositionRow,
+  type TxnIn,
+  useAddTransaction,
+  usePositions,
+} from "../lib/api/use-portfolio";
 
 // ── Add trade modal ───────────────────────────────────────────────────────────
 
@@ -20,15 +25,11 @@ function AddTradeModal({ portfolioId, onClose }: { portfolioId: number; onClose:
   });
   const mutation = useAddTransaction(portfolioId);
 
-  const set = (k: keyof TxnIn, v: string | number) =>
-    setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof TxnIn, v: string | number) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    mutation.mutate(
-      { ...form, symbol: form.symbol.toUpperCase() },
-      { onSuccess: onClose },
-    );
+    mutation.mutate({ ...form, symbol: form.symbol.toUpperCase() }, { onSuccess: onClose });
   };
 
   return (
@@ -121,7 +122,11 @@ function AddTradeModal({ portfolioId, onClose }: { portfolioId: number; onClose:
             <p className="text-micro text-down">Failed to save. Check the values and try again.</p>
           )}
           <div className="mt-1 flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded px-3 py-1.5 text-dense text-secondary hover:text-primary">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded px-3 py-1.5 text-dense text-secondary hover:text-primary"
+            >
               Cancel
             </button>
             <button
@@ -248,8 +253,15 @@ export function HoldingsTab({ portfolioId }: { portfolioId: number }) {
             <thead>
               <tr className="border-b border-subtle bg-surface-secondary">
                 {[
-                  "Symbol", "Qty", "Price", "Mkt Value", "Avg Cost",
-                  "Cost Basis", "Unrealized", "Unreal %", "Realized",
+                  "Symbol",
+                  "Qty",
+                  "Price",
+                  "Mkt Value",
+                  "Avg Cost",
+                  "Cost Basis",
+                  "Unrealized",
+                  "Unreal %",
+                  "Realized",
                 ].map((h) => (
                   <th
                     key={h}

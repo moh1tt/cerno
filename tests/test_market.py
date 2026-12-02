@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,6 @@ from cerno.quant.market import (
 )
 from cerno.storage import Storage, open_storage
 from cerno.storage.duck import DuckDB
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -70,14 +69,26 @@ def _seed_security(duck: DuckDB, ticker: str = "AAPL", sector: str = "tech") -> 
         # 300 days of synthetic prices: monotonically increasing so we can test returns
         base = date(2025, 1, 2)
         for i in range(300):
-            d = base.replace(day=1) if False else date(2025 + i // 365, 1 + (i % 365) // 30, max(1, (i % 30) + 1))
+            (
+                base.replace(day=1)
+                if False
+                else date(2025 + i // 365, 1 + (i % 365) // 30, max(1, (i % 30) + 1))
+            )
             try:
                 price = 100.0 + i * 0.1
                 cur.execute(
                     "INSERT OR IGNORE INTO bar_1d (security_id, date, o, h, l, c, v, provider) "
                     "VALUES (?, ?, ?, ?, ?, ?, ?, 'demo')",
-                    [f"S_{ticker}", date(2025, 1, 1) + __import__("datetime").timedelta(days=i),
-                     price, price * 1.01, price * 0.99, price, 1_000_000, "demo"],
+                    [
+                        f"S_{ticker}",
+                        date(2025, 1, 1) + __import__("datetime").timedelta(days=i),
+                        price,
+                        price * 1.01,
+                        price * 0.99,
+                        price,
+                        1_000_000,
+                        "demo",
+                    ],
                 )
             except Exception:
                 pass
@@ -98,6 +109,7 @@ def _seed_simple_bars(
             [f"S_{ticker}", f"I_{ticker}", ticker],
         )
         import datetime as dt
+
         for i in range(n):
             d = dt.date(2025, 1, 2) + dt.timedelta(days=i)
             p = 100.0 + i * 0.5

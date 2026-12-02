@@ -65,7 +65,13 @@ const SUB_VIEWS: { id: SubView; label: string }[] = [
 // Direction tabs
 // ---------------------------------------------------------------------------
 
-function DirectionTabs({ value, onChange }: { value: Direction; onChange: (d: Direction) => void }) {
+function DirectionTabs({
+  value,
+  onChange,
+}: {
+  value: Direction;
+  onChange: (d: Direction) => void;
+}) {
   const opts: { id: Direction; label: string }[] = [
     { id: "both", label: "All" },
     { id: "upstream", label: "Suppliers" },
@@ -95,29 +101,44 @@ function DirectionTabs({ value, onChange }: { value: Direction; onChange: (d: Di
 // Quick stats strip for the selected node
 // ---------------------------------------------------------------------------
 
-function NodeStats({ data, centerId }: { data: NonNullable<ReturnType<typeof useEgoGraph>["data"]>; centerId: string }) {
-  const suppliers  = data.edges.filter((e) => e.dst === centerId && e.type === "SUPPLIES").length;
-  const customers  = data.edges.filter((e) => e.src === centerId && e.type === "SUPPLIES").length;
-  const competes   = data.edges.filter((e) => e.type === "COMPETES_WITH").length;
-  const partners   = data.edges.filter((e) => e.type === "PARTNERS_WITH").length;
-  const total      = data.nodes.length;
+function NodeStats({
+  data,
+  centerId,
+}: {
+  data: NonNullable<ReturnType<typeof useEgoGraph>["data"]>;
+  centerId: string;
+}) {
+  const suppliers = data.edges.filter((e) => e.dst === centerId && e.type === "SUPPLIES").length;
+  const customers = data.edges.filter((e) => e.src === centerId && e.type === "SUPPLIES").length;
+  const competes = data.edges.filter((e) => e.type === "COMPETES_WITH").length;
+  const partners = data.edges.filter((e) => e.type === "PARTNERS_WITH").length;
+  const total = data.nodes.length;
 
   const stats = [
-    suppliers  > 0 && { label: "Suppliers",   count: suppliers,  cls: "text-[#4ade80]" },
-    customers  > 0 && { label: "Customers",   count: customers,  cls: "text-[#60a5fa]" },
-    competes   > 0 && { label: "Competes",    count: competes,   cls: "text-[#f87171]" },
-    partners   > 0 && { label: "Partners",    count: partners,   cls: "text-[#38bdf8]" },
-    total      > 0 && { label: "Total links", count: total,      cls: "text-secondary"  },
+    suppliers > 0 && { label: "Suppliers", count: suppliers, cls: "text-[#4ade80]" },
+    customers > 0 && { label: "Customers", count: customers, cls: "text-[#60a5fa]" },
+    competes > 0 && { label: "Competes", count: competes, cls: "text-[#f87171]" },
+    partners > 0 && { label: "Partners", count: partners, cls: "text-[#38bdf8]" },
+    total > 0 && { label: "Total links", count: total, cls: "text-secondary" },
   ].filter(Boolean) as { label: string; count: number; cls: string }[];
 
   if (!stats.length) return null;
 
   return (
-    <div className={cn("grid shrink-0 divide-x divide-subtle border-b border-subtle", `grid-cols-${stats.length}`)}>
+    <div
+      className={cn(
+        "grid shrink-0 divide-x divide-subtle border-b border-subtle",
+        `grid-cols-${stats.length}`,
+      )}
+    >
       {stats.map((s) => (
         <div key={s.label} className="flex flex-col items-center gap-0.5 py-3">
-          <span className={cn("text-xl font-bold tabular-nums leading-none", s.cls)}>{s.count}</span>
-          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-tertiary">{s.label}</span>
+          <span className={cn("text-xl font-bold tabular-nums leading-none", s.cls)}>
+            {s.count}
+          </span>
+          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-tertiary">
+            {s.label}
+          </span>
         </div>
       ))}
     </div>
@@ -132,7 +153,7 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
   const [view, setView] = useState<SubView>("table");
   const [direction, setDirection] = useState<Direction>("both");
 
-  const ticker     = node.ticker ?? "";
+  const ticker = node.ticker ?? "";
   const tableQuery = useGraphTable(ticker);
 
   return (
@@ -144,9 +165,7 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
             <p className="font-mono text-lg font-bold leading-tight text-brand">{node.ticker}</p>
           ) : null}
           <p className="mt-0.5 text-sm text-primary leading-snug">{node.name}</p>
-          {node.country && (
-            <p className="mt-0.5 text-xs text-tertiary">{node.country}</p>
-          )}
+          {node.country && <p className="mt-0.5 text-xs text-tertiary">{node.country}</p>}
         </div>
         <button
           onClick={onClose}
@@ -172,9 +191,7 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
               className={cn(
                 "-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-xs font-medium",
                 "whitespace-nowrap transition-colors",
-                view === v.id
-                  ? "border-brand text-primary"
-                  : "text-secondary hover:text-primary",
+                view === v.id ? "border-brand text-primary" : "text-secondary hover:text-primary",
               )}
             >
               {v.label}
@@ -184,8 +201,14 @@ function NodePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) 
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {view === "table"         && <GraphTableView rows={tableQuery.data?.rows ?? []} loading={tableQuery.isLoading} ticker={ticker} />}
-        {view === "exposure"      && <ExposureView ticker={ticker} />}
+        {view === "table" && (
+          <GraphTableView
+            rows={tableQuery.data?.rows ?? []}
+            loading={tableQuery.isLoading}
+            ticker={ticker}
+          />
+        )}
+        {view === "exposure" && <ExposureView ticker={ticker} />}
         {view === "concentration" && <ConcentrationPanel ticker={ticker} />}
       </div>
     </div>
@@ -230,8 +253,8 @@ function usePanelResize(defaultWidth = PANEL_DEFAULT) {
 }
 
 export function GraphPage() {
-  const statsQuery      = useGraphStats();
-  const fullGraphQuery  = useFullGraph();
+  const statsQuery = useGraphStats();
+  const fullGraphQuery = useFullGraph();
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<GraphEdge | null>(null);
   const { width: panelWidth, onMouseDown: onResizeMouseDown } = usePanelResize();
@@ -249,10 +272,12 @@ export function GraphPage() {
       return data;
     },
     onSuccess: (job) =>
-      qc.setQueryData<JobInfo[]>(["jobs"], (old) => (old ? upsertJob(old, job as JobInfo) : [job as JobInfo])),
+      qc.setQueryData<JobInfo[]>(["jobs"], (old) =>
+        old ? upsertJob(old, job as JobInfo) : [job as JobInfo],
+      ),
   });
 
-  const stats     = statsQuery.data;
+  const stats = statsQuery.data;
   const noDataset = !statsQuery.isLoading && stats?.entities === 0;
 
   // Top-3 most-connected nodes shown as quick-pick chips in toolbar
@@ -381,21 +406,33 @@ export function GraphPage() {
 
         {/* Node detail panel */}
         {selectedNode && (
-          <div className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface" style={{ width: panelWidth }}>
+          <div
+            className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
+            style={{ width: panelWidth }}
+          >
             {/* drag handle */}
             <div
               onMouseDown={onResizeMouseDown}
               className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"
             />
             <div className="flex-1 overflow-y-auto">
-              <NodePanel node={selectedNode} onClose={() => { setSelectedNode(null); setSelectedEdge(null); }} />
+              <NodePanel
+                node={selectedNode}
+                onClose={() => {
+                  setSelectedNode(null);
+                  setSelectedEdge(null);
+                }}
+              />
             </div>
           </div>
         )}
 
         {/* Edge evidence panel (when edge clicked without a node selected) */}
         {selectedEdge && !selectedNode && (
-          <div className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface" style={{ width: panelWidth }}>
+          <div
+            className="relative flex shrink-0 overflow-hidden border-l border-subtle bg-surface"
+            style={{ width: panelWidth }}
+          >
             <div
               onMouseDown={onResizeMouseDown}
               className="absolute left-0 top-0 h-full w-1 cursor-col-resize hover:bg-brand/40 active:bg-brand/60 transition-colors z-10"

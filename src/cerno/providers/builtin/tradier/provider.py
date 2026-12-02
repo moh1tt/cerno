@@ -101,7 +101,7 @@ class TradierProvider(Provider):
         raw = body.get("expirations") if isinstance(body, dict) else None
         dates_raw = raw.get("date", []) if isinstance(raw, dict) else []
         result: list[date] = []
-        for d in (dates_raw if isinstance(dates_raw, list) else [dates_raw]):
+        for d in dates_raw if isinstance(dates_raw, list) else [dates_raw]:
             with contextlib.suppress(ValueError, TypeError):
                 result.append(date.fromisoformat(d))
         return sorted(result)
@@ -151,26 +151,28 @@ class TradierProvider(Provider):
             bid = r.get("bid")
             ask = r.get("ask")
             mid = ((bid or 0) + (ask or 0)) / 2 if bid is not None and ask is not None else None
-            contracts.append(OptionContract(
-                symbol=r.get("symbol", ""),
-                underlying=req.underlying.upper(),
-                expiration=expiry,
-                strike=float(r.get("strike", 0)),
-                option_type=otype,
-                last=r.get("last"),
-                bid=bid,
-                ask=ask,
-                mid=mid,
-                volume=r.get("volume"),
-                open_interest=oi,
-                iv=greeks.get("smv_vol") or r.get("iv"),
-                delta=greeks.get("delta"),
-                gamma=greeks.get("gamma"),
-                theta=greeks.get("theta"),
-                vega=greeks.get("vega"),
-                rho=greeks.get("rho"),
-                itm=r.get("in_the_money"),
-                fetched_at=now,
-                provider=self.id,
-            ))
+            contracts.append(
+                OptionContract(
+                    symbol=r.get("symbol", ""),
+                    underlying=req.underlying.upper(),
+                    expiration=expiry,
+                    strike=float(r.get("strike", 0)),
+                    option_type=otype,
+                    last=r.get("last"),
+                    bid=bid,
+                    ask=ask,
+                    mid=mid,
+                    volume=r.get("volume"),
+                    open_interest=oi,
+                    iv=greeks.get("smv_vol") or r.get("iv"),
+                    delta=greeks.get("delta"),
+                    gamma=greeks.get("gamma"),
+                    theta=greeks.get("theta"),
+                    vega=greeks.get("vega"),
+                    rho=greeks.get("rho"),
+                    itm=r.get("in_the_money"),
+                    fetched_at=now,
+                    provider=self.id,
+                )
+            )
         return contracts

@@ -160,32 +160,49 @@ NEEDS_MACRO = [Capability.MACRO_SERIES]
 
 def _tile_out(t: HeatmapTile) -> HeatmapTileOut:
     return HeatmapTileOut(
-        ticker=t.ticker, name=t.name, sector=t.sector, industry=t.industry,
-        price=t.price, pct_chg=t.pct_chg, mkt_cap=t.mkt_cap,
+        ticker=t.ticker,
+        name=t.name,
+        sector=t.sector,
+        industry=t.industry,
+        price=t.price,
+        pct_chg=t.pct_chg,
+        mkt_cap=t.mkt_cap,
     )
 
 
 def _mover_out(m: MoverRow) -> MoverOut:
     vol_ratio = (m.volume / m.adv) if m.volume and m.adv and m.adv > 0 else None
     return MoverOut(
-        ticker=m.ticker, name=m.name, sector=m.sector,
-        price=m.price, pct_chg=m.pct_chg, volume=m.volume, volume_ratio=vol_ratio,
+        ticker=m.ticker,
+        name=m.name,
+        sector=m.sector,
+        price=m.price,
+        pct_chg=m.pct_chg,
+        volume=m.volume,
+        volume_ratio=vol_ratio,
     )
 
 
 def _sector_perf_out(s: SectorPerfRow) -> SectorPerfOut:
     return SectorPerfOut(
-        sector_id=s.sector_id, sector_name=s.sector_name,
-        ret_1d=s.ret_1d, ret_1w=s.ret_1w, ret_1m=s.ret_1m,
-        ret_3m=s.ret_3m, ret_ytd=s.ret_ytd, ret_1y=s.ret_1y,
+        sector_id=s.sector_id,
+        sector_name=s.sector_name,
+        ret_1d=s.ret_1d,
+        ret_1w=s.ret_1w,
+        ret_1m=s.ret_1m,
+        ret_3m=s.ret_3m,
+        ret_ytd=s.ret_ytd,
+        ret_1y=s.ret_1y,
     )
 
 
 def _rrg_sector_out(s: RRGSector) -> RRGSectorOut:
     return RRGSectorOut(
-        sector_id=s.sector_id, sector_name=s.sector_name,
-        tail=[RRGPointOut(week=p.week, rs_ratio=p.rs_ratio, rs_momentum=p.rs_momentum)
-              for p in s.tail],
+        sector_id=s.sector_id,
+        sector_name=s.sector_name,
+        tail=[
+            RRGPointOut(week=p.week, rs_ratio=p.rs_ratio, rs_momentum=p.rs_momentum) for p in s.tail
+        ],
     )
 
 

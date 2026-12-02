@@ -26,17 +26,24 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "earnings_beat",
         "Earnings beat",
-        re.compile(r"\b(beat|beats|topped|exceeded|surpassed)\b.*\b(earn|eps|estimate|expectation)", re.I),  # noqa: E501
+        re.compile(
+            r"\b(beat|beats|topped|exceeded|surpassed)\b.*\b(earn|eps|estimate|expectation)", re.I
+        ),
     ),
     (
         "earnings_miss",
         "Earnings miss",
-        re.compile(r"\b(miss|misses|missed|below|disappoint)\b.*\b(earn|eps|estimate|expectation)", re.I),  # noqa: E501
+        re.compile(
+            r"\b(miss|misses|missed|below|disappoint)\b.*\b(earn|eps|estimate|expectation)", re.I
+        ),
     ),
     (
         "earnings_results",
         "Earnings results",
-        re.compile(r"\b(earn|quarterly\s+result|q[1-4]\s+result|annual\s+result|full.year\s+result)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(earn|quarterly\s+result|q[1-4]\s+result|annual\s+result|full.year\s+result)\b",
+            re.I,
+        ),
     ),
     (
         "guidance_raised",
@@ -46,7 +53,9 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "guidance_cut",
         "Guidance cut",
-        re.compile(r"\b(cut|lower|reduc|slash)\w*\b.{0,30}\b(guid|outlook|forecast|target)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(cut|lower|reduc|slash)\w*\b.{0,30}\b(guid|outlook|forecast|target)\b", re.I
+        ),
     ),
     (
         "analyst_upgrade",
@@ -56,7 +65,9 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "analyst_downgrade",
         "Analyst downgrade",
-        re.compile(r"\b(downgrad\w*|underperform|underweight|sell\s+rating|reduc\w*.*hold)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(downgrad\w*|underperform|underweight|sell\s+rating|reduc\w*.*hold)\b", re.I
+        ),
     ),
     (
         "price_target_raised",
@@ -76,7 +87,10 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "offering",
         "Stock offering",
-        re.compile(r"\b(public\s+offer|secondary\s+offer|share\s+offer|prices\s+shares|stock\s+offer|ipo)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(public\s+offer|secondary\s+offer|share\s+offer|prices\s+shares|stock\s+offer|ipo)\b",
+            re.I,
+        ),
     ),
     (
         "buyback",
@@ -86,22 +100,32 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "dividend_change",
         "Dividend change",
-        re.compile(r"\b(dividend|div\b).{0,20}\b(rais|increas|cut|slash|initiat|declar|suspend)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(dividend|div\b).{0,20}\b(rais|increas|cut|slash|initiat|declar|suspend)\b", re.I
+        ),
     ),
     (
         "executive_change",
         "Executive change",
-        re.compile(r"\b(appoint|names|hire|resig|depart|replac|step\s+down)\b.{0,30}\b(ceo|cfo|cto|president|chair|officer|direct)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(appoint|names|hire|resig|depart|replac|step\s+down)\b.{0,30}\b(ceo|cfo|cto|president|chair|officer|direct)\b",
+            re.I,
+        ),
     ),
     (
         "product_launch",
         "Product launch",
-        re.compile(r"\b(launch|introduc|unveil|announc|releas).{0,20}\b(product|service|platform|chip|model|device)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(launch|introduc|unveil|announc|releas).{0,20}\b(product|service|platform|chip|model|device)\b",
+            re.I,
+        ),
     ),
     (
         "regulatory",
         "Regulatory action",
-        re.compile(r"\b(regulat|sec\b|ftc\b|doj\b|antitrust|fine|penalty|settlement|investig)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(regulat|sec\b|ftc\b|doj\b|antitrust|fine|penalty|settlement|investig)\b", re.I
+        ),
     ),
     (
         "legal",
@@ -111,12 +135,16 @@ _EVENT_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "cyber_incident",
         "Cyber incident",
-        re.compile(r"\b(cyber|ransomware|data.breach|hack|data.leak|cybersecurity.incident)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(cyber|ransomware|data.breach|hack|data.leak|cybersecurity.incident)\b", re.I
+        ),
     ),
     (
         "contract_win",
         "Contract win",
-        re.compile(r"\b(win|wins|won|award|awarded).{0,20}\b(contract|deal|order|agreement)\b", re.I),  # noqa: E501
+        re.compile(
+            r"\b(win|wins|won|award|awarded).{0,20}\b(contract|deal|order|agreement)\b", re.I
+        ),
     ),
     (
         "layoffs",

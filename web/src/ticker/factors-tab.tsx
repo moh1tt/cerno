@@ -186,27 +186,28 @@ export function FactorsTab({ symbol, missingCapabilities }: FactorsTabProps) {
         >
           {query.isPending && <FactorsSkeleton />}
           {query.isError && <ErrorState detail="Could not load factor scores." />}
-          {query.isSuccess && (() => {
-            const page = query.data.data;
-            if (!page.as_of) {
+          {query.isSuccess &&
+            (() => {
+              const page = query.data.data;
+              if (!page.as_of) {
+                return (
+                  <EmptyState
+                    title="No factor scores yet"
+                    description="Scores are computed after market close."
+                  />
+                );
+              }
               return (
-                <EmptyState
-                  title="No factor scores yet"
-                  description="Scores are computed after market close."
-                />
-              );
-            }
-            return (
-              <div className="flex flex-col gap-4">
-                <CernoScoreBanner score={page.cerno_score} />
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {page.factors.map((f) => (
-                    <FactorCard key={f.id} factor={f} />
-                  ))}
+                <div className="flex flex-col gap-4">
+                  <CernoScoreBanner score={page.cerno_score} />
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {page.factors.map((f) => (
+                      <FactorCard key={f.id} factor={f} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
         </CapabilityGate>
       </div>
     </TooltipProvider>

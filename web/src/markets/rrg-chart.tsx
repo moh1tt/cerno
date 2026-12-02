@@ -9,18 +9,25 @@ import { EmptyState, Skeleton } from "@cerno/ui";
 
 import { type RRGSectorData } from "../lib/api/use-markets";
 
-
 const SECTOR_COLORS = [
-  "#60a5fa", "#34d399", "#f59e0b", "#a78bfa", "#fb7185",
-  "#38bdf8", "#4ade80", "#fbbf24", "#c084fc", "#f87171",
+  "#60a5fa",
+  "#34d399",
+  "#f59e0b",
+  "#a78bfa",
+  "#fb7185",
+  "#38bdf8",
+  "#4ade80",
+  "#fbbf24",
+  "#c084fc",
+  "#f87171",
   "#22d3ee",
 ];
 
 function quadrant(rr: number, rm: number): { label: string; color: string } {
-  if (rr >= 100 && rm >= 100) return { label: "Leading",   color: "#166534" };
-  if (rr <  100 && rm >= 100) return { label: "Improving", color: "#1e40af" };
-  if (rr <  100 && rm <  100) return { label: "Lagging",   color: "#991b1b" };
-  return                              { label: "Weakening", color: "#92400e" };
+  if (rr >= 100 && rm >= 100) return { label: "Leading", color: "#166534" };
+  if (rr < 100 && rm >= 100) return { label: "Improving", color: "#1e40af" };
+  if (rr < 100 && rm < 100) return { label: "Lagging", color: "#991b1b" };
+  return { label: "Weakening", color: "#92400e" };
 }
 
 interface TooltipState {
@@ -108,7 +115,13 @@ export function RRGChart({ sectors }: RRGChartProps) {
   function handleMouseMove(sector: RRGSectorData, color: string, e: React.MouseEvent) {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    setTooltip({ sector, color, x: e.clientX - rect.left, y: e.clientY - rect.top, containerW: rect.width });
+    setTooltip({
+      sector,
+      color,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      containerW: rect.width,
+    });
   }
 
   return (
@@ -121,16 +134,51 @@ export function RRGChart({ sectors }: RRGChartProps) {
           onMouseLeave={() => setTooltip(null)}
         >
           {/* Quadrant lines */}
-          <line x1={q100x + 5} y1="5" x2={q100x + 5} y2="95" stroke="var(--color-subtle)" strokeWidth="0.3" strokeDasharray="2 2" />
-          <line x1="5" y1={q100y + 5} x2="95" y2={q100y + 5} stroke="var(--color-subtle)" strokeWidth="0.3" strokeDasharray="2 2" />
+          <line
+            x1={q100x + 5}
+            y1="5"
+            x2={q100x + 5}
+            y2="95"
+            stroke="var(--color-subtle)"
+            strokeWidth="0.3"
+            strokeDasharray="2 2"
+          />
+          <line
+            x1="5"
+            y1={q100y + 5}
+            x2="95"
+            y2={q100y + 5}
+            stroke="var(--color-subtle)"
+            strokeWidth="0.3"
+            strokeDasharray="2 2"
+          />
           {/* Quadrant labels */}
-          <text x="77" y="12" fontSize="4" fill="#166534" opacity="0.7">Leading</text>
-          <text x="8"  y="12" fontSize="4" fill="#1e40af" opacity="0.7">Improving</text>
-          <text x="8"  y="97" fontSize="4" fill="#991b1b" opacity="0.7">Lagging</text>
-          <text x="72" y="97" fontSize="4" fill="#92400e" opacity="0.7">Weakening</text>
+          <text x="77" y="12" fontSize="4" fill="#166534" opacity="0.7">
+            Leading
+          </text>
+          <text x="8" y="12" fontSize="4" fill="#1e40af" opacity="0.7">
+            Improving
+          </text>
+          <text x="8" y="97" fontSize="4" fill="#991b1b" opacity="0.7">
+            Lagging
+          </text>
+          <text x="72" y="97" fontSize="4" fill="#92400e" opacity="0.7">
+            Weakening
+          </text>
           {/* Axes labels */}
-          <text x="53" y="104" fontSize="3.5" fill="var(--color-tertiary)" textAnchor="middle">RS-Ratio →</text>
-          <text x="3" y="53" fontSize="3.5" fill="var(--color-tertiary)" textAnchor="middle" transform="rotate(-90, 3, 53)">RS-Momentum ↑</text>
+          <text x="53" y="104" fontSize="3.5" fill="var(--color-tertiary)" textAnchor="middle">
+            RS-Ratio →
+          </text>
+          <text
+            x="3"
+            y="53"
+            fontSize="3.5"
+            fill="var(--color-tertiary)"
+            textAnchor="middle"
+            transform="rotate(-90, 3, 53)"
+          >
+            RS-Momentum ↑
+          </text>
           {/* Sector tails + dots */}
           {sectors.map((sector, si) => {
             const color = SECTOR_COLORS[si % SECTOR_COLORS.length] ?? "#999";
@@ -138,7 +186,9 @@ export function RRGChart({ sectors }: RRGChartProps) {
             if (!tail.length) return null;
 
             const points = tail.map((p) => toSvg(p.rs_ratio, p.rs_momentum));
-            const pathD = points.map(([px, py], i) => `${i === 0 ? "M" : "L"} ${px + 5} ${py + 5}`).join(" ");
+            const pathD = points
+              .map(([px, py], i) => `${i === 0 ? "M" : "L"} ${px + 5} ${py + 5}`)
+              .join(" ");
             const lastPt = points[points.length - 1] ?? [0, 0];
             const [lastX, lastY] = lastPt;
             const abbrev = sector.sector_id.slice(0, 4).toUpperCase();
@@ -162,7 +212,9 @@ export function RRGChart({ sectors }: RRGChartProps) {
                     opacity={i === points.length - 1 ? 1 : 0.5}
                   />
                 ))}
-                <text x={lastX + 6.5} y={lastY + 5.5} fontSize="3" fill={color} fontWeight="600">{abbrev}</text>
+                <text x={lastX + 6.5} y={lastY + 5.5} fontSize="3" fill={color} fontWeight="600">
+                  {abbrev}
+                </text>
               </g>
             );
           })}
@@ -172,7 +224,10 @@ export function RRGChart({ sectors }: RRGChartProps) {
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         {sectors.map((sector, si) => (
           <div key={sector.sector_id} className="flex items-center gap-1.5">
-            <div className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: SECTOR_COLORS[si % SECTOR_COLORS.length] }} />
+            <div
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: SECTOR_COLORS[si % SECTOR_COLORS.length] }}
+            />
             <span className="text-dense text-secondary">{sector.sector_name}</span>
           </div>
         ))}
@@ -186,7 +241,9 @@ export function RRGChartSkeleton() {
     <div className="flex flex-col gap-4">
       <Skeleton className="mx-auto aspect-square w-full max-w-2xl rounded-card" />
       <div className="flex flex-wrap gap-x-4 gap-y-2">
-        {Array.from({ length: 11 }, (_, i) => <Skeleton key={i} className="h-4 w-24 rounded" />)}
+        {Array.from({ length: 11 }, (_, i) => (
+          <Skeleton key={i} className="h-4 w-24 rounded" />
+        ))}
       </div>
     </div>
   );

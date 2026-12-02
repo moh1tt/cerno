@@ -109,9 +109,7 @@ export function StoryCard({ item, showSymbols = true, className }: StoryCardProp
       </a>
 
       {/* summary */}
-      {item.summary && (
-        <p className="line-clamp-2 text-dense text-secondary">{item.summary}</p>
-      )}
+      {item.summary && <p className="line-clamp-2 text-dense text-secondary">{item.summary}</p>}
 
       {/* ticker chips */}
       {showSymbols && item.symbols.length > 0 && (

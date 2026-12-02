@@ -27,6 +27,7 @@ from cerno.app import (
     routes_markets,
     routes_news,
     routes_onboarding,
+    routes_options,
     routes_ownership,
     routes_peers,
     routes_portfolio,
@@ -34,7 +35,6 @@ from cerno.app import (
     routes_quotes,
     routes_screener,
     routes_securities,
-    routes_options,
     routes_valuation,
     spa,
     ws,
@@ -106,9 +106,7 @@ def create_app(settings: Settings | None = None, *, serve_spa: bool = True) -> F
         scheduler = JobScheduler(app.state.jobs, storage.sessions)
         app.state.scheduler = scheduler
         scheduler.start()
-        _startup = asyncio.create_task(
-            _auto_start_market_analytics(app.state.jobs, storage)
-        )
+        _startup = asyncio.create_task(_auto_start_market_analytics(app.state.jobs, storage))
         _startup.add_done_callback(lambda _: None)  # keep reference until done
         hub: ws.Hub = app.state.hub
         quotes = QuoteService(

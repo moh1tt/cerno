@@ -49,10 +49,7 @@ async function sleep(ms: number) {
 }
 
 /** Record a Playwright clip to a GIF. */
-async function record(
-  name: string,
-  flow: (page: Page) => Promise<void>,
-): Promise<void> {
+async function record(name: string, flow: (page: Page) => Promise<void>): Promise<void> {
   console.log(`\n▶ Recording: ${name}`);
   const videoDir = join(TMP_DIR, name);
   mkdirSync(videoDir, { recursive: true });
@@ -116,7 +113,9 @@ async function record(
   }
 
   const sizeKb = Math.round(
-    parseInt(execSync(`stat -c%s "${gif}" 2>/dev/null || stat -f%z "${gif}"`, { encoding: "utf8" }).trim()) / 1024,
+    parseInt(
+      execSync(`stat -c%s "${gif}" 2>/dev/null || stat -f%z "${gif}"`, { encoding: "utf8" }).trim(),
+    ) / 1024,
   );
   console.log(`  ✓ ${gif} (${sizeKb} KB)`);
 }
@@ -167,7 +166,9 @@ async function graphFlow(page: Page) {
   await sleep(1500);
 
   // Search for NVDA in the graph
-  const searchInput = page.locator('input[placeholder*="search"], input[placeholder*="Search"]').first();
+  const searchInput = page
+    .locator('input[placeholder*="search"], input[placeholder*="Search"]')
+    .first();
   if (await searchInput.isVisible()) {
     await searchInput.fill("NVDA");
     await sleep(300);
@@ -190,7 +191,9 @@ async function screenerFlow(page: Page) {
   await sleep(1200);
 
   // Type a query
-  const queryInput = page.locator('input[placeholder*="filter"], textarea[placeholder*="filter"]').first();
+  const queryInput = page
+    .locator('input[placeholder*="filter"], textarea[placeholder*="filter"]')
+    .first();
   if (await queryInput.isVisible()) {
     await queryInput.fill("quality_pct > 70");
     await queryInput.press("Enter");
@@ -223,7 +226,9 @@ async function main() {
   ensureDirs();
 
   if (!hasFfmpeg()) {
-    console.warn("⚠ ffmpeg not found — GIF encoding will be skipped. Install ffmpeg to produce assets.");
+    console.warn(
+      "⚠ ffmpeg not found — GIF encoding will be skipped. Install ffmpeg to produce assets.",
+    );
   }
 
   await record("hero", heroFlow);

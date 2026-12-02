@@ -10,9 +10,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from cerno.app.routes_providers import require_json
 from cerno.app.schemas import Envelope, Meta
-from cerno.jobs.tracker import JobInfo
-from cerno.storage.models import Watchlist, WatchlistItem
 from cerno.graph.store import (
     ConcentrationFlag,
     FullGraphOut,
@@ -30,9 +29,9 @@ from cerno.graph.store import (
     get_table,
     search_entities,
 )
+from cerno.jobs.tracker import JobInfo
 from cerno.storage import Storage
-
-from cerno.app.routes_providers import require_json
+from cerno.storage.models import Watchlist, WatchlistItem
 
 router = APIRouter(prefix="/api/v1", tags=["graph"])
 mutating = APIRouter(prefix="/api/v1", tags=["graph"], dependencies=[Depends(require_json)])
@@ -118,10 +117,16 @@ def _node(n: GraphNodeOut) -> GraphNodeSchema:
 
 def _edge(e: GraphEdgeOut) -> GraphEdgeSchema:
     return GraphEdgeSchema(
-        id=e.id, src=e.src, dst=e.dst, type=e.type,
-        weight=e.weight, weight_kind=e.weight_kind,
-        confidence=e.confidence, method=e.method,
-        valid_from=e.valid_from, note=e.note,
+        id=e.id,
+        src=e.src,
+        dst=e.dst,
+        type=e.type,
+        weight=e.weight,
+        weight_kind=e.weight_kind,
+        confidence=e.confidence,
+        method=e.method,
+        valid_from=e.valid_from,
+        note=e.note,
         evidence=[
             EvidenceSchema(url=ev.url, quote=ev.quote, form=ev.form, filed=ev.filed)
             for ev in e.evidence
@@ -131,8 +136,13 @@ def _edge(e: GraphEdgeOut) -> GraphEdgeSchema:
 
 def _table_row(r: TableRowOut) -> TableRowSchema:
     return TableRowSchema(
-        entity=_node(r.entity), type=r.type, direction=r.direction,
-        weight=r.weight, confidence=r.confidence, method=r.method, note=r.note,
+        entity=_node(r.entity),
+        type=r.type,
+        direction=r.direction,
+        weight=r.weight,
+        confidence=r.confidence,
+        method=r.method,
+        note=r.note,
     )
 
 
@@ -326,8 +336,10 @@ def _sankey(s: SankeyData) -> SankeyOut:
     return SankeyOut(
         center=_node(s.center),
         nodes=[SankeyNodeSchema(id=n.id, name=n.name, kind=n.kind) for n in s.nodes],
-        links=[SankeyLinkSchema(source=k.source, target=k.target, value=k.value, type=k.type)
-               for k in s.links],
+        links=[
+            SankeyLinkSchema(source=k.source, target=k.target, value=k.value, type=k.type)
+            for k in s.links
+        ],
     )
 
 
@@ -337,9 +349,7 @@ def _sankey(s: SankeyData) -> SankeyOut:
 
 
 @router.get("/graph/exposure/{ticker_or_id}", operation_id="getGraphExposure")
-async def get_graph_exposure(
-    request: Request, ticker_or_id: str
-) -> Envelope[ExposureOut]:
+async def get_graph_exposure(request: Request, ticker_or_id: str) -> Envelope[ExposureOut]:
     """Return tier-2/3 exposure rows for an entity (from precomputed table or live BFS)."""
     from cerno.graph.traversal import get_exposure_rows
 
@@ -428,9 +438,7 @@ async def simulate_shock_endpoint(
 
 
 @router.get("/graph/sankey/{ticker_or_id}", operation_id="getGraphSankey")
-async def get_graph_sankey(
-    request: Request, ticker_or_id: str
-) -> Envelope[SankeyOut]:
+async def get_graph_sankey(request: Request, ticker_or_id: str) -> Envelope[SankeyOut]:
     s = _storage(request)
     result = await asyncio.to_thread(get_sankey_data, s.duck, ticker_or_id)
     if result is None:

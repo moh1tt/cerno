@@ -4,19 +4,20 @@
 from __future__ import annotations
 
 from cerno.graph.traversal import (
-    MIN_EXPOSURE,
     _Edge,
     compute_exposure_for_entity,
 )
 
 
-def _make_edge(eid: str, src: str, dst: str, etype: str = "SUPPLIES",
-               weight: float = 1.0, conf: float = 1.0) -> _Edge:
+def _make_edge(
+    eid: str, src: str, dst: str, etype: str = "SUPPLIES", weight: float = 1.0, conf: float = 1.0
+) -> _Edge:
     return _Edge(id=eid, src=src, dst=dst, type=etype, weight=weight, confidence=conf)
 
 
 def _adj(edges: list[_Edge]) -> dict[str, list[_Edge]]:
     from collections import defaultdict
+
     adj: dict[str, list[_Edge]] = defaultdict(list)
     for e in edges:
         adj[e.src].append(e)
@@ -27,6 +28,7 @@ def _adj(edges: list[_Edge]) -> dict[str, list[_Edge]]:
 # ---------------------------------------------------------------------------
 # Tier-1 exposure
 # ---------------------------------------------------------------------------
+
 
 def test_tier1_direct_exposure() -> None:
     """Direct neighbor gets exposure = weight × confidence."""
@@ -55,6 +57,7 @@ def test_tier1_multiple_neighbors() -> None:
 # ---------------------------------------------------------------------------
 # Tier-2 exposure
 # ---------------------------------------------------------------------------
+
 
 def test_tier2_path_exposure() -> None:
     """A → B → C gives tier-2 exposure for C: w_AB × c_AB × w_BC × c_BC."""
@@ -85,6 +88,7 @@ def test_tier2_path_stored_correctly() -> None:
 # ---------------------------------------------------------------------------
 # Tier-3 exposure
 # ---------------------------------------------------------------------------
+
 
 def test_tier3_max_depth() -> None:
     """A → B → C → D should produce tier-3 for D (capped at max_tier=3)."""
@@ -118,6 +122,7 @@ def test_tier4_not_returned() -> None:
 # Pruning
 # ---------------------------------------------------------------------------
 
+
 def test_min_exposure_pruning() -> None:
     """Paths whose exposure falls below MIN_EXPOSURE are dropped."""
     # 0.001 × 0.001 = 1e-6 < MIN_EXPOSURE (0.005)
@@ -149,6 +154,7 @@ def test_no_cycles() -> None:
 # Non-chainable edges stop at tier-1
 # ---------------------------------------------------------------------------
 
+
 def test_competitor_edges_not_chained() -> None:
     """COMPETES_WITH edges must not be followed at tier-2+."""
     edges = [
@@ -157,7 +163,7 @@ def test_competitor_edges_not_chained() -> None:
     ]
     adj = _adj(edges)
     rows = {r.node_id: r for r in compute_exposure_for_entity(adj, "A")}
-    # A–B via COMPETES_WITH is tier-1 (all edge types at tier-1)
+    # A-B via COMPETES_WITH is tier-1 (all edge types at tier-1)
     assert "B" in rows
     # C should not appear because we can't chain beyond a COMPETES_WITH edge
     assert "C" not in rows

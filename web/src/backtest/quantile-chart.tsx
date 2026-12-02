@@ -5,14 +5,7 @@
  */
 import { type QuantileOut } from "../lib/api/use-backtest";
 
-
-const QUANTILE_BG = [
-  "bg-down",
-  "bg-warn",
-  "bg-hover",
-  "bg-accent",
-  "bg-up",
-] as const;
+const QUANTILE_BG = ["bg-down", "bg-warn", "bg-hover", "bg-accent", "bg-up"] as const;
 
 function pct(v: number, digits = 1): string {
   return `${v >= 0 ? "+" : ""}${(v * 100).toFixed(digits)}%`;
@@ -54,12 +47,8 @@ function StatsTable({ quantiles }: { quantiles: QuantileOut }) {
               >
                 {s.sharpe.toFixed(2)}
               </td>
-              <td className="tnum px-3 py-2 text-right text-secondary">
-                {pct(s.annualised_vol)}
-              </td>
-              <td className="tnum px-3 py-2 text-right text-down">
-                -{pct(s.max_drawdown)}
-              </td>
+              <td className="tnum px-3 py-2 text-right text-secondary">{pct(s.annualised_vol)}</td>
+              <td className="tnum px-3 py-2 text-right text-down">-{pct(s.max_drawdown)}</td>
               <td className="tnum px-3 py-2 text-right text-tertiary">{s.n_obs}</td>
             </tr>
           ))}
@@ -81,9 +70,7 @@ function CumulativeChart({ quantiles }: { quantiles: QuantileOut }) {
   if (!quantiles.series.length) return null;
 
   const nQ = 5;
-  const all_vals = quantiles.series.flatMap((pt) =>
-    Object.values(pt.cumulative).map((v) => v),
-  );
+  const all_vals = quantiles.series.flatMap((pt) => Object.values(pt.cumulative).map((v) => v));
   const minV = Math.min(...all_vals, 0);
   const maxV = Math.max(...all_vals, 0.01);
   const range = maxV - minV;
@@ -175,9 +162,7 @@ function TurnoverSummary({ quantiles }: { quantiles: QuantileOut }) {
         </div>
         <div>
           <div className="text-microtext-tertiary">Est. round-trip cost (avg)</div>
-          <div className="tnum text-bodyfont-semibold text-secondary">
-            {avgCost.toFixed(1)} bps
-          </div>
+          <div className="tnum text-bodyfont-semibold text-secondary">{avgCost.toFixed(1)} bps</div>
         </div>
       </div>
     </div>

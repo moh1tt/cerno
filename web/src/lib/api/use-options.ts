@@ -61,7 +61,10 @@ export function useOptionsExpirations(symbol: string) {
         params: { path: { symbol: symbol.toUpperCase() } },
       });
       if (error || !data) throw new Error("options expirations request failed");
-      return { data: data.data as string[], missing_capabilities: data.meta?.missing_capabilities ?? [] };
+      return {
+        data: data.data as string[],
+        missing_capabilities: data.meta?.missing_capabilities ?? [],
+      };
     },
     staleTime: 10 * 60_000,
     retry: 1,
@@ -76,7 +79,11 @@ export function useOptionsChain(
   return useQuery({
     queryKey: ["options", "chain", symbol.toUpperCase(), expiration, optionType],
     enabled: !!expiration,
-    queryFn: async (): Promise<{ data: OptionContract[]; missing_capabilities: string[]; provider: string | null }> => {
+    queryFn: async (): Promise<{
+      data: OptionContract[];
+      missing_capabilities: string[];
+      provider: string | null;
+    }> => {
       const { data, error } = await api.GET("/api/v1/options/{symbol}/chain", {
         params: {
           path: { symbol: symbol.toUpperCase() },

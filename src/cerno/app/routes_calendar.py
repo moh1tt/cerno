@@ -66,9 +66,7 @@ async def get_earnings_calendar(
     layer: ProviderLayer = request.app.state.providers
     meta = Meta(missing_capabilities=layer.router.missing(NEEDS))
 
-    sym_list = [s.strip().upper() for s in (symbols or "").split(",") if s.strip()][
-        :MAX_SYMBOLS
-    ]
+    sym_list = [s.strip().upper() for s in (symbols or "").split(",") if s.strip()][:MAX_SYMBOLS]
     # Clamp window to avoid runaway queries
     effective_end = min(end, date.fromordinal(start.toordinal() + MAX_WINDOW_DAYS))
 

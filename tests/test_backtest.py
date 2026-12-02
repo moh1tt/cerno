@@ -27,10 +27,9 @@ from cerno.backtest.quantile import (
     _max_drawdown,
     compute_quantiles,
 )
+from cerno.core.paths import DataDir
 from cerno.storage import Storage, open_storage
 from cerno.storage.duck import DuckDB
-from cerno.core.paths import DataDir
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -70,9 +69,10 @@ def _seed_factor_data(duck: DuckDB) -> None:
             for i in range(1, 21):
                 z = (i - 10.5) / 5.0  # linearly spaced z-scores
                 cur.execute(
-                    """INSERT INTO factor_score (issuer_id, date, factor, raw, z, pct_universe, pct_industry)
-                       VALUES (?, ?, 'test_factor', ?, ?, 50.0, 50.0)
-                       ON CONFLICT DO NOTHING""",
+                    "INSERT INTO factor_score "
+                    "(issuer_id, date, factor, raw, z, pct_universe, pct_industry) "
+                    "VALUES (?, ?, 'test_factor', ?, ?, 50.0, 50.0) "
+                    "ON CONFLICT DO NOTHING",
                     [f"issuer_{i:03d}", d, float(i), z],
                 )
 
@@ -142,6 +142,7 @@ def test_newey_west_sign_matches_mean() -> None:
     # Positive mean with some variation → positive t-stat
     # (constant series has zero NW variance → t=0, so we add small noise)
     import math
+
     series = [0.05 + 0.001 * math.sin(i) for i in range(20)]
     t = _newey_west_tstat(series)
     assert t > 0
@@ -197,6 +198,7 @@ def test_sharpe_zero_std() -> None:
 def test_sharpe_positive_for_positive_returns() -> None:
     # Need some variation or std=0 → Sharpe=0; use slightly varying positive returns
     import math
+
     result = _annualised_sharpe([0.005 + 0.001 * math.sin(i) for i in range(50)])
     assert result > 0
 

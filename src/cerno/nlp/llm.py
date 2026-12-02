@@ -143,9 +143,7 @@ _DISCLAIMER = (
 
 
 def _make_system(ctx_str: str) -> str:
-    tools_desc = "\n".join(
-        f"- {name}: {spec['description']}" for name, spec in TOOLS.items()
-    )
+    tools_desc = "\n".join(f"- {name}: {spec['description']}" for name, spec in TOOLS.items())
     return _SYSTEM.format(tools_json=tools_desc, context=ctx_str)
 
 

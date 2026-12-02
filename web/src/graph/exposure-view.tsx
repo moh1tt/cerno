@@ -50,7 +50,11 @@ export function ExposureView({ ticker }: { ticker: string }) {
               <td className="tnum px-3 py-2 text-right">
                 <span
                   className={
-                    r.exposure >= 0.5 ? "text-down" : r.exposure >= 0.2 ? "text-warn" : "text-secondary"
+                    r.exposure >= 0.5
+                      ? "text-down"
+                      : r.exposure >= 0.2
+                        ? "text-warn"
+                        : "text-secondary"
                   }
                 >
                   {(r.exposure * 100).toFixed(1)}%
@@ -64,8 +68,8 @@ export function ExposureView({ ticker }: { ticker: string }) {
         </tbody>
       </table>
       <p className="p-2 text-xs text-tertiary">
-        Exposure = product of edge weights × confidences along best path.
-        Colors: red ≥50%, orange ≥20%.
+        Exposure = product of edge weights × confidences along best path. Colors: red ≥50%, orange
+        ≥20%.
       </p>
     </div>
   );

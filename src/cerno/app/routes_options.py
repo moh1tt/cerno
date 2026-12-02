@@ -183,20 +183,22 @@ async def get_iv_surface(
     except (MissingCapabilityError, AllProvidersFailedError) as exc:
         raise HTTPException(503, str(exc)) from exc
 
-    today = (as_of or datetime.now(UTC).date())
+    today = as_of or datetime.now(UTC).date()
     spot: float | None = None
     cells: list[IVCell] = []
     for c in contracts:
         if c.iv is None or not math.isfinite(c.iv):
             continue
         dte = (c.expiration - today).days
-        cells.append(IVCell(
-            expiration=c.expiration,
-            strike=c.strike,
-            option_type=c.option_type,
-            iv=c.iv,
-            dte=max(dte, 0),
-        ))
+        cells.append(
+            IVCell(
+                expiration=c.expiration,
+                strike=c.strike,
+                option_type=c.option_type,
+                iv=c.iv,
+                dte=max(dte, 0),
+            )
+        )
     # Approximate spot from ATM: strike where |delta| is closest to 0.5
     calls = [c for c in contracts if c.option_type == "call" and c.delta is not None]
     if calls:

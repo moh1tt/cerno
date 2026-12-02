@@ -53,9 +53,7 @@ function ColHead({
       onClick={() => onSort(col)}
     >
       {label}
-      {active && (
-        <span className="ml-1 text-primary">{sortDesc ? "↓" : "↑"}</span>
-      )}
+      {active && <span className="ml-1 text-primary">{sortDesc ? "↓" : "↑"}</span>}
     </th>
   );
 }
@@ -66,13 +64,19 @@ export function GraphTableView({ rows, loading, ticker }: Props) {
 
   function handleSort(k: SortKey) {
     if (k === sortKey) setSortDesc((d) => !d);
-    else { setSortKey(k); setSortDesc(true); }
+    else {
+      setSortKey(k);
+      setSortDesc(true);
+    }
   }
 
   if (loading) return <Skeleton className="h-48 w-full rounded" />;
   if (!rows.length)
     return (
-      <EmptyState title="No relationships" description={`No tier-1 counterparties found for ${ticker}.`} />
+      <EmptyState
+        title="No relationships"
+        description={`No tier-1 counterparties found for ${ticker}.`}
+      />
     );
 
   const sorted = sortRows(rows, sortKey, sortDesc);
@@ -82,12 +86,36 @@ export function GraphTableView({ rows, loading, ticker }: Props) {
       <table className="w-full text-sm">
         <thead className="border-b border-border bg-surface-raised">
           <tr>
-            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Entity</th>
-            <ColHead label="Relationship" col="type" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
-            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Direction</th>
-            <ColHead label="Confidence" col="confidence" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
-            <ColHead label="Weight" col="weight" sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
-            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">Method</th>
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">
+              Entity
+            </th>
+            <ColHead
+              label="Relationship"
+              col="type"
+              sortKey={sortKey}
+              sortDesc={sortDesc}
+              onSort={handleSort}
+            />
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">
+              Direction
+            </th>
+            <ColHead
+              label="Confidence"
+              col="confidence"
+              sortKey={sortKey}
+              sortDesc={sortDesc}
+              onSort={handleSort}
+            />
+            <ColHead
+              label="Weight"
+              col="weight"
+              sortKey={sortKey}
+              sortDesc={sortDesc}
+              onSort={handleSort}
+            />
+            <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-secondary">
+              Method
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -105,15 +133,11 @@ export function GraphTableView({ rows, loading, ticker }: Props) {
               <td className="px-3 py-2 text-xs text-secondary">
                 {DIR_LABEL[row.direction] ?? row.direction}
               </td>
-              <td className="px-3 py-2 tabular-nums">
-                {(row.confidence * 100).toFixed(0)} %
-              </td>
+              <td className="px-3 py-2 tabular-nums">{(row.confidence * 100).toFixed(0)} %</td>
               <td className="px-3 py-2 tabular-nums text-secondary">
                 {row.weight != null ? `${(row.weight * 100).toFixed(1)} %` : "—"}
               </td>
-              <td className="px-3 py-2 text-xs text-secondary">
-                {row.method.replace(/_/g, " ")}
-              </td>
+              <td className="px-3 py-2 text-xs text-secondary">{row.method.replace(/_/g, " ")}</td>
             </tr>
           ))}
         </tbody>

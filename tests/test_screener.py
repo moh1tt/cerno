@@ -17,7 +17,6 @@ from cerno.quant.screener import (
     FIELDS,
     PRESETS,
     FilterChip,
-    Universe,
     chips_to_query,
     chips_to_sql,
     parse_query,
@@ -26,7 +25,6 @@ from cerno.quant.screener import (
 )
 from cerno.storage import Storage, open_storage
 from cerno.storage.duck import DuckDB
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -65,7 +63,8 @@ def _seed_stock(duck: DuckDB, ticker: str, sector: str = "technology", n_bars: i
         )
         cur.execute(
             "INSERT OR IGNORE INTO security "
-            "(id, issuer_id, ticker, exchange, type, active) VALUES (?, ?, ?, 'NASDAQ', 'stock', TRUE)",
+            "(id, issuer_id, ticker, exchange, type, active)"
+            " VALUES (?, ?, ?, 'NASDAQ', 'stock', TRUE)",
             [sec_id, issuer_id, ticker],
         )
         for i in range(n_bars):
@@ -80,12 +79,14 @@ def _seed_stock(duck: DuckDB, ticker: str, sector: str = "technology", n_bars: i
         today = dt.date(2025, 1, 2) + dt.timedelta(days=n_bars - 1)
         cur.execute(
             "INSERT OR IGNORE INTO factor_score "
-            "(issuer_id, date, factor, raw, z, pct_universe, pct_industry) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "(issuer_id, date, factor, raw, z, pct_universe, pct_industry)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
             [issuer_id, today, "cerno_score", 75.0, 1.0, 75.0, 75.0],
         )
         cur.execute(
             "INSERT OR IGNORE INTO factor_score "
-            "(issuer_id, date, factor, raw, z, pct_universe, pct_industry) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "(issuer_id, date, factor, raw, z, pct_universe, pct_industry)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
             [issuer_id, today, "quality", 0.8, 1.2, 80.0, 80.0],
         )
 
@@ -163,7 +164,7 @@ def test_chips_to_query_round_trip() -> None:
     # Must round-trip back to the same chips
     chips2 = parse_query(result)
     assert len(chips) == len(chips2)
-    for a, b in zip(chips, chips2):
+    for a, b in zip(chips, chips2, strict=False):
         assert a.field == b.field
         assert a.op == b.op
         assert abs(a.value - b.value) < 1e-9
@@ -221,9 +222,7 @@ def test_refresh_cerno_score_populated(duck: DuckDB) -> None:
     _seed_stock(duck, "AAPL")
     refresh_screen_table(duck)
     with duck.cursor() as cur:
-        row = cur.execute(
-            "SELECT cerno_score FROM screen_row WHERE ticker = 'AAPL'"
-        ).fetchone()
+        row = cur.execute("SELECT cerno_score FROM screen_row WHERE ticker = 'AAPL'").fetchone()
     assert row is not None
     assert row[0] == 75.0
 
@@ -247,7 +246,7 @@ def test_run_screen_filter_matches(duck: DuckDB) -> None:
     _seed_stock(duck, "MSFT")  # cerno_score = 75
     refresh_screen_table(duck)
     chips = parse_query("cerno_score > 70")
-    rows, total = run_screen(duck, chips)
+    _rows, total = run_screen(duck, chips)
     assert total == 2
 
 
@@ -255,7 +254,7 @@ def test_run_screen_filter_excludes(duck: DuckDB) -> None:
     _seed_stock(duck, "AAPL")  # cerno_score = 75
     refresh_screen_table(duck)
     chips = parse_query("cerno_score > 90")
-    rows, total = run_screen(duck, chips)
+    _rows, total = run_screen(duck, chips)
     assert total == 0
 
 

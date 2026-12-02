@@ -41,9 +41,10 @@ export function SankeyView({ data }: { data: SankeyOut }) {
       const eNodes = data.nodes.map((n) => ({
         name: n.name,
         itemStyle: {
-          color: n.id === data.center.id
-            ? "var(--color-brand, #2563eb)"
-            : "var(--color-surface-3, #334155)",
+          color:
+            n.id === data.center.id
+              ? "var(--color-brand, #2563eb)"
+              : "var(--color-surface-3, #334155)",
         },
       }));
 

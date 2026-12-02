@@ -30,6 +30,7 @@ from cerno.storage.duck import DuckDB
 # Normalisation helpers
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def storage(tmp_path: Path) -> Iterator[Storage]:
     opened = open_storage(DataDir(tmp_path / "data"))
@@ -100,6 +101,7 @@ def test_percentile_rank_all_none() -> None:
 # Momentum computation
 # ---------------------------------------------------------------------------
 
+
 def _make_prices(n_days: int, start: float = 100.0, pct_per_day: float = 0.001) -> dict[str, float]:
     """Create a price series with given length from a fixed date."""
     base = date(2026, 1, 2)
@@ -111,7 +113,7 @@ def _make_prices(n_days: int, start: float = 100.0, pct_per_day: float = 0.001) 
         # Skip weekends
         if day.weekday() < 5:
             out[day.isoformat()] = price
-            price *= (1 + pct_per_day)
+            price *= 1 + pct_per_day
             added += 1
         day = date.fromordinal(day.toordinal() + 1)
     return out
@@ -159,6 +161,7 @@ def test_nth_trading_date() -> None:
 # Factor engine integration (empty database)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_factors_empty_db(duck) -> None:
     """With no price data, compute_factors returns 0 and writes nothing."""
     n = compute_factors(duck)
@@ -178,8 +181,10 @@ def test_latest_scores_no_data(duck) -> None:
 # Registry entries
 # ---------------------------------------------------------------------------
 
+
 def test_composite_sub_metrics_registered() -> None:
     from cerno.quant.registry import METRICS
+
     for factor_id, subs in _COMPOSITE_SUBS.items():
         assert factor_id in METRICS, f"Composite {factor_id} not in registry"
         for sub_id in subs:
@@ -188,6 +193,7 @@ def test_composite_sub_metrics_registered() -> None:
 
 def test_negate_set_subset_of_known_metrics() -> None:
     from cerno.quant.registry import METRICS
+
     for mid in _NEGATE:
         assert mid in METRICS, f"Negated metric {mid} not in registry"
 
@@ -195,6 +201,7 @@ def test_negate_set_subset_of_known_metrics() -> None:
 # ---------------------------------------------------------------------------
 # API endpoint (empty database)
 # ---------------------------------------------------------------------------
+
 
 def test_factors_endpoint_missing_symbol(client) -> None:
     r = client.get("/api/v1/factors/ZZZNOTREAL")
@@ -208,9 +215,7 @@ def test_factors_endpoint_no_data(client) -> None:
     # Seed a minimal issuer + security
     storage: Storage = client.app.state.storage
     with storage.duck.cursor() as cur:
-        cur.execute(
-            "INSERT INTO issuer (id, name) VALUES ('I_AAPL', 'Apple Inc.')"
-        )
+        cur.execute("INSERT INTO issuer (id, name) VALUES ('I_AAPL', 'Apple Inc.')")
         cur.execute(
             "INSERT INTO security (id, issuer_id, ticker, exchange, active) "
             "VALUES ('S_AAPL', 'I_AAPL', 'AAPL', 'NASDAQ', TRUE)"

@@ -38,7 +38,13 @@ export function ScreenerPage() {
   const [offset, setOffset] = useState(0);
 
   const run = useCallback(
-    (overrides?: { chips?: FilterChip[]; universe?: string; sort_by?: string; sort_desc?: boolean; offset?: number }) => {
+    (overrides?: {
+      chips?: FilterChip[];
+      universe?: string;
+      sort_by?: string;
+      sort_desc?: boolean;
+      offset?: number;
+    }) => {
       runMutation.mutate({
         chips: overrides?.chips ?? chips,
         universe: overrides?.universe ?? universe,
@@ -89,7 +95,9 @@ export function ScreenerPage() {
     (p: Preset) => {
       // Parse preset query into chips
       const parsed: FilterChip[] = p.query.split(/\bAND\b/i).flatMap((part) => {
-        const m = /^\s*([a-z_][a-z0-9_]*)\s*(>=|<=|!=|[=<>])\s*(-?[0-9]+(?:\.[0-9]*)?)\s*$/i.exec(part);
+        const m = /^\s*([a-z_][a-z0-9_]*)\s*(>=|<=|!=|[=<>])\s*(-?[0-9]+(?:\.[0-9]*)?)\s*$/i.exec(
+          part,
+        );
         if (!m) return [];
         const field = m[1] ?? "";
         const op = m[2] ?? "";
@@ -122,7 +130,8 @@ export function ScreenerPage() {
         <h1 className="text-section font-semibold text-primary">Screener</h1>
         {coverage && coverage.total > 0 && (
           <span className="text-micro text-tertiary">
-            Coverage: {coverage.with_full_data.toLocaleString()} / {coverage.total.toLocaleString()} securities with full data
+            Coverage: {coverage.with_full_data.toLocaleString()} / {coverage.total.toLocaleString()}{" "}
+            securities with full data
           </span>
         )}
       </div>
@@ -143,7 +152,9 @@ export function ScreenerPage() {
             className="rounded border border-subtle bg-surface px-2 py-1.5 text-dense text-primary focus:outline-none focus:ring-1 focus:ring-brand"
           >
             {UNIVERSE_OPTIONS.map((u) => (
-              <option key={u.id} value={u.id}>{u.label}</option>
+              <option key={u.id} value={u.id}>
+                {u.label}
+              </option>
             ))}
           </select>
           <div className="flex-1" />

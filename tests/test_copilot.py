@@ -11,8 +11,6 @@ Tests cover:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -28,7 +26,6 @@ from cerno.nlp.llm import (
     _summarise_tool,
 )
 from cerno.nlp.tools import CopilotContext
-
 
 # ---------------------------------------------------------------------------
 # Citation block builder
@@ -120,9 +117,7 @@ def _make_layer(responses: list[str]) -> MagicMock:
     layer.router.chain.return_value = ["ollama"]  # Non-empty → provider available
     layer.router.missing.return_value = []
 
-    call_responses = [
-        MagicMock(data=ChatResponse(content=r, model="test")) for r in responses
-    ]
+    call_responses = [MagicMock(data=ChatResponse(content=r, model="test")) for r in responses]
     layer.router.call = AsyncMock(side_effect=call_responses)
     return layer
 
@@ -178,9 +173,7 @@ async def test_loop_tool_then_answer():
         new=AsyncMock(return_value=mock_result),
     ):
         events = []
-        async for e in _run(
-            [{"role": "user", "content": "What is TSLA?"}], layer, ctx, ""
-        ):
+        async for e in _run([{"role": "user", "content": "What is TSLA?"}], layer, ctx, ""):
             events.append(e)
 
     tool_calls = [e for e in events if isinstance(e, ToolCallEvent)]

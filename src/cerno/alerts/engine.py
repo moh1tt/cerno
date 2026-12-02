@@ -26,15 +26,43 @@ log = logging.getLogger(__name__)
 # Validated here so crafted definitions can't escape to DuckDB.
 _SCREEN_FIELDS: frozenset[str] = frozenset(
     [
-        "price", "pct_chg_1d", "pct_chg_1w", "pct_chg_1m", "pct_chg_3m",
-        "pct_chg_ytd", "pct_chg_1y", "volume", "avg_vol_20d", "volume_ratio",
-        "mkt_cap", "rsi_14", "beta",
-        "revenue_ttm", "gross_margin", "operating_margin", "net_margin",
-        "roe", "roa", "debt_equity", "quick_ratio",
-        "pe_ttm", "ev_ebitda", "ps_ttm", "pb", "ev", "fcf_yield", "div_yield",
-        "momentum_pct", "quality_pct", "value_pct", "growth_pct",
-        "low_vol_pct", "cerno_score",
-        "sentiment_score", "buzz_z", "surprise_z",
+        "price",
+        "pct_chg_1d",
+        "pct_chg_1w",
+        "pct_chg_1m",
+        "pct_chg_3m",
+        "pct_chg_ytd",
+        "pct_chg_1y",
+        "volume",
+        "avg_vol_20d",
+        "volume_ratio",
+        "mkt_cap",
+        "rsi_14",
+        "beta",
+        "revenue_ttm",
+        "gross_margin",
+        "operating_margin",
+        "net_margin",
+        "roe",
+        "roa",
+        "debt_equity",
+        "quick_ratio",
+        "pe_ttm",
+        "ev_ebitda",
+        "ps_ttm",
+        "pb",
+        "ev",
+        "fcf_yield",
+        "div_yield",
+        "momentum_pct",
+        "quality_pct",
+        "value_pct",
+        "growth_pct",
+        "low_vol_pct",
+        "cerno_score",
+        "sentiment_score",
+        "buzz_z",
+        "surprise_z",
     ]
 )
 
@@ -86,6 +114,7 @@ def _eval_ticker(duck: Any, ticker: str, field: str, op: str, threshold: float) 
 
 def _tickers_for_watchlist(session: Session, watchlist_id: int) -> list[str]:
     from cerno.storage.models import WatchlistItem
+
     items = session.query(WatchlistItem).filter_by(watchlist_id=watchlist_id).all()
     return [i.symbol for i in items]
 
@@ -110,9 +139,7 @@ class AlertEngine:
     def evaluate_all(self) -> int:
         """Evaluate all enabled rules; return count of events fired."""
         with self._storage.sessions() as session:
-            rules: list[AlertRule] = (
-                session.query(AlertRule).filter_by(enabled=True).all()
-            )
+            rules: list[AlertRule] = session.query(AlertRule).filter_by(enabled=True).all()
         fired = 0
         for rule in rules:
             try:

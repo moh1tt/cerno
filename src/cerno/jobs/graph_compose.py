@@ -27,8 +27,11 @@ _DEFAULT_UA = "cerno-graph-compose/1.0 (open-source; github.com/moh1tt/cerno)"
 
 def _user_agent() -> str:
     from cerno.core.settings import get_settings
+
     ua = (get_settings().sec_user_agent or "").strip()
     return ua if ua else _DEFAULT_UA
+
+
 COMPANY_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 EFTS_URL = "https://efts.sec.gov/LATEST/search-index"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{:010d}.json"
@@ -171,8 +174,7 @@ async def _extract_for_ticker(
             continue
         acc_no_dashes = hit_id.replace("-", "")
         filing_url = (
-            f"https://www.sec.gov/Archives/edgar/data/"
-            f"{entity_id_str}/{acc_no_dashes}/{hit_id}.htm"
+            f"https://www.sec.gov/Archives/edgar/data/{entity_id_str}/{acc_no_dashes}/{hit_id}.htm"
         )
         for excerpt in hit.get("highlight", {}).get("body", []):
             clean = re.sub(r"<[^>]+>", "", excerpt)
@@ -184,11 +186,17 @@ async def _extract_for_ticker(
                 if info:
                     dst_id = f"cik:{info[0]:010d}"
                     weight = round(weight_pct / 100, 2)
-                    results.append((
-                        src_id, dst_id, "SUPPLIES",
-                        weight, clean[:400],
-                        min(0.75, 0.5 + weight), filing_url,
-                    ))
+                    results.append(
+                        (
+                            src_id,
+                            dst_id,
+                            "SUPPLIES",
+                            weight,
+                            clean[:400],
+                            min(0.75, 0.5 + weight),
+                            filing_url,
+                        )
+                    )
 
     # Supplier mentions: who manufactures for this company
     hits2 = await _search_efts(
@@ -205,8 +213,7 @@ async def _extract_for_ticker(
             continue
         acc_no_dashes = hit_id.replace("-", "")
         filing_url = (
-            f"https://www.sec.gov/Archives/edgar/data/"
-            f"{entity_id_str}/{acc_no_dashes}/{hit_id}.htm"
+            f"https://www.sec.gov/Archives/edgar/data/{entity_id_str}/{acc_no_dashes}/{hit_id}.htm"
         )
         for excerpt in hit.get("highlight", {}).get("body", []):
             clean = re.sub(r"<[^>]+>", "", excerpt)
@@ -216,10 +223,17 @@ async def _extract_for_ticker(
                 info = _fuzzy_match_name(supp_name, name_to_cik)
                 if info:
                     supp_id = f"cik:{info[0]:010d}"
-                    results.append((
-                        supp_id, src_id, "SUPPLIES",
-                        None, clean[:400], 0.70, filing_url,
-                    ))
+                    results.append(
+                        (
+                            supp_id,
+                            src_id,
+                            "SUPPLIES",
+                            None,
+                            clean[:400],
+                            0.70,
+                            filing_url,
+                        )
+                    )
 
     return results
 
@@ -253,7 +267,9 @@ async def run_compose_graph(storage: Storage) -> str:
     missing = set(sorted(missing_all)[:20])  # hard cap: 20 seed tickers max
     log.info(
         "compose_graph: %d known, %d missing (capped at 20): %s",
-        len(known_tickers), len(missing), missing,
+        len(known_tickers),
+        len(missing),
+        missing,
     )
 
     if not missing:
@@ -269,8 +285,8 @@ async def run_compose_graph(storage: Storage) -> str:
 
     # BFS constants: expand up to 3 tiers deep, discover at most 2 new
     # tickers per parent per tier so the job stays bounded.
-    _TICKERS_PER_PARENT = 2
-    _MAX_DEPTH = 3
+    _TICKERS_PER_PARENT = 2  # noqa: N806
+    _MAX_DEPTH = 3  # noqa: N806
 
     async with httpx.AsyncClient(headers={"User-Agent": _user_agent()}) as client:
         try:
@@ -290,7 +306,9 @@ async def run_compose_graph(storage: Storage) -> str:
                 break
             log.info(
                 "compose_graph: tier %d expansion — %d tickers: %s",
-                depth + 1, len(frontier), sorted(frontier),
+                depth + 1,
+                len(frontier),
+                sorted(frontier),
             )
 
             # Maps each parent ticker → children discovered this round
@@ -343,15 +361,17 @@ async def run_compose_graph(storage: Storage) -> str:
                             except Exception as exc:
                                 log.debug(
                                     "compose_graph: entity lookup failed for %s: %s",
-                                    endpoint_id, exc,
+                                    endpoint_id,
+                                    exc,
                                 )
 
                     eid = make_edge_id(src_id, dst_id, edge_type)
                     if eid in existing_edges or eid in new_edges:
                         pass  # still harvest ticker for next tier
-                    elif not filing_url.startswith("https://www.sec.gov/Archives/"):
-                        pass
-                    elif len(quote.strip()) < 20:
+                    elif (
+                        not filing_url.startswith("https://www.sec.gov/Archives/")
+                        or len(quote.strip()) < 20
+                    ):
                         pass
                     else:
                         try:
@@ -385,14 +405,9 @@ async def run_compose_graph(storage: Storage) -> str:
                             try:
                                 cik_int = int(endpoint_id.split(":")[1])
                                 t = cik_to_ticker.get(cik_int, "")
-                                if (
-                                    t
-                                    and t != ticker
-                                    and t not in processed
-                                    and t not in discovered
-                                ):
+                                if t and t != ticker and t not in processed and t not in discovered:
                                     discovered.append(t)
-                            except Exception:
+                            except Exception:  # noqa: S110
                                 pass
 
                 children_map[ticker] = discovered[:_TICKERS_PER_PARENT]
@@ -420,7 +435,4 @@ async def run_compose_graph(storage: Storage) -> str:
     from cerno.graph.store import ingest_dataset
 
     n_e, n_ed = await asyncio.to_thread(ingest_dataset, storage.duck, dataset_dir)
-    return (
-        f"Composed graph: {n_e} entities, {n_ed} edges "
-        f"({len(new_entities)} new entities added)"
-    )
+    return f"Composed graph: {n_e} entities, {n_ed} edges ({len(new_entities)} new entities added)"

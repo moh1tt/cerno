@@ -200,6 +200,7 @@ def notebook(
 
     jupyter = shutil.which("jupyter") or "jupyter"
     import contextlib
+
     with contextlib.suppress(KeyboardInterrupt):
         subprocess.run(  # noqa: S603 - full path resolved by shutil.which above
             [jupyter, "lab", f"--port={port}", "--ip=127.0.0.1"],
@@ -270,9 +271,7 @@ def demo_init(
     import asyncio
 
     settings = _load_settings(cerno_data_dir=data_dir, cerno_demo=True)
-    typer.secho(
-        f"Cerno demo-init  data_dir={settings.data_dir}", fg=typer.colors.GREEN, bold=True
-    )
+    typer.secho(f"Cerno demo-init  data_dir={settings.data_dir}", fg=typer.colors.GREEN, bold=True)
 
     async def _run() -> None:
         from cerno.core.paths import DataDir

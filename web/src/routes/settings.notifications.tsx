@@ -49,20 +49,40 @@ const CHANNEL_DEFS: ChannelDef[] = [
     kind: "discord_webhook",
     label: "Discord",
     hint: "Post to a Discord channel via an incoming webhook.",
-    fields: [{ key: "url", label: "Webhook URL", placeholder: "https://discord.com/api/webhooks/…", width: "full" }],
+    fields: [
+      {
+        key: "url",
+        label: "Webhook URL",
+        placeholder: "https://discord.com/api/webhooks/…",
+        width: "full",
+      },
+    ],
   },
   {
     kind: "slack_webhook",
     label: "Slack",
     hint: "Post to a Slack channel via an incoming webhook.",
-    fields: [{ key: "url", label: "Webhook URL", placeholder: "https://hooks.slack.com/services/…", width: "full" }],
+    fields: [
+      {
+        key: "url",
+        label: "Webhook URL",
+        placeholder: "https://hooks.slack.com/services/…",
+        width: "full",
+      },
+    ],
   },
   {
     kind: "telegram",
     label: "Telegram",
     hint: "Send via a Telegram bot you control.",
     fields: [
-      { key: "bot_token", label: "Bot token", placeholder: "1234567890:ABC…", type: "password", width: "half" },
+      {
+        key: "bot_token",
+        label: "Bot token",
+        placeholder: "1234567890:ABC…",
+        type: "password",
+        width: "half",
+      },
       { key: "chat_id", label: "Chat ID", placeholder: "-100…", width: "half" },
     ],
   },
@@ -104,9 +124,9 @@ function stateToChannels(
   state: Record<ChannelKind, ChannelConfig>,
   enabled: Set<ChannelKind>,
 ): ChannelConfig[] {
-  return CHANNEL_DEFS
-    .filter((d) => d.alwaysOn || enabled.has(d.kind))
-    .map((d) => state[d.kind] ?? { kind: d.kind });
+  return CHANNEL_DEFS.filter((d) => d.alwaysOn || enabled.has(d.kind)).map(
+    (d) => state[d.kind] ?? { kind: d.kind },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -136,17 +156,21 @@ function ChannelCard({
   };
 
   return (
-    <div className={cn(
-      "rounded-card border p-4 transition-colors",
-      enabled || def.alwaysOn ? "border-subtle bg-surface" : "border-subtle bg-canvas opacity-60",
-    )}>
+    <div
+      className={cn(
+        "rounded-card border p-4 transition-colors",
+        enabled || def.alwaysOn ? "border-subtle bg-surface" : "border-subtle bg-canvas opacity-60",
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <span className="font-medium text-primary">{def.label}</span>
           <p className="mt-0.5 text-micro text-secondary">{def.hint}</p>
         </div>
         {def.alwaysOn ? (
-          <span className="shrink-0 rounded-full bg-up/15 px-2 py-0.5 text-micro font-medium text-up">Always on</span>
+          <span className="shrink-0 rounded-full bg-up/15 px-2 py-0.5 text-micro font-medium text-up">
+            Always on
+          </span>
         ) : (
           <button
             type="button"
@@ -158,10 +182,12 @@ function ChannelCard({
               enabled ? "bg-accent" : "bg-hover",
             )}
           >
-            <span className={cn(
-              "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
-              enabled ? "translate-x-4" : "translate-x-0",
-            )} />
+            <span
+              className={cn(
+                "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
+                enabled ? "translate-x-4" : "translate-x-0",
+              )}
+            />
           </button>
         )}
       </div>
@@ -220,7 +246,8 @@ function SettingsNotificationsPage() {
 
   const channels = query.data?.channels ?? [];
   const resolvedState: Record<ChannelKind, ChannelConfig> = state ?? channelsToState(channels);
-  const resolvedEnabled: Set<ChannelKind> = enabled ?? new Set(channels.map((c) => c.kind as ChannelKind));
+  const resolvedEnabled: Set<ChannelKind> =
+    enabled ?? new Set(channels.map((c) => c.kind as ChannelKind));
 
   const toggle = (kind: ChannelKind) => {
     setEnabled((prev) => {
@@ -251,7 +278,8 @@ function SettingsNotificationsPage() {
       <div>
         <h1 className="text-section font-semibold text-primary">Notifications</h1>
         <p className="mt-1 text-body text-secondary">
-          Configure where alerts are delivered. These defaults apply to new rules — you can override per rule.
+          Configure where alerts are delivered. These defaults apply to new rules — you can override
+          per rule.
         </p>
       </div>
 
