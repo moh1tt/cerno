@@ -1,5 +1,78 @@
 # Changelog
 
+## [0.1.12](https://github.com/moh1tt/cerno/compare/v0.1.11...v0.1.12) (2026-12-02)
+
+
+### Features
+
+* **alerts:** batch eval engine, notifier plugins, rules/inbox API, alerts page (P2-06, AL-1..AL-6) ([b8c348d](https://github.com/moh1tt/cerno/commit/b8c348da42d5493fedbb10968106f20e59ebf341))
+* **alerts:** batch eval engine, notifier plugins, rules/inbox API, alerts page (P2-06, AL-1..AL-6) ([710effd](https://github.com/moh1tt/cerno/commit/710effdbe123b9ab3df5f936454a5def94cf7599))
+* **backtest:** IC analysis + quantile portfolio backtester (P3-04) ([#77](https://github.com/moh1tt/cerno/issues/77)) ([b7a4722](https://github.com/moh1tt/cerno/commit/b7a4722001ea9f58c5de71a06f8833c7da2be090))
+* **copilot:** LLM provider plugins, tool-calling loop, chat UI (P3-05, M8) ([#78](https://github.com/moh1tt/cerno/issues/78)) ([7e3ae52](https://github.com/moh1tt/cerno/commit/7e3ae52e949ce552d69b7c3c42aad47a3d6c1841))
+* **demo:** hosted demo deployment — CERNO_DEMO mode, demo-init CLI, Fly.io ([#128](https://github.com/moh1tt/cerno/issues/128)) ([182bde5](https://github.com/moh1tt/cerno/commit/182bde5b1729ff2387e21162536726d277159992))
+* **equity:** Filings tab (P1-07c, EQ-80, EQ-81, EQ-82) ([2a497ba](https://github.com/moh1tt/cerno/commit/2a497ba9483f8259c4daa9b1053302fd12a6bf2b))
+* **equity:** Filings tab with type filters, sectioned reader and risk-factor diff (P1-07c, EQ-80, EQ-81, EQ-82) ([537f884](https://github.com/moh1tt/cerno/commit/537f884e04d9cff128373c1d28d9d391b9493d40))
+* **equity:** Financials tab (P1-07a, EQ-20..24) ([ec6f73c](https://github.com/moh1tt/cerno/commit/ec6f73c94bcc10b8def07607451934162003428b))
+* **equity:** Financials tab with TTM, common size, as-first-reported and export (P1-07a, EQ-20, EQ-21, EQ-22, EQ-23, EQ-24) ([e895802](https://github.com/moh1tt/cerno/commit/e8958025b60e6813cd02387ce28b18d5e47a734f))
+* **equity:** institutional holders from opt-in SEC 13F data sets (P1-07c, EQ-70) ([170440d](https://github.com/moh1tt/cerno/commit/170440db9d4e37ad81e43c715543914c685b7b04))
+* **equity:** institutional holders from opt-in SEC 13F data sets (P1-07c, EQ-70) ([1347ca3](https://github.com/moh1tt/cerno/commit/1347ca39a5a94d3e7a6345ba046e3fe6491de79b))
+* **equity:** Ownership tab — insider trades (P1-07c, EQ-71) ([92f0025](https://github.com/moh1tt/cerno/commit/92f002514ed3e47bf51f0519799da974fff939b9))
+* **equity:** Ownership tab with insider trades, net buying and cluster buys (P1-07c, EQ-71) ([42848d3](https://github.com/moh1tt/cerno/commit/42848d37c1792a0528e63167b8b4f8bc22858f3f))
+* **equity:** Peers tab with comparable table (P1-07c, EQ-90/91) ([1efcde9](https://github.com/moh1tt/cerno/commit/1efcde9950efe758dea64c654838f52c38f3ac4b))
+* **equity:** Peers tab with comparable table and heat-colored percentiles (P1-07c, EQ-90, EQ-91) ([5f6d8b4](https://github.com/moh1tt/cerno/commit/5f6d8b4f90ee0248744c84fab403bc9e4b1b195f))
+* **equity:** Valuation tab (P1-07b, EQ-30, EQ-32, EQ-33) ([248130b](https://github.com/moh1tt/cerno/commit/248130b26af7eb400eaa7318c7bbfeac0d8d596c))
+* **equity:** Valuation tab with multiples bands, reverse DCF and interactive DCF (P1-07b, EQ-30, EQ-32, EQ-33) ([f6f672b](https://github.com/moh1tt/cerno/commit/f6f672b2a2a214ac77b68a4fa47b299a038e7ca2))
+* **factors:** cross-sectional factor engine + Factors tab (P2-03, EQ-100) ([131758b](https://github.com/moh1tt/cerno/commit/131758b54a4e0927128a429b49d0288b22cfec0a))
+* **factors:** cross-sectional factor engine + Factors tab (P2-03, EQ-100) ([cfd4af9](https://github.com/moh1tt/cerno/commit/cfd4af909412b6d605412f2afb6fdceded8ef461))
+* **graph:** DuckDB schema, open seed dataset, ego-graph API, Sigma.js explorer (P2-07, RG-1..RG-4) ([f37971d](https://github.com/moh1tt/cerno/commit/f37971d3224365d2eae93ad39f641facbc40bdc7))
+* **graph:** Graph v2 — tier-2/3 exposure, Sankey, shock simulator, concentration & lead-lag (P3-03) ([#75](https://github.com/moh1tt/cerno/issues/75)) ([549ac41](https://github.com/moh1tt/cerno/commit/549ac4150d6372738525f86778d8f388f2897efb))
+* **graph:** supply-chain canvas, compose job & watchlist sync (RG-1..5) ([#125](https://github.com/moh1tt/cerno/issues/125)) ([4bd6128](https://github.com/moh1tt/cerno/commit/4bd6128b1685558093c055e0294d396fbf9442df))
+* **graph:** supply-chain relationship graph v1 (P2-07, RG-1..RG-4) ([2de5687](https://github.com/moh1tt/cerno/commit/2de568799494c29ac3c04155b0efcf0ad962b015))
+* Groq/Gemini providers, factor backfill, DuckDB 2.0 fixes, UI polish ([#126](https://github.com/moh1tt/cerno/issues/126)) ([4cbe2d7](https://github.com/moh1tt/cerno/commit/4cbe2d76d987536973a015b7fa0bf603ebb5fb96))
+* **launch:** P3-06 launch kit — README, CI workflows, docs site, demo GIF pipeline ([#116](https://github.com/moh1tt/cerno/issues/116)) ([bbd7f6d](https://github.com/moh1tt/cerno/commit/bbd7f6d4dd636c7b638dd67216a503c86517bbae))
+* **markets:** Markets & Sectors — heatmap, movers, sector matrix, RRG, breadth, factor monitor, macro (P2-04) ([e4f855b](https://github.com/moh1tt/cerno/commit/e4f855b92e87d68bbd45bc758a8ccd9d082532b7))
+* **markets:** Markets & Sectors — heatmap, movers, sector matrix, RRG, breadth, factor monitor, macro dashboard (P2-04, SM-1..SM-42) ([e881fbc](https://github.com/moh1tt/cerno/commit/e881fbc623d91ce04b6cebf7969e4f92164b332b))
+* **news:** lexicon sentiment enrichment + News & Sentiment UI (P2-02, NS-2/3/6/10) ([cc6ce28](https://github.com/moh1tt/cerno/commit/cc6ce28d384477b08c550293a5db836b7240463d))
+* **news:** lexicon sentiment enrichment + News & Sentiment UI (P2-02, NS-2/3/6/10) ([312240e](https://github.com/moh1tt/cerno/commit/312240ef0c198a552b5d44096690478e1f823741))
+* **news:** news, social & IR RSS ingestion with SimHash dedup (P2-01, NS-1/9/10/13) ([a32df51](https://github.com/moh1tt/cerno/commit/a32df51915f3a45f750ff89ab3ab68679b28f2ca))
+* **news:** news, social & IR RSS ingestion with SimHash dedup (P2-01) ([2b7ff2d](https://github.com/moh1tt/cerno/commit/2b7ff2d26316f18906a971fa73bb3f346d8aa650))
+* **options:** options chains, IV surface & implied move (P4-02, OP-1..50) ([#118](https://github.com/moh1tt/cerno/issues/118)) ([2155317](https://github.com/moh1tt/cerno/commit/21553171dc4a71691a21effba4675b6a7dcfbee3))
+* **portfolio:** position ledger, analytics, CSV import, REST API and UI (P3-02, PF-1..PF-6) ([6d0880b](https://github.com/moh1tt/cerno/commit/6d0880b941db3b6d78487a4ff00deee4be5f8711))
+* **portfolio:** position ledger, analytics, CSV import, REST API, and UI (P3-02, PF-1..PF-6) ([525aa6d](https://github.com/moh1tt/cerno/commit/525aa6dbdbd81cd69c7104912b17f700d7f97ee6))
+* **providers:** add Twelve Data provider plugin (P4-1) ([#120](https://github.com/moh1tt/cerno/issues/120)) ([df23ed5](https://github.com/moh1tt/cerno/commit/df23ed56c2f74f8cc713f09e451d1a7d05835272))
+* **screener:** DuckDB wide table, filter DSL, TanStack grid, presets (P2-05, SC-1..SC-6) ([dc52b98](https://github.com/moh1tt/cerno/commit/dc52b98faae5a23d874587f9c817b3721a38ffd6))
+* **screener:** DuckDB wide table, filter DSL, TanStack grid, presets (P2-05, SC-1..SC-6) ([5d085d4](https://github.com/moh1tt/cerno/commit/5d085d4585cd1d72444db7f188d42090f5ead413))
+* **watchlists:** Watchlists & Home v0 (P1-08, WL-1/2/4) ([27ae254](https://github.com/moh1tt/cerno/commit/27ae25442afbf3241d5b15bcfdfc5448e7acd6cb))
+* **watchlists:** Watchlists & Home v0 (P1-08, WL-1/2/4) ([a2ad9e3](https://github.com/moh1tt/cerno/commit/a2ad9e3a8784f6b0da93c414fca20ac569782ff0))
+
+
+### Bug Fixes
+
+* **ci:** fix all failing CI checks ([b2d2326](https://github.com/moh1tt/cerno/commit/b2d2326da7a3cf44369f67f91b6bd73a74cdf54c))
+* **ci:** gate macOS/Windows runners to schedule only; remove broken scorecard badge ([#117](https://github.com/moh1tt/cerno/issues/117)) ([069f2d7](https://github.com/moh1tt/cerno/commit/069f2d776ed858e21a84293b65441f11544275ae))
+* **ci:** green CI for open-source launch ([a421113](https://github.com/moh1tt/cerno/commit/a421113642f13a70efa42f96e16c7198a997c04a))
+* **ci:** remove unused vars and ensure graph page h1 is always rendered ([1beedd8](https://github.com/moh1tt/cerno/commit/1beedd88ef080270e0bac6017df3334cdcea21f7))
+* **equity:** 13F fixes found on real SEC data (P1-07c, EQ-70) ([3e3eba7](https://github.com/moh1tt/cerno/commit/3e3eba70d3075204df4c9a2aebc2998899e04d5e))
+* **markets/screener/portfolio:** empty sections on first run + P&L correctness ([#74](https://github.com/moh1tt/cerno/issues/74)) ([97fcd72](https://github.com/moh1tt/cerno/commit/97fcd729d53918a584d40a20f5f867816df91f41))
+* **markets:** heatmap squarify, layout & hover tooltip (SM-2) ([#122](https://github.com/moh1tt/cerno/issues/122)) ([2692bd7](https://github.com/moh1tt/cerno/commit/2692bd7e5523e653f7be48b56670aef7a8072353))
+* **security:** pin all GitHub Actions and Docker images to SHA hashes, fix CodeQL findings ([41e2112](https://github.com/moh1tt/cerno/commit/41e2112ac74a6e35b03a8ad49b5d6668f1e355f1))
+* **ui:** layout polish — heatmap, RRG, screener, watchlist ([#124](https://github.com/moh1tt/cerno/issues/124)) ([1cb3567](https://github.com/moh1tt/cerno/commit/1cb356716a1d11833e8a40973bf12035c1a78f18))
+* **ui:** screener presets, backtester, notifications, themes & token fixes ([#127](https://github.com/moh1tt/cerno/issues/127)) ([166c46e](https://github.com/moh1tt/cerno/commit/166c46e6ec62417a451e2b1e1778ac578d745b7b))
+* **web:** fix three TS errors blocking the production build ([455fc84](https://github.com/moh1tt/cerno/commit/455fc842876f8660e194b431e42440f87f8ccb62))
+* **web:** keep the ticker heading when the security fails to load (P1-06a) ([5d45c7e](https://github.com/moh1tt/cerno/commit/5d45c7e2da1f55052c24c0c495c8d66c27ca6cda))
+* **web:** label the DCF comparison price as the last close ([768d3aa](https://github.com/moh1tt/cerno/commit/768d3aa99bb7269e2b55502c7dfed98c31db2d24))
+* **web:** send API requests while the browser reports offline ([275607e](https://github.com/moh1tt/cerno/commit/275607e9e26f26755784e5799def50d7804c0a4b))
+* **web:** send API requests while the browser reports offline ([14899be](https://github.com/moh1tt/cerno/commit/14899be96496260e659ee2365dc0b0670048eaf9))
+* **web:** statement and sensitivity tables follow the density setting ([ccafabc](https://github.com/moh1tt/cerno/commit/ccafabcde16d2688f408e8a851c5d30d2af2a2a0))
+* **web:** statement and sensitivity tables follow the density setting ([05d3d15](https://github.com/moh1tt/cerno/commit/05d3d153c85f50f64633bed6f3740eb41d9fa8a3))
+
+
+### Documentation
+
+* add hero image to README ([fdb4025](https://github.com/moh1tt/cerno/commit/fdb4025c533a577cb1c449a50aae951d5e29ec1a))
+* rewrite README with comprehensive OSS structure ([c607b16](https://github.com/moh1tt/cerno/commit/c607b16c1e1f68cb3207f498dd466337640688dc))
+* update Discord invite link to real server ([e7e5494](https://github.com/moh1tt/cerno/commit/e7e54945125f3298b6591ae6d9316b0f8bd5b81c))
+
 ## [0.1.11](https://github.com/moh1tt/cerno/compare/v0.1.10...v0.1.11) (2026-11-24)
 
 
