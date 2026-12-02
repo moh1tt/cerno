@@ -23,8 +23,7 @@
 
 ---
 
-<!-- SCREENSHOT: replace the line below with <img src="docs/assets/demo-hero.gif" alt="Cerno demo" width="900"> once recorded -->
-<!-- A 1440×900 GIF covering ⌘K search → live chart → factor scorecard → supply-chain graph goes here -->
+<img src="docs/assets/cerno-hero.png" alt="Cerno — the research terminal you actually own" width="900">
 
 ---
 
