@@ -37,22 +37,24 @@ Cerno is a **self-hosted Bloomberg-alternative** you run with one command. It pu
 
 ## Quick start
 
-**Docker (recommended — zero dependencies):**
+**Native install (recommended):**
 
-```bash
-git clone https://github.com/moh1tt/cerno && cd cerno
-docker compose up
-```
-
-Open **http://localhost:3000**. Demo data loads immediately — no API keys required.
-
-**Native install (uv + Node 22):**
+Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/) (Python) and Node 22+ with pnpm (`brew install node@22 && corepack enable` on macOS).
 
 ```bash
 git clone https://github.com/moh1tt/cerno && cd cerno
 cp .env.example .env   # add API keys (all optional)
 ./cerno up             # Mac / Linux
 .\cerno.ps1 up         # Windows (PowerShell)
+```
+
+Open **http://localhost:3000**. Demo data loads immediately — no API keys required.
+
+**Docker (zero dependencies):**
+
+```bash
+git clone https://github.com/moh1tt/cerno && cd cerno
+docker compose up
 ```
 
 **With local AI Copilot (Ollama):**
