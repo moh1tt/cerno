@@ -155,7 +155,7 @@ Cerno works with **zero keys** out of the box — demo data + SEC EDGAR gives yo
 | Tiingo                  | Bars, news                        | 50 req/hour         | [tiingo.com](https://tiingo.com)                                    |
 | Polygon.io              | Full-tick data                    | 5 req/min           | [polygon.io](https://polygon.io)                                    |
 | FRED                    | 800 k macro series                | Unlimited           | [fred.stlouisfed.org](https://fred.stlouisfed.org)                  |
-| Alpha Vantage           | Bars, fundamentals                | 25 req/day          | [alphavantage.co](https://www.alphavantage.co)                      |
+| Alpha Vantage           | Bars, quotes, fundamentals        | 25 req/day          | [alphavantage.co](https://www.alphavantage.co)                      |
 | Marketaux               | News                              | 100 req/day         | [marketaux.com](https://www.marketaux.com)                          |
 | **Ollama**              | Local AI Copilot                  | Free (your GPU/CPU) | [ollama.com](https://ollama.com)                                    |
 | Anthropic               | Cloud AI Copilot (Claude)         | Pay-as-you-go       | [anthropic.com](https://www.anthropic.com)                          |

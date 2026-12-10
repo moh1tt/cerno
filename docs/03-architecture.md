@@ -122,7 +122,7 @@ cerno/
 | **Financial Modeling Prep** | Free key | 🟡 | ✅ | 🟡 | ✅ standardized | 🟡 | ✅ | paid | Profiles, ratios, ETF holdings | ~250 calls/day free |
 | **Tiingo** | Free key | 🟡 IEX | ✅ 30+ yrs | 🟡 | 🟡 | — | ✅ | — | — | Limited unique symbols/month |
 | **Polygon.io / Massive** | Free key | — (paid) | ✅ (2 yrs free) | paid | 🟡 | — | ✅ | — | Splits, dividends, reference | ~5 calls/min free; paid plans unlock real-time |
-| **Alpha Vantage** | Free key | — | ✅ | 🟡 | ✅ | — | ✅ + sentiment | 🟡 | Indicators | ~25 calls/day free |
+| **Alpha Vantage** | Free key | 🟡 | ✅ | 🟡 | ✅ | — | ✅ + sentiment | 🟡 | Indicators, latest-trading-day quote | ~25 calls/day free |
 | **Twelve Data** | Free key | 🟡 | ✅ | ✅ | 🟡 | — | — | — | Intl markets | ~800 calls/day |
 | **Marketaux** | Free key | — | — | — | — | — | ✅ entity-tagged | — | — | ~100 req/day |
 | **Reddit API** | Free app (OAuth) | — | — | — | — | — | Social | — | Mentions | Non-commercial; ~100 req/min |

@@ -34,6 +34,7 @@ from cerno.plugin_sdk.schemas import (
     MacroRequest,
     NewsRequest,
     PeriodType,
+    QuotesRequest,
     SearchRequest,
     SymbolRangeRequest,
     SymbolRequest,
@@ -89,6 +90,7 @@ class TestAlphaVantageContract(ProviderContract):
         Capability.BARS_DAILY: BarsRequest(
             symbol="AAPL", start=date(2026, 11, 2), end=date(2026, 11, 6), adjust=Adjustment.RAW
         ),
+        Capability.QUOTES_SNAPSHOT: QuotesRequest(symbols=["AAPL"]),
         Capability.REFERENCE_PROFILE: SymbolRequest(symbol="AAPL"),
         Capability.REFERENCE_SEARCH: SearchRequest(query="apple", limit=5),
         Capability.NEWS_HEADLINES: NewsRequest(symbols=["AAPL"], limit=5),
@@ -256,6 +258,38 @@ async def test_av_bars_adjustment_and_outputsize() -> None:
         await p.bars_daily(BarsRequest(symbol="AAPL", start=date(2020, 1, 1), end=date(2020, 2, 1),
                                        adjust=Adjustment.RAW))  # fmt: skip
     assert seen[0].url.params["outputsize"] == "full" and seen[0].url.params["apikey"] == "test-key"
+
+
+def test_av_quote_strings_and_missing_fields() -> None:
+    body = {"Global Quote": {"01. symbol": "aapl", "02. open": "225.1000", "03. high": "229.9000",
+                             "04. low": "224.5000", "05. price": "229.4000", "06. volume": "51000000",
+                             "07. latest trading day": "2026-11-19", "08. previous close": "228.0000"}}  # fmt: skip
+    quote = av.quote(body)
+    assert quote is not None
+    assert (quote.symbol, quote.last, quote.prev_close, quote.volume) == (
+        "AAPL",
+        229.4,
+        228.0,
+        51_000_000.0,
+    )
+    assert quote.ts == datetime(2026, 11, 19, tzinfo=UTC)  # day only: stamped at midnight UTC
+    assert av.quote({"Global Quote": {"01. symbol": "AAPL", "05. price": "None"}}) is None
+    assert av.quote({}) is None
+
+
+@pytest.mark.asyncio
+async def test_av_quotes_fanout_and_not_found() -> None:
+    p, seen = make(AlphaVantageProvider, AlphaVantageConfig(api_key=KEY), ok({"Global Quote": {}}))
+    with pytest.raises(NotFoundError):
+        await p.quotes_snapshot(QuotesRequest(symbols=["AAPL"]))
+    assert [r.url.params["function"] for r in seen] == ["GLOBAL_QUOTE"]
+
+    body = {"Global Quote": {"01. symbol": "AAPL", "05. price": "229.4000",
+                             "07. latest trading day": "2026-11-19"}}  # fmt: skip
+    p, seen = make(AlphaVantageProvider, AlphaVantageConfig(api_key=KEY), ok(body))
+    quotes = await p.quotes_snapshot(QuotesRequest(symbols=[f"S{i}" for i in range(8)] + ["s0"]))
+    assert len(quotes) == 5  # one request per symbol, capped and deduplicated
+    assert [r.url.params["symbol"] for r in seen] == ["S0", "S1", "S2", "S3", "S4"]
 
 
 @pytest.mark.asyncio

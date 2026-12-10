@@ -1,0 +1,18 @@
+interactions:
+- request:
+    body: ''
+    headers: {}
+    method: GET
+    uri: https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=AAPL
+  response:
+    body:
+      string: '{"Global Quote":{"01. symbol":"AAPL","02. open":"225.1000","03. high":"229.9000","04. low":"224.5000","05.
+        price":"229.4000","06. volume":"51000000","07. latest trading day":"2026-11-19","08. previous
+        close":"228.0000","09. change":"1.4000","10. change percent":"0.6140%"}}'
+    headers:
+      content-type:
+      - application/json; charset=utf-8
+    status:
+      code: 200
+      message: OK
+version: 1

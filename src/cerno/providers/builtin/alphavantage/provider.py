@@ -3,8 +3,9 @@
 
 The free plan covers unadjusted daily bars (last 100 sessions; full history and
 adjusted series are premium), annual and quarterly statements, company overview,
-symbol search and news with sentiment scores. With 25 calls a day it is a fallback:
-the router prefers other providers, and every response is cached.
+symbol search, news with sentiment scores and latest-price quotes (GLOBAL_QUOTE).
+With 25 calls a day it is a fallback: the router prefers other providers, and every
+response is cached.
 
 Auth: `apikey` query parameter (the only option); `_rest` redacts it from logs.
 """
@@ -39,6 +40,8 @@ from cerno.plugin_sdk.schemas import (
     NewsRequest,
     PeriodType,
     Profile,
+    Quote,
+    QuotesRequest,
     SearchRequest,
     SecurityRef,
     SymbolRequest,
@@ -49,6 +52,8 @@ from cerno.providers.builtin.alphavantage import parse
 API = "https://www.alphavantage.co"
 COMPACT_SESSIONS = timedelta(days=140)
 """`outputsize=compact` returns the last 100 sessions (~140 calendar days)."""
+MAX_QUOTE_SYMBOLS = 5
+"""Symbols one quotes call fetches individually; the free plan has only 25 requests a day."""
 
 
 class AlphaVantageConfig(BaseModel):
@@ -78,6 +83,11 @@ class AlphaVantageProvider(Provider):
         ),
         Capability.BARS_DAILY: CapabilitySpec(
             latency=Latency.EOD, quality=35, notes="Unadjusted, last 100 sessions on the free plan"
+        ),
+        Capability.QUOTES_SNAPSHOT: CapabilitySpec(
+            latency=Latency.DELAYED,
+            quality=45,
+            notes="One request per symbol; stamped with the latest trading day",
         ),
         Capability.REFERENCE_PROFILE: CapabilitySpec(latency=Latency.STATIC, quality=55),
         Capability.REFERENCE_SEARCH: CapabilitySpec(latency=Latency.STATIC, quality=50),
@@ -148,6 +158,17 @@ class AlphaVantageProvider(Provider):
         if not bars:
             raise NotFoundError(f"Alpha Vantage has no daily bars for {symbol} in this range")
         return bars
+
+    async def quotes_snapshot(self, req: QuotesRequest) -> list[Quote]:
+        symbols = list(dict.fromkeys(self._symbol(s) for s in req.symbols))
+        out: list[Quote] = []
+        for symbol in symbols[:MAX_QUOTE_SYMBOLS]:
+            quote = parse.quote(await self._query("GLOBAL_QUOTE", symbol=symbol))
+            if quote is not None:
+                out.append(quote)
+        if not out:
+            raise NotFoundError("Alpha Vantage has no quotes for these symbols")
+        return out
 
     async def reference_profile(self, req: SymbolRequest) -> Profile:
         symbol = self._symbol(req.symbol)

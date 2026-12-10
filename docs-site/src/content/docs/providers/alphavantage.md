@@ -28,6 +28,7 @@ strips it from any log line, so it never ends up in your logs or the browser.
 | `fundamentals.statements` | Annual and quarterly income statement, balance sheet and cash flow, mapped to US-GAAP concepts |
 | `reference.profile`, `reference.search` | Sector, industry, description, CIK; US symbol search |
 | `bars.daily` | Unadjusted daily bars for the last 100 sessions |
+| `quotes.snapshot` | Latest price, open/high/low, previous close and volume for the latest trading day |
 
 ## Free plan limits
 

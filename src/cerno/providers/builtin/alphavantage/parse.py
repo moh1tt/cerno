@@ -28,6 +28,7 @@ from cerno.plugin_sdk.schemas import (
     NewsItem,
     PeriodType,
     Profile,
+    Quote,
     SecurityRef,
 )
 
@@ -175,6 +176,29 @@ def daily_bars(body: dict[str, Any]) -> list[Bar]:
         out.append(Bar(ts=datetime.combine(day, time(), UTC), open=o, high=h, low=lo, close=c,
                        volume=num(row.get("5. volume")) or 0.0))  # fmt: skip
     return sorted(out, key=lambda b: b.ts)
+
+
+def quote(body: dict[str, Any]) -> Quote | None:
+    """GLOBAL_QUOTE carries strings and only the latest trading *day*, no time; the
+    timestamp is that day at 00:00 UTC, matching how daily bars are stamped."""
+    row = body.get("Global Quote")
+    if not isinstance(row, dict):
+        return None
+    symbol = row.get("01. symbol")
+    last = num(row.get("05. price"))
+    day = _day(row.get("07. latest trading day"))
+    if not symbol or last is None or day is None:
+        return None
+    return Quote(
+        symbol=str(symbol).upper(),
+        ts=datetime.combine(day, time(), UTC),
+        last=last,
+        open=num(row.get("02. open")),
+        high=num(row.get("03. high")),
+        low=num(row.get("04. low")),
+        prev_close=num(row.get("08. previous close")),
+        volume=num(row.get("06. volume")),
+    )
 
 
 def profile(body: dict[str, Any]) -> Profile | None:
