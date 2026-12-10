@@ -72,6 +72,13 @@ def main() -> None:
                                 "2026-11-04": bar(224.9), "2026-11-03": bar(226.4), "2026-11-02": bar(225.1),
                                 "2026-10-30": bar(223.0)},
     })])  # fmt: skip
+    write_cassette(P, "quotes.snapshot", [interaction(Q, {"function": "GLOBAL_QUOTE", "symbol": "AAPL"}, {
+        "Global Quote": {
+            "01. symbol": "AAPL", "02. open": "225.1000", "03. high": "229.9000", "04. low": "224.5000",
+            "05. price": "229.4000", "06. volume": "51000000", "07. latest trading day": "2026-11-19",
+            "08. previous close": "228.0000", "09. change": "1.4000", "10. change percent": "0.6140%",
+        },
+    })])  # fmt: skip
     write_cassette(P, "reference.profile", [interaction(Q, {"function": "OVERVIEW", "symbol": "AAPL"}, {
         "Symbol": "AAPL", "AssetType": "Common Stock", "Name": "Apple Inc", "Description": "Synthetic fixture description.",
         "CIK": "320193", "Exchange": "NASDAQ", "Currency": "USD", "Country": "USA", "Sector": "TECHNOLOGY",
