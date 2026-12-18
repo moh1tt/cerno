@@ -284,3 +284,40 @@ def test_compute_quantiles_stats_count(duck: DuckDB) -> None:
     if result.stats:
         assert len(result.stats) == 5
         assert {s.quantile for s in result.stats} == {1, 2, 3, 4, 5}
+
+
+def test_compute_quantiles_sharpe_uses_rebalance_frequency(duck: DuckDB) -> None:
+    """Quantile returns are monthly, so Sharpe annualises with √12 (not √252) and
+    matches annualised mean / annualised_vol."""
+    import statistics
+
+    months = [date(2023 + m // 12, m % 12 + 1, 3) for m in range(13)]
+    with duck.cursor() as cur:
+        for i in range(1, 21):
+            cur.execute(
+                "INSERT INTO security (id, issuer_id, ticker, exchange, active) "
+                "VALUES (?, ?, ?, 'XNAS', TRUE)",
+                [f"sec_{i:03d}", f"issuer_{i:03d}", f"TK{i:02d}"],
+            )
+            price = 100.0
+            for k, d in enumerate(months):
+                cur.execute(
+                    "INSERT INTO factor_score "
+                    "(issuer_id, date, factor, raw, z, pct_universe, pct_industry) "
+                    "VALUES (?, ?, 'monthly', ?, ?, 50.0, 50.0)",
+                    [f"issuer_{i:03d}", d, float(i), (i - 10.5) / 5.0],
+                )
+                cur.execute(
+                    "INSERT INTO bar_1d (security_id, date, o, h, l, c, v, provider) "
+                    "VALUES (?, ?, ?, ?, ?, ?, 1000, 'test')",
+                    [f"sec_{i:03d}", d, price, price, price, price],
+                )
+                price *= 1 + 0.01 + 0.02 * (k % 3 - 1) + 0.001 * i
+
+    result = compute_quantiles(duck, "monthly", cost_bps=0)
+    assert len(result.series) == 12
+    for s in result.stats:
+        rets = [p.returns[s.quantile] for p in result.series]
+        mean, sd = statistics.mean(rets), statistics.stdev(rets)
+        assert s.sharpe == pytest.approx(mean / sd * 12**0.5, abs=1e-3)
+        assert s.sharpe == pytest.approx(mean * 12 / s.annualised_vol, rel=1e-2)
