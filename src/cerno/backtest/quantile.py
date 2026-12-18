@@ -23,6 +23,7 @@ COST_LARGECAP_BPS = 10  # one-way, basis points
 COST_SMALLCAP_BPS = 25
 LARGECAP_THRESHOLD = 2_000_000_000  # $2B in USD
 MONTHLY_REBALANCE_DAYS = 21  # approximate trading-day interval
+PERIODS_PER_YEAR = 252 / MONTHLY_REBALANCE_DAYS  # one return per rebalance period
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +71,9 @@ class QuantileResult:
 # ---------------------------------------------------------------------------
 
 
-def _annualised_sharpe(returns: list[float], rf: float = 0.0) -> float:
+def _annualised_sharpe(
+    returns: list[float], periods_per_year: float = 252, rf: float = 0.0
+) -> float:
     n = len(returns)
     if n < 10:
         return 0.0
@@ -80,7 +83,7 @@ def _annualised_sharpe(returns: list[float], rf: float = 0.0) -> float:
     std = var**0.5
     if std == 0:
         return 0.0
-    return float(mean / std * (252**0.5))
+    return float(mean / std * (periods_per_year**0.5))
 
 
 def _cagr(cumulative_return: float, n_days: int) -> float:
@@ -296,12 +299,12 @@ def compute_quantiles(
         n_days = n_periods * MONTHLY_REBALANCE_DAYS
         final_cum = cumulative[q]
         ann_ret = _cagr(final_cum, n_days)
-        sharpe = _annualised_sharpe(q_ret_list)
+        sharpe = _annualised_sharpe(q_ret_list, PERIODS_PER_YEAR)
         mdd = _max_drawdown(cum_vals)
         if q_ret_list:
             mean_r = sum(q_ret_list) / len(q_ret_list)
             var_r = sum((r - mean_r) ** 2 for r in q_ret_list) / max(len(q_ret_list) - 1, 1)
-            ann_vol = (var_r**0.5) * (12**0.5)  # monthly -> annual
+            ann_vol = (var_r**0.5) * (PERIODS_PER_YEAR**0.5)  # monthly -> annual
         else:
             ann_vol = 0.0
 
@@ -317,7 +320,7 @@ def compute_quantiles(
         )
 
     spread_rets = [s.spread for s in series]
-    spread_sharpe = _annualised_sharpe(spread_rets)
+    spread_sharpe = _annualised_sharpe(spread_rets, PERIODS_PER_YEAR)
 
     return QuantileResult(
         factor=factor,
