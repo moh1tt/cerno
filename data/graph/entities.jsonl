@@ -15,3 +15,7 @@
 {"id":"cik:0000707179","name":"Lam Research Corporation","kind":"issuer","ticker":"LRCX","country":"US"}
 {"id":"org:skhynix","name":"SK Hynix Inc.","kind":"private","ticker":null,"country":"KR"}
 {"id":"cik:0000732834","name":"Applied Materials, Inc.","kind":"issuer","ticker":"AMAT","country":"US"}
+{"id":"cik:0001821825","name":"Organon & Co.","kind":"issuer","ticker":"OGN","country":"US"}
+{"id":"org:samsung-bioepis","name":"Samsung Bioepis Co., Ltd.","kind":"private","ticker":null,"country":"KR"}
+{"id":"cik:0001175680","name":"CytoDyn Inc.","kind":"issuer","ticker":"CYDY","country":"US"}
+{"id":"org:samsung-biologics","name":"Samsung Biologics Co., Ltd.","kind":"private","ticker":null,"country":"KR"}
